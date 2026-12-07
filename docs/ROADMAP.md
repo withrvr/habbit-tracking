@@ -86,7 +86,7 @@ survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
 ## 0.2.0: Pages, sections, weekdays and habit management
 
 - **Pages:** create, rename, emoji, colour, reorder, archive; page chips with progress
-  in Today; **All** view; default page; counts-in-day-score switch.
+  in Today; Today opens on the **first page**; **All** view; counts-in-day-score switch.
 - **Sections** (page → section → habit): every page has at least one; add, start a
   new section at any habit, rename, collapse, progress, default weekdays and time,
   move with their habits, delete (habits move up).
@@ -275,6 +275,5 @@ optional SQLite on OPFS; year in review card.
 
 1. **Push relay (ADR-006, 0.7.1):** build it, or rely on Windows start-on-sign-in plus
    Android calendar alarms?
-2. Should **All** (every page) be the default view in Today, or the first page?
-3. Should the **Medicine** template's page count in the day score by default?
+2. Should the **Medicine** template's page count in the day score by default?
    (Proposed: no.)

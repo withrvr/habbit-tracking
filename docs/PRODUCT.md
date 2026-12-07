@@ -100,7 +100,7 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 ┌──────────────────────────────────┐
 │ ‹   Mon, 7 Dec 2026   ›        ☾ │  ← tap date: calendar; swipe ←/→: change day
 │      ◔ 14/22 done · 64%          │  ← whole day (pages that count in the score)
-│ [All] [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [+] │ ← page chips with progress
+│ [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [All] [+] │ ← page chips; opens on the first
 ├──────────────────────────────────┤
 │ ☀ MORNING  05:00–09:00     4/6 ⌄ │  ← section: own time, own progress, collapsible
 │ ⏰ Wake          06:00   🔥4   [✓] │
@@ -117,8 +117,10 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
             [ + ]                     ← new habit / section / page
 ```
 
+- **Today opens on the first page** (normally *Daily*). To change which page opens,
+  drag another page to the top in Menu → Pages.
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
-  page order. The page shown on launch is a setting (default: the first page).
+  page order.
 - Tap a row or its checkbox to tick or untick. For a habit with several doses
   (Metformin 2×), each tap adds a dose (◐ then ●); long-press resets it.
 - Ticking today records the time (used for "on time" in Stats).
@@ -356,7 +358,7 @@ ticks (editable).
 |---|---|
 | Appearance | Theme (system / light / dark), accent colour, density, cell shape, show emoji, weekend tint |
 | Calendar | Week starts on, day boundary hour, 12 h / 24 h, week numbers, allow ticking future days |
-| Pages | Add, rename, reorder, archive; counts in day score; default page on launch |
+| Pages | Add, rename, reorder (the first page is the one Today opens on), archive; counts in day score |
 | Day parts | Name, emoji, start and end of each part of the day |
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
 | Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, calendar export, push relay (if approved), test notification |
