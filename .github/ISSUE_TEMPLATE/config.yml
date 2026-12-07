@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 📖 Project plan
-    url: https://github.com/withrvr/habbit-tracking/blob/master/docs/PLAN.md
-    about: Check the plan and future scope before opening a feature request.
+  - name: Report a security vulnerability
+    url: https://github.com/withrvr/habbit-tracking/security/advisories/new
+    about: Report privately. Do not open a public issue.
+  - name: Roadmap
+    url: https://github.com/withrvr/habbit-tracking/blob/master/docs/ROADMAP.md
+    about: Check what is planned, and in which version, before requesting a feature.
