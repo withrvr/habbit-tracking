@@ -1,0 +1,32 @@
+name: Issue priority label
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply P0–P3 label from the Priority field
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = context.payload.issue.body || "";
+            const match = body.match(/### Priority\s+(P[0-3])\b/);
+            if (!match) return;
+            const wanted = match[1];
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.issue.number;
+            const current = context.payload.issue.labels.map((l) => l.name);
+            for (const name of current) {
+              if (/^P[0-3]$/.test(name) && name !== wanted) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name });
+              }
+            }
+            if (!current.includes(wanted)) {
+              await github.rest.issues.addLabels({ owner, repo, issue_number, labels: [wanted] });
+            }

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📖 Project plan
+    url: https://github.com/withrvr/habbit-tracking/blob/master/docs/PLAN.md
+    about: Check the plan and future scope before opening a feature request.
