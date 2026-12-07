@@ -16,8 +16,9 @@ jobs:
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const body = context.payload.issue.body || "";
-            const match = body.match(/### Priority\s+(P[0-3])\b/);
+            // Markdown templates keep hints in HTML comments: drop them first.
+            const body = (context.payload.issue.body || "").replace(/<!--[\s\S]*?-->/g, "");
+            const match = body.match(/###\s*Priority\s+\**(P[0-3])\b/i);
             if (!match) return;
             const wanted = match[1];
             const { owner, repo } = context.repo;
