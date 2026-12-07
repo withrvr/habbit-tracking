@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+.vite/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+blob-report/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Local env and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+*.log
+
+# Personal backups exported from the app: never commit your data
+habits-backup-*.json
