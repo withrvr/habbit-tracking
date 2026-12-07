@@ -69,13 +69,19 @@ Windows as the only targets, and the PR-only flow into `master`.
 ## 0.1.0: Scaffold and basic daily tracker
 
 - Vite + Preact + TS + Biome + Vitest + Playwright; `package.json` version 0.1.0;
-  `.node-version`; npm in Dependabot.
+  `.nvmrc` (current LTS); npm in Dependabot.
 - CI workflow (check, e2e, build, size budget) and the GitHub Pages deploy from `master`.
 - Design tokens, light and dark themes, app shell with the tab bar, hash router.
 - Manifest, icons, custom service worker (offline), CSP.
-- First launch with no habits: **Add my first habit** (creates the "Daily" page) and
-  one template (**Daily essentials**).
-- Today: add a habit (name + emoji), tick and untick, previous and next day, swipe.
+- First launch with no habits: **Add my first habit** (creates the "Daily" page) or a
+  template: **Full day routine** (the owner's 20 habits in Morning / Day / Learning /
+  Night), **Daily essentials**, **Gym**, **Medicine** (empty sections) and **Study**.
+  Each template opens a preview where habits can be unticked before adding.
+- Today: add a habit (name, emoji, colour, page and section), tick and untick, previous
+  and next day, swipe, date picker, page chips with done/planned.
+- Added so the owner can use it from day one: long-press opens a basic **edit sheet**
+  (rename, emoji, colour, section, "Tracked from" date) with **delete + Undo**, and a
+  **JSON backup** download or share from Menu (import arrives in 0.5.0).
 - IndexedDB `Store`, `storage.persist()`, schema version 1 with pages and plan versions
   already in the model.
 
