@@ -54,8 +54,9 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
   follow it.
 - A new page starts with one section, **General**. Its header stays hidden while it
   is the page's only section, so a small page looks like a plain list.
-- Each page has a name, an emoji, a colour, an order, and a switch **Counts in my
-  day score** (on by default; a Medicine page might be tracked separately).
+- Each page has a name, an emoji, a colour and an order.
+- **A habit is a habit.** Every habit on every page counts in the day score, Medicine
+  included: the point is to do each one that day and not forget it.
 - Pages can be created empty, or from a **page template** (Gym, Medicine, Study,
   Morning routine …).
 - The **whole day** is every habit on every page that is scheduled that day.
@@ -358,7 +359,7 @@ ticks (editable).
 |---|---|
 | Appearance | Theme (system / light / dark), accent colour, density, cell shape, show emoji, weekend tint |
 | Calendar | Week starts on, day boundary hour, 12 h / 24 h, week numbers, allow ticking future days |
-| Pages | Add, rename, reorder (the first page is the one Today opens on), archive; counts in day score |
+| Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
 | Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, calendar export, push relay (if approved), test notification |

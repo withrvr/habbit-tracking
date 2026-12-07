@@ -15,8 +15,8 @@ a day. Editing a habit's days or goal must not change past statistics.
 
 - **Strict hierarchy: page → section → habit.** Every habit has a `pageId` and a
   `sectionId`; the section always belongs to that page.
-- **Page**: all the habits of one area (name, emoji, colour, order,
-  `countsInDayScore`).
+- **Page**: all the habits of one area (name, emoji, colour, order). Every page
+  counts in the whole-day score: a habit is a habit, whichever page it is on.
 - **Section**: its own record (name, emoji, order, collapsed, defaults for new
   habits' weekdays and time) that divides a page for display and tracking. A new
   page gets one section, "General", whose header is hidden while it is the only

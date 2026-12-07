@@ -86,7 +86,7 @@ survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
 ## 0.2.0: Pages, sections, weekdays and habit management
 
 - **Pages:** create, rename, emoji, colour, reorder, archive; page chips with progress
-  in Today; Today opens on the **first page**; **All** view; counts-in-day-score switch.
+  in Today; Today opens on the **first page**; **All** view.
 - **Sections** (page → section → habit): every page has at least one; add, start a
   new section at any habit, rename, collapse, progress, default weekdays and time,
   move with their habits, delete (habits move up).
@@ -209,14 +209,12 @@ Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
    "2× a day". → 0.4.0.
 2. **Plan versions.** Without them, editing a habit's weekdays or goal silently
    rewrites last month's %. → model in 0.1.0, UI in 0.2.0.
-3. **Page "counts in my day score" switch**, so a Medicine or experimental page does
-   not distort the main score. → 0.2.0.
-4. **Bonus ticks** on non-planned days: counted, never a miss. → 0.2.0.
-5. **Windows daily auto-backup to a folder** (e.g. OneDrive): the cheapest protection
+3. **Bonus ticks** on non-planned days: counted, never a miss. → 0.2.0.
+4. **Windows daily auto-backup to a folder** (e.g. OneDrive): the cheapest protection
    against losing browser data, and a free way to move data between devices. → 0.5.0.
-6. **Windows start on sign-in** as the main reminder path: exact-time notifications
+5. **Windows start on sign-in** as the main reminder path: exact-time notifications
    without any server. → 0.7.0.
-7. **Duplicate habit / move to page** in the long-press sheet. → 0.2.0.
+6. **Duplicate habit / move to page** in the long-press sheet. → 0.2.0.
 
 ### Changed
 
@@ -275,5 +273,4 @@ optional SQLite on OPFS; year in review card.
 
 1. **Push relay (ADR-006, 0.7.1):** build it, or rely on Windows start-on-sign-in plus
    Android calendar alarms?
-2. Should the **Medicine** template's page count in the day score by default?
-   (Proposed: no.)
+

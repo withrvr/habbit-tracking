@@ -62,7 +62,6 @@ interface Page {
   emoji: string;
   color: string;
   order: number;
-  countsInDayScore: boolean;      // default true
   archivedAt: ISODate | null;
   createdAt: string; updatedAt: string;
 }
@@ -152,7 +151,7 @@ runs the same migrations, so old backups always import.
   neutral (left out of planned and done).
 - **Scores:** planned points = Σ `points` of planned habits; done points = Σ `points ×
   day value`. **Day %** = done ÷ planned; "—" when nothing is planned. The **whole day**
-  uses pages with `countsInDayScore`; a page score uses only that page; a section
+  uses every page; a page score uses only that page; a section
   score uses only its habits.
 - **Bonus:** ticks on non-planned days are counted as bonus and shown, but never
   change the %.
