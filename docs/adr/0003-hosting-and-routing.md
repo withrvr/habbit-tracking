@@ -16,8 +16,9 @@ notifications), no server, and no cost.
   `scope` are `/habbit-tracking/`. A custom domain can be added later.
 - **Hash routing** (`#/day/2026-12-07`), so deep links and reloads work without
   server rewrites.
-- **Installable PWA**: manifest with icons and shortcuts, and a custom service
-  worker (`vite-plugin-pwa`, `injectManifest`) that precaches every file.
+- **Installable PWA**: manifest with icons and shortcuts, and our own service worker
+  (`src/sw.ts`) that precaches every file. A ~40-line Vite plugin in
+  `vite.config.ts` builds it and injects the precache list and cache version.
 
 ## Consequences
 
@@ -26,3 +27,10 @@ notifications), no server, and no cost.
   protected (ADR-008).
 - GitHub Pages cannot set custom headers (no COOP/COEP), which is one more
   reason for IndexedDB (ADR-002). The CSP is set with a `<meta>` tag (ADR-004).
+
+## History
+
+- 2026-12-07 (0.1.0): replaced `vite-plugin-pwa` with our own service worker and
+  Vite plugin. `vite-plugin-pwa` pulls in `workbox-build`, which brought moderate
+  `npm audit` findings (glob/minimatch) and many dependencies for a job that needs a
+  file list and about 60 lines of worker code.

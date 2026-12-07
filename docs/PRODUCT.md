@@ -365,7 +365,7 @@ ticks (editable).
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
 | Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, test notification |
 | Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold, show plan line by default |
-| Data | Export everything, export settings, save a page as a template, import, backup reminder, **auto-backup to a folder** (Windows), storage status, reset settings, erase all data |
+| Data | Export everything, export settings, save a page as a template, import, backup reminder, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, reset settings, erase all data |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
 
 ---
@@ -381,8 +381,15 @@ ticks (editable).
   words; nothing is dropped silently.
 - **Settings only** and **Template** (a page with its sections and habits, no ticks)
   use the same format.
-- **Auto-backup on Windows:** choose a folder once (for example inside OneDrive); the
-  app writes a dated backup there every day it is opened (File System Access API).
+- **Automatic backup (ADR-011):** choose a folder once (on Windows, for example inside
+  OneDrive). After every change the app writes `habits-auto-backup-YYYY-MM-DD.json`
+  there by itself and keeps the last 30 days. If the browser needs permission again
+  after a restart, Today shows **Resume**. Today suggests turning it on until it is on
+  or "Not now" is tapped (asked again after 14 days).
+- **Saving is automatic:** every tick and edit is stored on the device at once; there
+  is no save button.
+- **Emoji:** the emoji field takes any emoji from the phone or PC keyboard (Windows:
+  Win + .). Typing a new one replaces the old one.
 
 ## 18. Print and share
 

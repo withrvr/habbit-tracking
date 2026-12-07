@@ -1,0 +1,137 @@
+import { expect, type Page, test } from "@playwright/test";
+
+/** Any request that leaves the app's own origin fails the test (ADR-002: no network calls). */
+async function blockOtherOrigins(page: Page) {
+  const outside: string[] = [];
+  await page.route("**/*", (route) => {
+    const url = new URL(route.request().url());
+    if (url.origin === "http://localhost:4173" || url.protocol === "data:") return route.continue();
+    outside.push(url.href);
+    return route.abort();
+  });
+  return outside;
+}
+
+const row = (page: Page, name: string) =>
+  page.getByRole("button", { name: new RegExp(`^${name},`) });
+
+test("first launch shows onboarding with no default habits", async ({ page }) => {
+  const outside = await blockOtherOrigins(page);
+  await page.goto("./");
+  await expect(page.getByRole("heading", { name: "Let's build your day" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Add my first habit/ })).toBeVisible();
+  expect(outside).toEqual([]);
+});
+
+test("add a habit, tick it, and it stays ticked after reload", async ({ page }) => {
+  const outside = await blockOtherOrigins(page);
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Drink water");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  const habit = row(page, "Drink water");
+  await expect(habit).toHaveAttribute("aria-pressed", "false");
+  await habit.click();
+  await expect(habit).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("1/1 done")).toBeVisible();
+
+  await page.reload();
+  await expect(row(page, "Drink water")).toHaveAttribute("aria-pressed", "true");
+  expect(outside).toEqual([]);
+});
+
+test("a template adds its habits in sections", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Daily essentials/ }).click();
+  await page.getByRole("button", { name: /^Add page with \d+ habits?$/ }).click();
+  await expect(page.locator(".habit-row").first()).toBeVisible();
+  expect(await page.locator(".habit-row").count()).toBeGreaterThan(1);
+});
+
+test("edit and delete a habit, then undo", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Read");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  // Long-press opens the edit sheet.
+  const habit = row(page, "Read");
+  const box = await habit.boundingBox();
+  if (!box) throw new Error("habit row not visible");
+  await page.mouse.move(box.x + 40, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+
+  await page.getByLabel("Name").fill("Read 10 pages");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(row(page, "Read 10 pages")).toBeVisible();
+
+  const renamed = row(page, "Read 10 pages");
+  const b2 = await renamed.boundingBox();
+  if (!b2) throw new Error("habit row not visible");
+  await page.mouse.move(b2.x + 40, b2.y + b2.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(700);
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Delete habit…" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(row(page, "Read 10 pages")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(row(page, "Read 10 pages")).toBeVisible();
+});
+
+test("a new emoji typed in the field replaces the old one", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  const emoji = page.getByLabel("Emoji, any from your keyboard");
+  await emoji.fill("🙂");
+  await emoji.press("End");
+  await emoji.pressSequentially("💧");
+  await expect(emoji).toHaveValue("💧");
+});
+
+test("automatic backup writes a file to the chosen folder after a tick", async ({ page }) => {
+  // Stand in for the folder picker with a folder in the origin's private file system.
+  await page.addInitScript(() => {
+    (
+      window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }
+    ).showDirectoryPicker = async () => {
+      const root = await navigator.storage.getDirectory();
+      return root.getDirectoryHandle("picked", { create: true });
+    };
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Walk");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  // Today suggests it; one tap turns it on.
+  await page.getByRole("button", { name: "Turn on", exact: true }).click();
+  await expect(page.getByText(/Automatic backup is on/)).toBeVisible();
+
+  await row(page, "Walk").click();
+  const read = () =>
+    page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory();
+      const dir = await root.getDirectoryHandle("picked");
+      const names: string[] = [];
+      for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) {
+        names.push(name);
+      }
+      if (names.length !== 1 || !names[0]) return null;
+      const file = await (await dir.getFileHandle(names[0])).getFile();
+      return { name: names[0], data: JSON.parse(await file.text()) };
+    });
+  await expect
+    .poll(async () => (await read())?.data.entries.length ?? 0, { timeout: 8000 })
+    .toBe(1);
+  const saved = await read();
+  expect(saved?.name).toMatch(/^habits-auto-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(saved?.data.habits[0].name).toBe("Walk");
+
+  await page.getByRole("link", { name: "Menu" }).click();
+  await expect(page.getByRole("heading", { name: "Automatic backup: on" })).toBeVisible();
+});

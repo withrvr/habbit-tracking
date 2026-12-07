@@ -1,0 +1,122 @@
+/** Data model (docs/ARCHITECTURE.md §3, ADR-005): page → section → habit. */
+
+/** Local calendar date, "YYYY-MM-DD". */
+export type ISODate = string;
+/** Local time of day, "HH:MM". */
+export type HHMM = string;
+/** 0 = Monday … 6 = Sunday. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+export const ALL_WEEKDAYS: Weekday[] = [0, 1, 2, 3, 4, 5, 6];
+
+export interface Page {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  order: number;
+  archivedAt: ISODate | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Section {
+  id: string;
+  pageId: string;
+  name: string;
+  emoji: string;
+  order: number;
+  collapsed: boolean;
+  defaults: { days?: Weekday[]; time?: HabitTime };
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type HabitTime =
+  | { kind: "anytime" }
+  | { kind: "part"; partId: string }
+  | { kind: "at"; time: HHMM }
+  | { kind: "window"; start: HHMM; end: HHMM };
+
+export interface Goal {
+  period: "day" | "week" | "month";
+  target: number;
+}
+
+/** A habit's plan, in force from `from` until the next version (ADR-005). */
+export interface PlanVersion {
+  from: ISODate;
+  days: Weekday[];
+  time: HabitTime;
+  doses: number;
+  doseTimes?: HHMM[];
+  goal: Goal;
+  points: number;
+}
+
+export interface Reminder {
+  enabled: boolean;
+  at: "start" | "custom";
+  customTime?: HHMM;
+  nagAtEnd: boolean;
+}
+
+export interface Habit {
+  id: string;
+  pageId: string;
+  sectionId: string;
+  name: string;
+  emoji: string;
+  color: string;
+  order: number;
+  plan: PlanVersion[];
+  reminder: Reminder;
+  startDate: ISODate;
+  archivedAt: ISODate | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Stored only when not empty: no entry means not done. */
+export interface Entry {
+  habitId: string;
+  date: ISODate;
+  count: number;
+  skipped: boolean;
+  doneAt: (string | null)[];
+  updatedAt: string;
+}
+
+export interface Note {
+  id: string;
+  scope: "day" | "week" | "month";
+  key: string;
+  text: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type Theme = "system" | "light" | "dark";
+
+export interface Settings {
+  theme: Theme;
+}
+
+export const DEFAULT_SETTINGS: Settings = { theme: "system" };
+
+/** Habit colour tokens; each maps to a CSS variable `--c-<name>`. */
+export const HABIT_COLORS = [
+  "green",
+  "blue",
+  "purple",
+  "pink",
+  "teal",
+  "orange",
+  "red",
+  "indigo",
+  "amber",
+  "cyan",
+] as const;
+export type HabitColor = (typeof HABIT_COLORS)[number];
+
+export const entryKey = (habitId: string, date: ISODate) => `${habitId}|${date}`;

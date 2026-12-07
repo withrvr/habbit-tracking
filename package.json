@@ -1,0 +1,38 @@
+{
+  "name": "habit-tracker",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Personal, offline-first habit tracker PWA. All data stays in the browser.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.sw.json",
+    "test": "vitest run",
+    "check": "biome check . && npm run typecheck && vitest run",
+    "e2e": "playwright test",
+    "size": "size-limit"
+  },
+  "dependencies": {
+    "@preact/signals": "2.11.4",
+    "idb": "8.0.4",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.17",
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "1.65.2",
+    "@preact/preset-vite": "2.10.6",
+    "@size-limit/file": "14.3.0",
+    "@types/node": "24.19.4",
+    "fake-indexeddb": "6.2.9",
+    "size-limit": "14.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

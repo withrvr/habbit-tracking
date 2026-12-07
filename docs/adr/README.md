@@ -16,6 +16,7 @@ request as the code.
 | [008](0008-versions-branches-tags.md) | `0.y.z` versions, PR-only `master`, one branch per version, tags | Accepted |
 | [009](0009-license.md) | MIT | Accepted |
 | [010](0010-no-ui-libraries.md) | No UI, chart or drag-and-drop libraries; bundle budget | Accepted |
+| [011](0011-automatic-backup.md) | Automatic backup to a folder the user picks | Accepted |
 
 Amended ADRs keep their original decision date and list every change in a
 "History" section at the end.

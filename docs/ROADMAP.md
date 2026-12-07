@@ -69,13 +69,21 @@ Windows as the only targets, and the PR-only flow into `master`.
 ## 0.1.0: Scaffold and basic daily tracker
 
 - Vite + Preact + TS + Biome + Vitest + Playwright; `package.json` version 0.1.0;
-  `.node-version`; npm in Dependabot.
+  `.nvmrc` (current LTS); npm in Dependabot.
 - CI workflow (check, e2e, build, size budget) and the GitHub Pages deploy from `master`.
 - Design tokens, light and dark themes, app shell with the tab bar, hash router.
 - Manifest, icons, custom service worker (offline), CSP.
-- First launch with no habits: **Add my first habit** (creates the "Daily" page) and
-  one template (**Daily essentials**).
-- Today: add a habit (name + emoji), tick and untick, previous and next day, swipe.
+- First launch with no habits: **Add my first habit** (creates the "Daily" page) or a
+  template: **Full day routine** (the owner's 20 habits in Morning / Day / Learning /
+  Night), **Daily essentials**, **Gym**, **Medicine** (empty sections) and **Study**.
+  Each template opens a preview where habits can be unticked before adding.
+- Today: add a habit (name, emoji, colour, page and section), tick and untick, previous
+  and next day, swipe, date picker, page chips with done/planned.
+- Added so the owner can use it from day one: long-press opens a basic **edit sheet**
+  (rename, emoji, colour, section, "Tracked from" date) with **delete + Undo**, and a
+  **JSON backup** download or share from Menu (import arrives in 0.5.0).
+- **Automatic backup to a folder** on Android and Windows (ADR-011), brought forward
+  from 0.5.0: pick a folder once, then every change is written there with no taps.
 - IndexedDB `Store`, `storage.persist()`, schema version 1 with pages and plan versions
   already in the model.
 
@@ -91,7 +99,7 @@ survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
   move with their habits, delete (habits move up).
 - **Weekday schedule:** chips and presets in the habit sheet; "Not today" group;
   changes apply from today (plan versions).
-- Long-press sheet: edit, emoji picker, colour, move to page, duplicate, archive and
+- Long-press sheet: edit, emoji (any from the keyboard), colour, move to page, duplicate, archive and
   restore, delete with Undo.
 - **Drag and drop** with auto-scroll: habits within and across sections, sections
   with their habits; keyboard reorder.
@@ -130,11 +138,11 @@ skipped and non-planned days.
 - Export and import (full, settings only, template) with preview, Replace or Merge,
   and an automatic backup before Replace.
 - Save a page as a template; more template packs.
-- Backup reminder; **daily auto-backup to a chosen folder on Windows**; storage status;
-  reset and erase.
+- Backup reminder for browsers without automatic backup; storage status; reset and
+  erase. (Automatic backup to a folder shipped in 0.1.0, ADR-011.)
 
 **Done when:** export → erase → import gives identical data; a Windows folder receives
-a dated backup each day the app opens; a bad file is rejected with a clear message.
+a dated backup each day the app opens; a bad file is rejected with a clear message; a file from automatic backup imports.
 
 ## 0.6.0: Stats, plan line and compare
 
@@ -204,7 +212,8 @@ Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
    rewrites last month's %. → model in 0.1.0, UI in 0.2.0.
 3. **Bonus ticks** on non-planned days: counted, never a miss. → 0.2.0.
 4. **Windows daily auto-backup to a folder** (e.g. OneDrive): the cheapest protection
-   against losing browser data, and a free way to move data between devices. → 0.5.0.
+   against losing browser data, and a free way to move data between devices. → 0.1.0,
+   on Android too (ADR-011).
 5. **Windows start on sign-in** tip, so browser reminders arrive all day. → 0.7.0.
 6. **Duplicate habit / move to page** in the long-press sheet. → 0.2.0.
 

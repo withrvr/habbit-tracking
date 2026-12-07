@@ -7,10 +7,17 @@ order, and what we will not build), [PRODUCT.md](PRODUCT.md) and
 
 ## Setup (from 0.1.0)
 
+Node: the current LTS (`.nvmrc`; `nvm use` picks it up).
+
 ```bash
 npm ci
 npm run dev        # http://localhost:5173/habbit-tracking/
+npm run build && npm run preview   # the production build with the service worker
 ```
+
+End-to-end tests need Chromium: `npx playwright install chromium` once. If Chromium
+is already installed somewhere else, point the tests at it instead:
+`PW_CHROMIUM_PATH=/path/to/chrome npm run e2e`.
 
 ## Branches and pull requests
 
@@ -60,8 +67,8 @@ Examples: `feat(pages): move a habit to another page`,
 
 ```bash
 npm run check   # Biome, TypeScript, Vitest
-npm run e2e     # Playwright, for UI changes
-npm run build   # includes the size-limit budget
+npm run e2e     # Playwright, for UI changes (builds are served by `vite preview`)
+npm run build && npm run size   # build, then the size-limit budget
 ```
 
 Then run `/ponytail-review` on the diff.

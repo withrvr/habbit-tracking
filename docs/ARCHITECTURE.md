@@ -38,13 +38,13 @@ in [PRODUCT.md](PRODUCT.md).
 | Storage | IndexedDB via `idb`, behind a `Store` interface | 002 |
 | Charts, drag and drop, sheets | Hand-written | 010 |
 | Routing | Hash router | 003 |
-| PWA | `vite-plugin-pwa` (`injectManifest`, custom `sw.ts`) | 003 |
+| PWA | Own `src/sw.ts`, built by a small Vite plugin in `vite.config.ts` | 003 |
 | Lint and format | Biome | 001 |
 | Tests | Vitest (domain), Playwright (Chromium, Pixel and desktop viewports) | 001, 007 |
 | Size guard | `size-limit` | 010 |
 | Hosting | GitHub Pages via Actions from `master` | 003 |
 
-Node: the current LTS, pinned in `.node-version` from 0.1.0. All dependencies are
+Node: the current LTS, pinned in `.nvmrc` from 0.1.0. All dependencies are
 the latest stable versions, pinned exactly, with `package-lock.json` committed.
 
 ---
@@ -199,8 +199,12 @@ Stats, Compare, Templates and Print are lazy chunks.
 
 ## 6. Service worker
 
-- Precaches every built file; "New version, reload" toast on update (never reloads
-  by surprise).
+- Precaches every built file. The Vite plugin in `vite.config.ts` builds `src/sw.ts`
+  to `dist/sw.js` and writes in the file list and a cache version (package version +
+  content hash), so each deploy gets a new cache and old ones are deleted.
+- Navigations get the cached app shell; other same-origin GETs are cache-first.
+  Nothing outside the origin is fetched or cached.
+- "A new version is ready" toast with **Reload** on update (never reloads by surprise).
 - `notificationclick`: **Done** writes the dose to IndexedDB and refreshes the badge;
   **Snooze** hands the reminder back to the page scheduler (`postMessage`). A plain
   click focuses or opens the right route.
@@ -246,7 +250,7 @@ habbit-tracking/
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  └─ backup.ts            #   export, validate, migrate, merge, templates
 │  ├─ state/                  # signals
-│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable, EmojiPicker,
+│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable,
 │  │  └─ charts/              #   CalendarSheet, TimePicker, WeekdayChips; Line, Bar, Ring, Heatmap
 │  ├─ views/                  # Onboarding, Today, Grid, Stats*, Compare*, Notes, Settings,
 │  │                          #   Templates*, Print*, Archived, Report

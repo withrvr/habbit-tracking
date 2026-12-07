@@ -7,6 +7,40 @@ builds.
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-07
+
+First usable version, live on GitHub Pages.
+
+### Added
+
+- App scaffold: Vite, Preact with signals, TypeScript (strict), Biome, Vitest,
+  Playwright (Android and Windows viewports), size-limit; `.nvmrc`; npm in Dependabot.
+- CI workflow (lint, types, unit tests, build, size budget, e2e) and the GitHub Pages
+  deploy from `master`.
+- Installable, offline PWA: manifest with icons and shortcuts (Today, New habit), our
+  own service worker, update toast, CSP `<meta>`.
+- Data in IndexedDB (schema version 1: pages, sections, habits with plan versions,
+  entries, notes, settings); asks the browser to keep it (`storage.persist()`); other
+  tabs reload when data changes.
+- First launch with no habits: add your own, or a template (Full day routine, Daily
+  essentials, Gym, Medicine, Study) with a preview to untick habits.
+- Today: tick and untick, progress ring, previous and next day, swipe, date picker,
+  "Back to today", page chips, sections, future days read-only.
+- Add and edit sheet (long-press a habit): name, emoji, colour, page and section,
+  "Tracked from" date; delete with Undo.
+- Menu: pages, theme (system, light, dark), JSON backup download or share, storage
+  protection status, install button, about.
+- Automatic backup to a folder on Android and Windows (ADR-011): pick a folder once;
+  every change writes a dated file there, keeping 30 days. Today suggests it and shows
+  **Resume** when the browser needs permission again.
+- The emoji field takes any emoji from the keyboard; a new one replaces the old one.
+- Light and dark themes with design tokens; side rail on wide screens.
+
+### Changed
+
+- Our own service worker replaces `vite-plugin-pwa`/Workbox (ADR-003 history).
+- Node is pinned with `.nvmrc` instead of `.node-version`.
+
 ## 0.0.1 - 2026-12-07
 
 Project setup and plan follow-ups. No app code yet.

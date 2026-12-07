@@ -7,4 +7,12 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-  # npm is added in 0.1.0, together with package.json.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-dependencies:
+        dependency-type: development
+      dependencies:
+        dependency-type: production

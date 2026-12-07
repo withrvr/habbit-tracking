@@ -1,0 +1,24 @@
+import { TemplateList } from "./Templates";
+
+/** First launch: no default habits. Add your own, or pick a template (PRODUCT §4). */
+export function Onboarding({ onAdd }: { onAdd: () => void }) {
+  return (
+    <div class="onboarding">
+      <div class="hero">
+        <div class="logo" aria-hidden="true">
+          ✓
+        </div>
+        <h1>Let's build your day</h1>
+        <p class="muted">
+          Your habits stay on this device. Nothing is sent anywhere, and there is nothing to sign up
+          for.
+        </p>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" onClick={onAdd}>
+        + Add my first habit
+      </button>
+      <h2 class="list-title">or start from a template</h2>
+      <TemplateList onApplied={() => undefined} />
+    </div>
+  );
+}
