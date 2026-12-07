@@ -1,0 +1,391 @@
+# Product spec
+
+What the app does and how each screen behaves. **Why** it is built this way is in
+[ARCHITECTURE.md](ARCHITECTURE.md) and [adr/](adr/); **when** each part is built
+is in [ROADMAP.md](ROADMAP.md).
+
+Targets: Android and Windows, on Chromium browsers, in a tab or installed as an
+app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
+
+---
+
+## 1. Lessons from the reference screenshots
+
+**Keep:**
+- A month grid with a sticky habit-name column and horizontally scrolling day columns.
+- Today's column outlined in the accent colour, and today's date in a filled circle.
+- A different colour for each habit's ticks.
+- **Goal** and **Achieved** columns; Achieved turns green when the goal is met.
+- Notes with a timestamp; a sheet to write a note.
+- From the paper journal: a **line chart of the daily score** under the month.
+
+**Fix or avoid:**
+- No "Upgrade to Premium", no promotion of any kind.
+- No inline icons squeezing the habit name to "W.". Actions live in a long-press sheet.
+- No fake divider habits ("........."). There are real **sections** and **pages**.
+- No 20-habit wall: habits are split into **pages** (Daily, Gym, Medicine …).
+- Long names are clamped to 2 lines with a consistent row height.
+- No habit times in the reference app. Here every habit can have a time, a weekday
+  schedule, and reminders.
+
+---
+
+## 2. Structure: pages → sections → habits
+
+```
+📄 Page  (Daily, Gym, Medicine, Study …)
+ ├─ ☀ Section  (Morning 05:00–09:00)   ← optional divider, optional time and weekdays
+ │   ├─ ⏰ Habit  Wake 06:00            Mon–Sun
+ │   └─ 🏋 Habit  Gym 06:30–07:30       Mon Wed Fri
+ ├─ 🏢 Section  (Before office)
+ │   └─ …
+ └─ 🌙 Section  (Night)
+     └─ 😴 Habit  Sleep 23:00
+```
+
+- **Pages** are separate lists. Examples: *Daily* (the main things you do every
+  day), *Gym* (exercises, protein, stretching), *Medicine* (each medicine with its
+  doses), *Study* (DSA, reading, certification).
+- Every habit belongs to exactly one page. Sections are optional dividers inside a
+  page.
+- Each page has a name, an emoji, a colour, an order, and a switch **Counts in my
+  day score** (on by default; a Medicine page might be tracked separately).
+- Pages can be created empty, or from a **page template** (Gym, Medicine, Study,
+  Morning routine …).
+- The **whole day** is every habit on every page that is scheduled that day.
+
+---
+
+## 3. Navigation
+
+Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
+Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under Today.
+
+---
+
+## 4. First launch: no default habits
+
+```
+┌──────────────────────────────────┐
+│        Let's build your day      │
+│   [ + Add my first habit ]       │
+│   or start from a template:      │
+│   📄 Daily essentials (8)     ›   │
+│   🏋 Gym (6)                  ›   │
+│   💊 Medicine (empty, add yours) ›│
+│   📚 Study & DSA (5)          ›   │
+│   ☀ Morning routine (6)      ›   │
+│   📂 Import a backup file     ›   │
+└──────────────────────────────────┘
+```
+
+- Choosing a template shows its sections and habits with their times and weekdays,
+  each with a checkbox. Keep only what you want, then tap **Add**. It becomes a new
+  page.
+- **Add my first habit** creates a page called "Daily" (renamable) to hold it.
+- Templates can be applied later from Menu → Templates, and you can **save any page
+  as a template** and share the file.
+
+---
+
+## 5. Today (the day page)
+
+```
+┌──────────────────────────────────┐
+│ ‹   Mon, 7 Dec 2026   ›        ☾ │  ← tap date: calendar; swipe ←/→: change day
+│      ◔ 14/22 done · 64%          │  ← whole day (pages that count in the score)
+│ [All] [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [+] │ ← page chips with progress
+├──────────────────────────────────┤
+│ ☀ MORNING  05:00–09:00     4/6 ⌄ │  ← section: own time, own progress, collapsible
+│ ⏰ Wake          06:00   🔥4   [✓] │
+│ ☕ Black coffee  anytime 🔥1   [ ] │
+│▌🏋 Gym + cardio 06:30–07:30   [ ] │  ← "▌" accent bar = due now
+│ 💊 Vitamin D    08:00 •       [ ] │  ← "•" = overdue
+│ 🌙 NIGHT  21:00–23:00         0/3 │
+│ 😴 Sleep         23:00         [ ] │
+├──────────────────────────────────┤
+│ Not today (2) ⌄                  │  ← habits not scheduled on this weekday
+├──────────────────────────────────┤
+│ Notes for today          + Note  │
+└──────────────────────────────────┘
+            [ + ]                     ← new habit / divider / page
+```
+
+- **Page chips** switch the list. **All** shows every page as a collapsible group in
+  page order. The page shown on launch is a setting (default: the first page).
+- Tap a row or its checkbox to tick or untick. For a habit with several doses
+  (Metformin 2×), each tap adds a dose (◐ then ●); long-press resets it.
+- Ticking today records the time (used for "on time" in Stats).
+- Swipe left or right to change the day; a **Today** pill appears on other days.
+- A **Now** chip jumps to the first habit that is due now on any page.
+- Habits not scheduled on this weekday are hidden under **Not today**, where they
+  can still be ticked as an extra (counted as a bonus, never as a miss).
+
+---
+
+## 6. Weekday schedule (which days a habit is planned)
+
+Every habit has its 7 weekdays, set in the habit sheet:
+
+```
+Repeat on   [M] [T] [W] [T] [F] [S] [S]
+Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
+```
+
+- **Planned** days count towards the plan, the goal and the streak. **Other** days
+  show as faded cells and are never counted as misses.
+- A section can have default weekdays (for example *At office*: Mon–Fri). New habits
+  added under it start with them.
+- A **week goal** ("4 times a week, any days") is different from fixed weekdays. For
+  it, choose every day plus a week goal of 4; the plan line then uses 4 per week.
+- **Changing the weekdays applies from today by default** ("From today" / "Also change
+  the past"), so past percentages and streaks stay as they were (plan versions,
+  ADR-005). The same applies to the goal, time, doses and points.
+
+---
+
+## 7. Sections (dividers)
+
+- Add a divider anywhere: long-press a habit → **Insert divider above/below**, or
+  `+` → **Divider**.
+- Examples: Morning / Afternoon / Evening / Night; Before office / At office / After
+  office / Before sleep; Warm-up / Workout / Cool-down on a Gym page.
+- A section shows its name, emoji, optional time and progress (`4/6`). Tap to
+  collapse. Drag it like a habit; drop a habit under another section to move it.
+- Deleting a section deletes only the divider. Sections never count in scores, but
+  Stats can group and filter by them.
+
+---
+
+## 8. Long-press action sheet and drag and drop
+
+- Hold a row for 450 ms; the phone vibrates and the row lifts.
+  - **Release without moving** → the sheet: `Edit · Emoji · Days · Time · Reminder ·
+    Move to page… · Insert divider above/below · Duplicate · Move up/down · Archive ·
+    Delete`, plus the habit's streak and this month's %.
+  - **Move more than 8 px while holding** → drag mode. Auto-scroll near the edges;
+    a gap shows where the row will land.
+- On Windows: right-click or the `⋯` button opens the sheet; drag the `⋮⋮` handle.
+  `Alt+↑ / Alt+↓` reorder from the keyboard.
+- Drag works at any time in Today and in the grids. Pages are reordered in Menu → Pages.
+- **Delete** asks for confirmation ("Delete 'Gym' and its 143 ticks?") and then offers
+  **Undo** for 5 seconds. **Archive** hides the habit from today on and keeps its
+  history; restore it from Menu → Archived.
+
+---
+
+## 9. Grids: Week and Month
+
+- The habit-name column is sticky; day columns scroll. The grid opens with today in
+  view. Page chips filter it (All, or one page). Sections show as full-width rows.
+- Today's column: accent outline and the date in a filled circle.
+- Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
+  skipped = hatched; not planned that weekday = faded; future = disabled.
+- Tap a cell to tick or untick. Long-press a cell to skip it, set doses, edit the
+  done time, or add a day note.
+- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
+- Under the grid: the daily score line (with the plan line, §13.2) and the period's
+  notes.
+
+---
+
+## 10. Calendar jump
+
+Tap the date title → a bottom sheet: a month calendar (each day dotted by its
+score), month and year pickers, and **Today / This week / This month**. Routes are
+`#/day/2026-12-07`, `#/week/2026-W49`, `#/month/2026-12`, `#/year/2026`, so the
+back button works.
+
+---
+
+## 11. Habit sheet (add and edit)
+
+Name · Emoji · Colour · Page · Section · **Repeat on (weekdays)** · **Time** ·
+**Doses per day** (with optional dose times) · Goal (day / week / month + target) ·
+Reminder · Points (under *More*) · Start date.
+
+**Time options:**
+
+| Option | Example | Shown as | Meaning |
+|---|---|---|---|
+| Anytime | Black coffee | `anytime` | Never "due now" or overdue |
+| Part of day | Fruits → Morning | `☀ Morning` | Due during that part (parts are yours, in Settings) |
+| At a time | Wake → 06:00 | `06:00` | On time within ± the grace period (30 min) |
+| Range | Gym → 18:00–20:00 | `18:00–20:00` | Due inside the range; may cross midnight |
+
+New habits start from the defaults in Settings and inherit the page's and section's
+defaults.
+
+---
+
+## 12. Notes
+
+- Any number of notes per **day**, **week** or **month**, each with a timestamp.
+- Each view shows the notes for its own scope, with **+ Note**.
+- The Notes tab lists all notes, newest first, with a scope filter and search.
+- Plain text; line breaks, emoji and Devanagari work normally.
+
+---
+
+## 13. Stats
+
+Lazy-loaded. Every number comes from `src/domain/`.
+
+### 13.1 Filters (on every Stats screen)
+
+Range: 7 days · 30 days · 90 days · 1 year · custom. Scope: **Whole day** (all
+pages that count) · one or more **pages** · one or more **sections** · one habit.
+The chosen filter is kept in the URL.
+
+### 13.2 Plan vs actual line (toggle)
+
+Every time chart has a **Show plan** switch (on by default, remembered):
+
+- **Green plan line** = what the chart would look like if you had done everything
+  as planned (all planned habits on their planned weekdays, all doses, week and
+  month goals spread evenly).
+- **Actual line** = what you did. The gap between them is shaded.
+- A dotted **projection** continues the actual line to the end of the period at
+  your current pace ("At this pace: 78% this month").
+- Views: daily (planned points vs done points per day), **cumulative** (planned vs
+  done running total, a burn-up chart), and % (100% plan vs actual %).
+
+### 13.3 Whole-day analysis
+
+- Tiles: today %, this week %, this month %, overall streak, perfect days, on-time %,
+  each with its change vs the previous period.
+- A **breakdown table**: Page → Section → Habit, each row with planned, done, %, Δ vs
+  the previous period, and streak. Rows expand and collapse; sort by any column.
+- Charts: daily score line (+ plan), weekly bars, monthly bars, year heatmap, page
+  comparison bars, weekday pattern.
+
+### 13.4 Per-habit page
+
+Current and best streak, streak history, completion %, goal hit rate, on-time %,
+heatmap calendar, weekday pattern, a line with its own plan line, and its list of
+ticks (editable).
+
+### 13.5 Compare
+
+```
+┌──────────────────────────────────────────────┐
+│ Compare [This week ▾] vs [Last week ▾]    ⇄  │
+│ A: 30 Nov–6 Dec ‹ ›      B: 23–29 Nov ‹ ›    │  ← each side editable
+│ Scope: [Whole day ▾]                         │  ← or a page / section
+├──────────────────────────────────────────────┤
+│ Overall        71% →  80%   ▲ +9 pp (+12.7%) │
+│ Points          98 → 112    ▲ +14            │
+│ Perfect days     1 →   3    ▲ +2             │
+│ On time        60% →  74%   ▲ +14 pp         │
+├──────────────────────────────────────────────┤
+│ 📄 Daily       75% →  83%   ▲ +8 pp          │  ← page rows expand to habits
+│   🏋 Gym       2/3 →  3/3   ▲ +33 pp   🔥5   │
+│ 💊 Medicine    90% → 100%   ▲ +10 pp         │
+├──────────────────────────────────────────────┤
+│ [grouped bars A vs B]  [daily % lines A and B]│
+└──────────────────────────────────────────────┘
+```
+
+- **Presets:** this week vs last week (default), this month vs last month, this year
+  vs last year, last 7 vs previous 7 days, last 30 vs previous 30, this month vs the
+  same month last year.
+- **Editable:** shift either side with ‹ ›, pick another week or month, or any custom
+  range. ⇄ swaps. Saved in the URL (`#/compare/2026-W49/2026-W48`) and as favourites.
+- **Percentages:** the headline is completion % (done ÷ planned), so periods of
+  different lengths compare fairly. Δ is in **percentage points** with the
+  **relative change** in brackets. If A is 0, the relative change shows "new".
+- ▲ green, ▼ red, = grey. Tap a habit row to open its grid and fix a wrong tick; the
+  comparison updates at once.
+
+---
+
+## 14. Streaks (per habit)
+
+- Every habit shows its **current** and **best** streak (`🔥12`) in Today, the grids,
+  the sheet and Stats.
+- Day-goal habits: consecutive **planned** days done. Non-planned and skipped days
+  are passed over. If today is not done yet, the streak counts from yesterday; it is
+  marked "at risk" from the start of the habit's time.
+- Week- and month-goal habits count streaks in periods ("🔥 6 weeks").
+- Streak history (every run with dates), milestones (3, 7, 21, 30, 66, 100, 365) with
+  a small celebration, and an overall streak (days with score ≥ 80%, configurable).
+
+---
+
+## 15. Notifications
+
+| Notification | When (default, editable) | Content (built on the device when it fires) |
+|---|---|---|
+| **Morning brief** | 06:00 | "Today: 18 habits on 3 pages, first: Wake 06:00. Yesterday: 15/21 (71%) ▲ 8%. 🔥 Gym 12" |
+| **Habit / dose reminder** | At its time, or the start of its range or part | "💊 Metformin, dose 1 of 2, 08:00" with **Done** and **Snooze 15 min** |
+| **Window closing** (optional) | 15 min before a range ends, if not done | "⏳ Gym window ends at 20:00" |
+| **End-of-day report** | 22:00 | "Today: 15/21 (71%) ▼ 4% vs last Monday. Missed: Water, Reading. 🔥 at risk: Gym (12)" |
+
+- Switches per kind, **per page** (e.g. only Medicine reminds you), and per habit.
+  Quiet hours block everything.
+- **Done** ticks the habit straight from the notification. Tapping opens the right
+  screen (`#/today`, `#/report/morning`, `#/report/eod`).
+- Permission is asked only when you switch a reminder on, after one sentence
+  explaining why.
+- How notifications reach you without a server, per device, is in ADR-006 and
+  [ARCHITECTURE.md §7](ARCHITECTURE.md#7-notifications-delivery). In short:
+  Windows uses the installed app started on sign-in; Android uses calendar alarms
+  (and the optional push relay, if approved).
+
+---
+
+## 16. Settings
+
+| Group | Settings |
+|---|---|
+| Appearance | Theme (system / light / dark), accent colour, density, cell shape, show emoji, weekend tint |
+| Calendar | Week starts on, day boundary hour, 12 h / 24 h, week numbers, allow ticking future days |
+| Pages | Add, rename, reorder, archive; counts in day score; default page on launch |
+| Day parts | Name, emoji, start and end of each part of the day |
+| Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
+| Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, calendar export, push relay (if approved), test notification |
+| Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold, show plan line by default |
+| Data | Export everything, export settings, save a page as a template, import, backup reminder, **auto-backup to a folder** (Windows), storage status, reset settings, erase all data |
+| About | Version, privacy statement ("Nothing leaves this device"), report an issue |
+
+---
+
+## 17. Import, export and templates
+
+- **One JSON file** holds settings, pages, habits (with sections and plan versions),
+  entries and notes: `habits-backup-2026-12-07.json`. Shared through the Android share
+  sheet or downloaded on Windows.
+- **Import:** validate → preview ("3 pages, 24 habits, 4 sections, 340 ticks, 5 notes")
+  → **Replace all** or **Merge** (by `id`, newer `updatedAt` wins) → one transaction.
+  A backup is exported automatically before Replace. Problems are listed in plain
+  words; nothing is dropped silently.
+- **Settings only** and **Template** (a page with its sections and habits, no ticks)
+  use the same format.
+- **Auto-backup on Windows:** choose a folder once (for example inside OneDrive); the
+  app writes a dated backup there every day it is opened (File System Access API).
+
+## 18. Print and share
+
+Printing uses the browser's print dialog ("Save as PDF" included); images are drawn
+on a canvas and shared as PNG.
+
+| Template | Size | With data / blank |
+|---|---|---|
+| Monthly grid of a page (like the notebook) with Goal/Achieved, notes box and score line | A4 | both |
+| Weekly sheet with times | A4 | both |
+| Month summary card · Compare card · Streak card | 1080×1920 | data |
+
+---
+
+## 19. Install, shortcuts and accessibility
+
+- **Install** button in the Menu (`beforeinstallprompt`). App-icon shortcuts: Today,
+  New habit, New note, Stats, Compare. The app badge shows habits left today.
+- On Windows, the About screen explains how to make the app **start when you sign in**
+  (needed for reminders without a server).
+- Cells are buttons with full labels ("Gym, Monday 7 December, done"); visible focus;
+  44 px touch targets; reduced motion respected; nothing relies on colour alone.
+- Windows keyboard: `←/→` day, `t` today, `n` new habit, `d` divider, `p` next page,
+  `1–9` tick, `c` compare, `/` search notes, `?` help.
+- English first. All user text supports emoji and Devanagari (system fonts,
+  `dir="auto"`, grapheme-safe lengths).

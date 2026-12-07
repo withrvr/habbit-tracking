@@ -1,0 +1,278 @@
+# Architecture
+
+How the app is built. Decisions and their reasons are in [adr/](adr/); behaviour is
+in [PRODUCT.md](PRODUCT.md).
+
+---
+
+## 1. Overview
+
+```
+            GitHub Pages (static files, HTTPS)
+                         │  first load / updates only
+                         ▼
+┌──────────────────────── Browser (Android / Windows, Chromium) ───────────────┐
+│                                                                              │
+│  Page (Preact + signals)              Service worker (sw.ts)                 │
+│  ├─ views/  Today, Grid, Stats*,      ├─ precache: app works offline         │
+│  │          Compare*, Notes, Settings ├─ notificationclick: Done / Snooze    │
+│  ├─ state/  signals (in memory)       ├─ push: (only with the optional relay)│
+│  ├─ domain/ pure logic + tests ◄──────┤  reads IndexedDB, builds the text    │
+│  └─ db/     Store → IndexedDB ◄───────┘                                      │
+│                    ▲                                                         │
+│                    └── BroadcastChannel keeps tabs and the SW in sync        │
+└──────────────────────────────────────────────────────────────────────────────┘
+      (* lazy-loaded)         no other network traffic (CSP, ADR-004)
+```
+
+---
+
+## 2. Stack
+
+| Concern | Choice | ADR |
+|---|---|---|
+| Language | TypeScript, strict | 001 |
+| UI | Preact + @preact/signals | 001 |
+| Build | Vite, `base: '/habbit-tracking/'` | 001, 003 |
+| Styling | Plain CSS with custom properties (design tokens) | 010 |
+| Storage | IndexedDB via `idb`, behind a `Store` interface | 002 |
+| Charts, drag and drop, sheets | Hand-written | 010 |
+| Routing | Hash router | 003 |
+| PWA | `vite-plugin-pwa` (`injectManifest`, custom `sw.ts`) | 003 |
+| Lint and format | Biome | 001 |
+| Tests | Vitest (domain), Playwright (Chromium, Pixel and desktop viewports) | 001, 007 |
+| Size guard | `size-limit` | 010 |
+| Hosting | GitHub Pages via Actions from `master` | 003 |
+
+Node: the current LTS, pinned in `.node-version` from 0.1.0. All dependencies are
+the latest stable versions, pinned exactly, with `package-lock.json` committed.
+
+---
+
+## 3. Data model (ADR-005)
+
+```ts
+type ISODate = string;   // "2026-12-07" (local calendar date)
+type HHMM = string;      // "06:30" (local time)
+type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;   // 0 = Monday
+
+interface Page {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  order: number;
+  countsInDayScore: boolean;      // default true
+  archivedAt: ISODate | null;
+  createdAt: string; updatedAt: string;
+}
+
+interface Habit {
+  id: string;
+  pageId: string;
+  kind: 'habit' | 'section';      // a section is a divider row in the page's list
+  name: string;                    // any Unicode
+  emoji: string;
+  color: string;
+  order: number;                   // position inside the page, 0..n-1
+  collapsed?: boolean;             // sections only
+  plan: PlanVersion[];             // sorted by `from`; sections use it for defaults only
+  reminder: Reminder;
+  startDate: ISODate;
+  archivedAt: ISODate | null;
+  createdAt: string; updatedAt: string;
+}
+
+interface PlanVersion {
+  from: ISODate;                   // in force from this date until the next version
+  days: Weekday[];                 // planned weekdays
+  time: HabitTime;
+  doses: number;                   // ticks per day, default 1
+  doseTimes?: HHMM[];              // optional, one per dose
+  goal: { period: 'day' | 'week' | 'month'; target: number };
+  points: number;                  // weight in the score, default 1
+}
+
+type HabitTime =
+  | { kind: 'anytime' }
+  | { kind: 'part'; partId: string }
+  | { kind: 'at'; time: HHMM }
+  | { kind: 'window'; start: HHMM; end: HHMM };   // may cross midnight
+
+interface Reminder { enabled: boolean; at: 'start' | 'custom'; customTime?: HHMM; nagAtEnd: boolean }
+
+interface Entry {                   // stored only when not empty
+  habitId: string;
+  date: ISODate;
+  count: number;                    // doses taken (0..doses, may exceed as a bonus)
+  skipped: boolean;                 // a rest day: neutral for streaks and plan
+  doneAt: (string | null)[];        // ISO time per dose; null when ticked later
+  updatedAt: string;
+}
+
+interface Note { id: string; scope: 'day' | 'week' | 'month'; key: string; text: string; createdAt: string; updatedAt: string }
+interface DayPart { id: string; name: string; emoji: string; start: HHMM; end: HHMM }
+```
+
+**IndexedDB stores:** `pages`, `habits` (index `pageId`), `entries` (key
+`[habitId, date]`, indexes `date` and `habitId`), `notes` (index `[scope, key]`),
+`settings` (one record), `meta` (`schemaVersion`, `lastBackupAt`, `notificationLog`,
+the Windows backup folder handle).
+
+**Loading:** everything is loaded into signals at start (a few thousand records,
+well under 200 ms). A user action updates memory first, then writes one IndexedDB
+transaction. `BroadcastChannel('habits')` tells other tabs and the service worker
+to reload.
+
+**Migrations:** `meta.schemaVersion` and ordered migration functions. The importer
+runs the same migrations, so old backups always import.
+
+---
+
+## 4. Domain rules (`src/domain/`, all unit-tested)
+
+- **Plan on a date:** the habit's `PlanVersion` with the latest `from ≤ date`.
+- **Planned on a date:** `kind = 'habit'`, `startDate ≤ date`, not archived on or before
+  the date, and the date's weekday is in the plan's `days`.
+- **Day value of a habit:** `min(count, doses) ÷ doses` (0, a part, or 1). Skipped =
+  neutral (left out of planned and done).
+- **Scores:** planned points = Σ `points` of planned habits; done points = Σ `points ×
+  day value`. **Day %** = done ÷ planned; "—" when nothing is planned. The **whole day**
+  uses pages with `countsInDayScore`; a page score uses only that page; a section
+  score uses only its habits.
+- **Bonus:** ticks on non-planned days are counted as bonus and shown, but never
+  change the %.
+- **Goals:** `day` goal → met on a planned day when its value is 1. `week` goal N →
+  met when done days ≥ N in the week. `month` goal N → done days ≥ N. In grids, the
+  Goal column shows the target for the visible period (planned days for day goals,
+  `round(N × days ÷ 7)` for week goals in a month).
+- **On time:** a dose is on time if its `doneAt` is inside the habit's time (part,
+  window, or `at` ± grace). Anytime habits and `doneAt = null` are left out.
+- **Streaks:** day goals: consecutive planned days with value 1, passing over
+  non-planned and skipped days; today counts only once done. Week and month goals:
+  consecutive periods with the goal met. Best streak and history from the same walk.
+
+### Plan line (PRODUCT §13.2)
+
+For each date `d` in the chart range, with the filter applied:
+
+```
+plan(d)   = planned points on d (+ week/month goals: target × points ÷ days in period)
+actual(d) = done points on d
+cumulativePlan(d)   = Σ plan up to d
+cumulativeActual(d) = Σ actual up to d
+projection(end)     = cumulativeActual(today) ÷ elapsedPlan × totalPlan
+```
+
+The %-view plan line is 100% wherever something is planned.
+
+### Compare (PRODUCT §13.5)
+
+For periods A and B with the same scope:
+`rate = done ÷ planned`; `Δpp = (rateB − rateA) × 100`; `Δrel = (rateB − rateA) ÷ rateA`
+(shown as "new" when `rateA = 0`). Counts are shown as secondary text. Each side uses
+the plan versions in force on its own dates.
+
+---
+
+## 5. Routing and code splitting
+
+Hash routes: `#/today`, `#/day/:date`, `#/page/:pageId/day/:date`, `#/week/:week`,
+`#/month/:month`, `#/stats`, `#/stats/habit/:id`, `#/compare/:a/:b`, `#/notes`,
+`#/settings`, `#/report/morning`, `#/report/eod`, `#/templates`.
+Stats, Compare, Templates and Print are lazy chunks.
+
+---
+
+## 6. Service worker
+
+- Precaches every built file; "New version, reload" toast on update (never reloads
+  by surprise).
+- `notificationclick`: **Done** writes the dose to IndexedDB and refreshes the badge;
+  **Snooze** hands the reminder back to the page scheduler (`postMessage`), so it
+  works while an app window is open (always the case on Windows with start on
+  sign-in); with no window open it is best effort, unless the relay exists. A plain
+  click focuses or opens the right route.
+- `push` (only with the optional relay): reads IndexedDB, builds the text with
+  `domain/digest.ts`, and shows it.
+
+## 7. Notifications delivery
+
+`domain/schedule.ts` turns the settings and plans into a list of upcoming
+notifications (kind, time, habit or page). The same list feeds every channel.
+
+| Channel | Android | Windows | Server |
+|---|---|---|---|
+| In-app scheduler (`setTimeout` → `showNotification`) | While the app is open | While the app is open; **all day if the installed app starts on sign-in** | none |
+| Calendar alarms (`.ics` export via `domain/ics.ts`) | Exact times through Google Calendar | Optional | none |
+| Push relay (empty push → SW builds text) | Exact times | Exact times | Cloudflare Worker, **only if approved** (ADR-006) |
+
+Not used: Notification Triggers (never shipped) and Periodic Background Sync (timing
+chosen by the browser). Brave on Android needs "Use Google services for push
+messaging" for the relay; the app detects `navigator.brave` and explains it.
+
+## 8. Security and privacy (ADR-004)
+
+- CSP `<meta>`: `default-src 'self'; connect-src 'self'; img-src 'self' data: blob:;
+  style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'`.
+- No `innerHTML` with user text; templates and imports are parsed as data and
+  validated against a schema, with size limits.
+- GitHub Actions pinned by commit SHA; Dependabot keeps them current.
+
+## 9. Project structure
+
+```
+habbit-tracking/
+├─ index.html                 # CSP, theme-color, manifest link
+├─ public/                    # icons, manifest.webmanifest, templates/*.json
+├─ src/
+│  ├─ main.tsx
+│  ├─ app/                    # shell, router, tab bar, toasts
+│  ├─ db/                     # Store interface, IndexedDB, migrations
+│  ├─ domain/                 # pure logic + *.test.ts
+│  │  ├─ dates.ts times.ts    #   dates, weeks, day boundary; HH:MM, windows, day parts
+│  │  ├─ plan.ts              #   plan versions, planned-on, day value
+│  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
+│  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel
+│  │  ├─ schedule.ts digest.ts ics.ts   # notifications: when, what text, calendar file
+│  │  ├─ ordering.ts          #   reorder, sections, move between pages
+│  │  └─ backup.ts            #   export, validate, migrate, merge, templates
+│  ├─ state/                  # signals
+│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable, EmojiPicker,
+│  │  └─ charts/              #   CalendarSheet, TimePicker, WeekdayChips; Line, Bar, Ring, Heatmap
+│  ├─ views/                  # Onboarding, Today, Grid, Stats*, Compare*, Notes, Settings,
+│  │                          #   Templates*, Print*, Archived, Report
+│  ├─ sw.ts
+│  └─ styles/                 # tokens.css, base.css, print.css
+├─ tests/e2e/
+└─ docs/
+```
+
+## 10. Design system
+
+- Tokens in `styles/tokens.css`: light and dark colours, a 4 px spacing scale, radii,
+  type sizes, shadows, motion.
+- Accent indigo; 10 habit colours, each passing WCAG AA with a white ✓ in both
+  themes. Page colours tint the page chip and its section headers.
+- "Due now" = accent bar; "overdue" = small red dot; plan line = green; actual = the
+  accent colour. Every state also has a text label for screen readers.
+- Dark mode follows the system unless set; `color-scheme` and `theme-color` follow.
+- Touch targets ≥ 44 px; rows 56 px (48 px compact).
+- System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans
+  Devanagari", sans-serif` + system emoji).
+
+## 11. Quality gates (CI from 0.1.0)
+
+- `biome check`, `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
+  `size-limit`.
+- Budget (ADR-010): initial JS ≤ 40 KB gz, CSS ≤ 10 KB gz, each lazy route ≤ 25 KB gz,
+  service worker ≤ 15 KB gz.
+- Domain coverage ≥ 90%. Specific cases: DST changes, ISO week 53, ranges across
+  midnight, plan versions changing mid-period, doses, skipped and non-planned days in
+  streaks, comparisons of unequal length, A = 0.
+- E2E must-pass flows: template → page → tick → reload; insert a divider; drag across
+  sections; move a habit to another page; change weekdays from today and check last
+  week's % is unchanged; export → erase → import → identical; compare matches
+  hand-computed numbers; plan line toggle; a notification's Done ticks the habit; the
+  app works with other origins blocked.
+- Lighthouse: Performance ≥ 95, Accessibility ≥ 95, Best Practices = 100.
