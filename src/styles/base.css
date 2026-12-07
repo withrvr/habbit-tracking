@@ -857,3 +857,31 @@ small {
     transition: none;
   }
 }
+
+/* ---- backup ---------------------------------------------------------------------- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.banner span {
+  flex: 1 1 180px;
+}
+
+.sub-title {
+  font-size: 0.95rem;
+  margin: var(--s4) 0 var(--s1);
+}
+
+.auto-backup {
+  border-top: 1px solid var(--line);
+  margin-top: var(--s3);
+}
+
+.auto-backup + .sub-title {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s4);
+}

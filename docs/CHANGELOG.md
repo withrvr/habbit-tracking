@@ -30,6 +30,10 @@ First usable version, live on GitHub Pages.
   "Tracked from" date; delete with Undo.
 - Menu: pages, theme (system, light, dark), JSON backup download or share, storage
   protection status, install button, about.
+- Automatic backup to a folder on Android and Windows (ADR-011): pick a folder once;
+  every change writes a dated file there, keeping 30 days. Today suggests it and shows
+  **Resume** when the browser needs permission again.
+- The emoji field takes any emoji from the keyboard; a new one replaces the old one.
 - Light and dark themes with design tokens; side rail on wide screens.
 
 ### Changed

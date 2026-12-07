@@ -1,22 +1,25 @@
 import { useEffect, useState } from "preact/hooks";
+import {
+  autoBackup,
+  canShareFiles,
+  chooseBackupFolder,
+  downloadBackup,
+  resumeAutoBackup,
+  shareBackup,
+  turnOffAutoBackup,
+} from "../app/backup";
 import { install, installed, installPrompt } from "../app/pwa";
 import { go } from "../app/router";
-import { backupFileName, buildBackup } from "../domain/backup";
 import { formatLong } from "../domain/dates";
 import type { Theme } from "../domain/types";
 import {
   activePages,
-  entries,
   habits,
   habitsBySection,
   meta,
-  pages,
-  sections,
   sectionsByPage,
   setTheme,
   settings,
-  today,
-  updateMeta,
 } from "../state/app";
 import { Icon } from "../ui/Icon";
 import { showToast } from "../ui/toast";
@@ -27,59 +30,12 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "dark", label: "Dark" },
 ];
 
-function backupFile(): File {
-  const backup = buildBackup(
-    {
-      settings: settings.value,
-      pages: pages.value,
-      sections: sections.value,
-      habits: habits.value,
-      entries: [...entries.value.values()],
-      notes: [],
-    },
-    __APP_VERSION__,
-    new Date(),
-  );
-  return new File([JSON.stringify(backup, null, 2)], backupFileName(today.value), {
-    type: "application/json",
-  });
-}
-
-async function downloadBackup() {
-  const file = backupFile();
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  await updateMeta({ lastBackupAt: new Date().toISOString() });
-  showToast({ text: `Saved ${file.name}. Keep it somewhere safe (Drive, OneDrive).` });
-}
-
-async function shareBackup() {
-  const file = backupFile();
-  try {
-    await navigator.share({ files: [file], title: "Habit Tracker backup" });
-    await updateMeta({ lastBackupAt: new Date().toISOString() });
-  } catch (err) {
-    if ((err as Error).name !== "AbortError") {
-      showToast({
-        kind: "error",
-        text: "Sharing did not work here. Use “Download backup” instead.",
-      });
-    }
-  }
-}
-
 export function Menu() {
   const [persisted, setPersisted] = useState<boolean | null>(null);
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setPersisted);
   }, []);
-  const canShare =
-    typeof navigator.canShare === "function" &&
-    navigator.canShare({ files: [new File(["{}"], "x.json", { type: "application/json" })] });
+  const canShare = canShareFiles();
   const last = meta.value.lastBackupAt;
   const habitTotal = habits.value.filter((h) => h.archivedAt === null).length;
 
@@ -130,14 +86,18 @@ export function Menu() {
       <section class="card menu-card">
         <h2>Backup</h2>
         <p class="muted">
-          Everything lives only in this browser. Save a backup file regularly: if the browser's data
-          is cleared, the file is the only copy. Last backup:{" "}
-          <strong>{last ? formatLong(last.slice(0, 10)) : "never"}</strong>.
+          Every tick is saved on this device straight away; there is no save button. A backup file
+          is a second copy outside the browser, in case the browser's data is cleared.
+        </p>
+        <AutoBackupPanel />
+        <h3 class="sub-title">Backup file by hand</h3>
+        <p class="small muted">
+          Last saved by hand: {last ? formatLong(last.slice(0, 10)) : "never"}.
         </p>
         <div class="actions start">
           <button
             type="button"
-            class="btn btn-primary"
+            class="btn"
             onClick={() => void downloadBackup()}
             disabled={habitTotal === 0}
           >
@@ -215,6 +175,72 @@ export function Menu() {
           </a>
         </p>
       </section>
+    </div>
+  );
+}
+
+function timeAgo(iso: string | null): string {
+  if (!iso) return "not yet";
+  const min = Math.round((Date.now() - Date.parse(iso)) / 60_000);
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
+  const h = Math.round(min / 60);
+  if (h < 24) return `${h} h ago`;
+  return formatLong(iso.slice(0, 10));
+}
+
+function AutoBackupPanel() {
+  const s = autoBackup.value;
+  if (s.state === "unsupported") {
+    return (
+      <p class="small">
+        Automatic backup needs Chrome or Edge (Android or Windows). In this browser, save a backup
+        file by hand below.
+      </p>
+    );
+  }
+  if (s.state === "off") {
+    return (
+      <div class="auto-backup">
+        <h3 class="sub-title">Automatic backup: off</h3>
+        <p class="small">
+          Choose a folder once. After every change the app saves a backup file there by itself, one
+          file per day, keeping the last 30 days. On Windows a OneDrive or Google Drive folder also
+          puts it in the cloud.
+        </p>
+        <button type="button" class="btn btn-primary" onClick={() => void chooseBackupFolder()}>
+          Turn on automatic backup
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div class="auto-backup">
+      <h3 class="sub-title">
+        Automatic backup:{" "}
+        {s.state === "on" ? "on" : s.state === "paused" ? "paused" : "not working"}
+      </h3>
+      <p class="small">
+        Folder: <strong>{s.folder}</strong>
+        {s.state === "on" && <> · last saved {timeAgo(s.lastAt)}</>}
+      </p>
+      {s.state === "paused" && (
+        <p class="small">The browser asks again after a restart. Tap Resume to allow it.</p>
+      )}
+      {s.state === "failed" && <p class="small form-error">{s.message}</p>}
+      <div class="actions start">
+        {s.state === "paused" && (
+          <button type="button" class="btn btn-primary" onClick={() => void resumeAutoBackup()}>
+            Resume
+          </button>
+        )}
+        <button type="button" class="btn btn-small" onClick={() => void chooseBackupFolder()}>
+          Change folder
+        </button>
+        <button type="button" class="btn btn-small" onClick={() => void turnOffAutoBackup()}>
+          Turn off
+        </button>
+      </div>
     </div>
   );
 }

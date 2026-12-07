@@ -16,6 +16,10 @@ export interface Snapshot {
 export interface Meta {
   lastBackupAt?: string;
   persistAsked?: boolean;
+  /** The folder chosen for automatic backups. Never part of a backup file. */
+  backupFolder?: FileSystemDirectoryHandle;
+  /** When "Not now" was tapped on the automatic backup suggestion. */
+  backupNudgeDismissedAt?: string;
 }
 
 type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes";

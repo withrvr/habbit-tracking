@@ -82,6 +82,8 @@ Windows as the only targets, and the PR-only flow into `master`.
 - Added so the owner can use it from day one: long-press opens a basic **edit sheet**
   (rename, emoji, colour, section, "Tracked from" date) with **delete + Undo**, and a
   **JSON backup** download or share from Menu (import arrives in 0.5.0).
+- **Automatic backup to a folder** on Android and Windows (ADR-011), brought forward
+  from 0.5.0: pick a folder once, then every change is written there with no taps.
 - IndexedDB `Store`, `storage.persist()`, schema version 1 with pages and plan versions
   already in the model.
 
@@ -97,7 +99,7 @@ survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
   move with their habits, delete (habits move up).
 - **Weekday schedule:** chips and presets in the habit sheet; "Not today" group;
   changes apply from today (plan versions).
-- Long-press sheet: edit, emoji picker, colour, move to page, duplicate, archive and
+- Long-press sheet: edit, emoji (any from the keyboard), colour, move to page, duplicate, archive and
   restore, delete with Undo.
 - **Drag and drop** with auto-scroll: habits within and across sections, sections
   with their habits; keyboard reorder.
@@ -136,11 +138,11 @@ skipped and non-planned days.
 - Export and import (full, settings only, template) with preview, Replace or Merge,
   and an automatic backup before Replace.
 - Save a page as a template; more template packs.
-- Backup reminder; **daily auto-backup to a chosen folder on Windows**; storage status;
-  reset and erase.
+- Backup reminder for browsers without automatic backup; storage status; reset and
+  erase. (Automatic backup to a folder shipped in 0.1.0, ADR-011.)
 
 **Done when:** export → erase → import gives identical data; a Windows folder receives
-a dated backup each day the app opens; a bad file is rejected with a clear message.
+a dated backup each day the app opens; a bad file is rejected with a clear message; a file from automatic backup imports.
 
 ## 0.6.0: Stats, plan line and compare
 
@@ -210,7 +212,8 @@ Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
    rewrites last month's %. → model in 0.1.0, UI in 0.2.0.
 3. **Bonus ticks** on non-planned days: counted, never a miss. → 0.2.0.
 4. **Windows daily auto-backup to a folder** (e.g. OneDrive): the cheapest protection
-   against losing browser data, and a free way to move data between devices. → 0.5.0.
+   against losing browser data, and a free way to move data between devices. → 0.1.0,
+   on Android too (ADR-011).
 5. **Windows start on sign-in** tip, so browser reminders arrive all day. → 0.7.0.
 6. **Duplicate habit / move to page** in the long-press sheet. → 0.2.0.
 

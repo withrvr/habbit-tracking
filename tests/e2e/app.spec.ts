@@ -82,3 +82,56 @@ test("edit and delete a habit, then undo", async ({ page }) => {
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(row(page, "Read 10 pages")).toBeVisible();
 });
+
+test("a new emoji typed in the field replaces the old one", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  const emoji = page.getByLabel("Emoji, any from your keyboard");
+  await emoji.fill("🙂");
+  await emoji.press("End");
+  await emoji.pressSequentially("💧");
+  await expect(emoji).toHaveValue("💧");
+});
+
+test("automatic backup writes a file to the chosen folder after a tick", async ({ page }) => {
+  // Stand in for the folder picker with a folder in the origin's private file system.
+  await page.addInitScript(() => {
+    (
+      window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }
+    ).showDirectoryPicker = async () => {
+      const root = await navigator.storage.getDirectory();
+      return root.getDirectoryHandle("picked", { create: true });
+    };
+  });
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Walk");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  // Today suggests it; one tap turns it on.
+  await page.getByRole("button", { name: "Turn on", exact: true }).click();
+  await expect(page.getByText(/Automatic backup is on/)).toBeVisible();
+
+  await row(page, "Walk").click();
+  const read = () =>
+    page.evaluate(async () => {
+      const root = await navigator.storage.getDirectory();
+      const dir = await root.getDirectoryHandle("picked");
+      const names: string[] = [];
+      for await (const name of (dir as unknown as { keys(): AsyncIterable<string> }).keys()) {
+        names.push(name);
+      }
+      if (names.length !== 1 || !names[0]) return null;
+      const file = await (await dir.getFileHandle(names[0])).getFile();
+      return { name: names[0], data: JSON.parse(await file.text()) };
+    });
+  await expect
+    .poll(async () => (await read())?.data.entries.length ?? 0, { timeout: 8000 })
+    .toBe(1);
+  const saved = await read();
+  expect(saved?.name).toMatch(/^habits-auto-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(saved?.data.habits[0].name).toBe("Walk");
+
+  await page.getByRole("link", { name: "Menu" }).click();
+  await expect(page.getByRole("heading", { name: "Automatic backup: on" })).toBeVisible();
+});

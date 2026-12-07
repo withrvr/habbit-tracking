@@ -33,3 +33,14 @@ export function buildBackup(
 }
 
 export const backupFileName = (today: ISODate) => `habits-backup-${today}.json`;
+
+/** Automatic backups use their own prefix, so pruning never touches files saved by hand. */
+export const AUTO_BACKUP_KEEP = 30;
+export const autoBackupFileName = (today: ISODate) => `habits-auto-backup-${today}.json`;
+const AUTO_NAME = /^habits-auto-backup-(\d{4}-\d{2}-\d{2})\.json$/;
+
+/** The automatic backups to delete so that only the newest `keep` days remain. */
+export function autoBackupsToPrune(names: string[], keep = AUTO_BACKUP_KEEP): string[] {
+  const dated = names.filter((n) => AUTO_NAME.test(n)).sort();
+  return dated.slice(0, Math.max(0, dated.length - keep));
+}
