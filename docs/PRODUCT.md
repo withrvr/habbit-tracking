@@ -346,10 +346,11 @@ ticks (editable).
   screen (`#/today`, `#/report/morning`, `#/report/eod`).
 - Permission is asked only when you switch a reminder on, after one sentence
   explaining why.
-- How notifications reach you without a server, per device, is in ADR-006 and
-  [ARCHITECTURE.md §7](ARCHITECTURE.md#7-notifications-delivery). In short:
-  Windows uses the installed app started on sign-in; Android uses calendar alarms
-  (and the optional push relay, if approved).
+- These are **browser notifications**: they arrive while the app is open (a tab or
+  the installed app, even minimised). When it is closed they do not fire, and Today
+  shows what was missed the next time you open it. No server is involved
+  ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-notifications-delivery), ADR-006).
+  Exact-time reminders with the app closed are future scope (ROADMAP).
 
 ---
 
@@ -362,7 +363,7 @@ ticks (editable).
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
-| Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, calendar export, push relay (if approved), test notification |
+| Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, test notification |
 | Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold, show plan line by default |
 | Data | Export everything, export settings, save a page as a template, import, backup reminder, **auto-backup to a folder** (Windows), storage status, reset settings, erase all data |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
@@ -400,8 +401,8 @@ on a canvas and shared as PNG.
 
 - **Install** button in the Menu (`beforeinstallprompt`). App-icon shortcuts: Today,
   New habit, New note, Stats, Compare. The app badge shows habits left today.
-- On Windows, the About screen explains how to make the app **start when you sign in**
-  (needed for reminders without a server).
+- On Windows, the About screen shows how to make the app **start when you sign in**,
+  so browser reminders keep arriving all day.
 - Cells are buttons with full labels ("Gym, Monday 7 December, done"); visible focus;
   44 px touch targets; reduced motion respected; nothing relies on colour alone.
 - Windows keyboard: `←/→` day, `t` today, `n` new habit, `s` new section, `p` next page,

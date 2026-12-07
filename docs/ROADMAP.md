@@ -31,7 +31,7 @@ stays on the device, and one file backs it all up.
 - Accounts, cloud sync, sharing between users, social features.
 - Ads, premium, promotion, telemetry.
 - iOS- or Safari-specific work (ADR-007).
-- Storing habit data on any server (the optional relay stores reminder times only).
+- Any server, including for notifications (browser notifications only, ADR-006).
 
 ## Versions (ADR-008)
 
@@ -50,8 +50,7 @@ stays on the device, and one file backs it all up.
 | 0.4.0 | Time, doses, goals and streaks | 3 days |
 | 0.5.0 | Settings, backup and templates | 2–3 days |
 | 0.6.0 | Stats, plan line and compare | 4 days |
-| 0.7.0 | Reminders and reports | 3 days |
-| 0.7.1 | Push relay (only if approved) | 1–2 days |
+| 0.7.0 | Browser reminders and reports | 2 days |
 | 0.8.0 | Print and share | 2 days |
 | 0.9.0 | Polish and hardening | 2 days |
 | 1.0.0 | Stable for daily use | — |
@@ -150,26 +149,20 @@ a dated backup each day the app opens; a bad file is rejected with a clear messa
 set; turning the plan line on and off works on every time chart; Stats loads in
 ≤ 25 KB gz.
 
-## 0.7.0: Reminders and reports
+## 0.7.0: Browser reminders and reports
+
+Browser notifications only; no server (ADR-006).
 
 - Permission flow; in-app scheduler; per-habit and per-dose reminders with Done and
   Snooze; window-closing nag; morning brief (06:00) and end-of-day report (22:00)
   with their report screens; per-page switches; quiet hours; app badge.
-- Windows: guide to start the installed app on sign-in.
-- Calendar export (`.ics`) for Android, re-export prompt when times change.
-- Brave detection with its push setting explained.
+- "Missed while closed" summary in Today.
+- Windows tip: start the installed app on sign-in.
 
-**Done when:** on Windows, with the app started on sign-in, the 06:00 brief and a
-habit reminder arrive on time for a week; on Android, the imported calendar alarms
-arrive on time; Done in a notification ticks the habit.
-
-## 0.7.1: Push relay (only if approved, ADR-006)
-
-Cloudflare Worker with a cron trigger, VAPID keys, empty pushes, text built on the
-device; Settings toggle, off by default; `docs/PUSH_RELAY.md`.
-
-**Done when:** with the app closed on Android, the 06:00 brief and a habit reminder
-arrive within a minute of their time, and the Worker's storage holds no habit names.
+**Done when:** with the app open (tab or installed window), the 06:00 brief and a
+habit reminder arrive on time; Done in a notification ticks the habit; with the app
+closed, nothing breaks and Today shows what was missed. If a browser blocks
+notifications, the app still works fully.
 
 ## 0.8.0: Print and share
 
@@ -212,8 +205,7 @@ Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
 3. **Bonus ticks** on non-planned days: counted, never a miss. → 0.2.0.
 4. **Windows daily auto-backup to a folder** (e.g. OneDrive): the cheapest protection
    against losing browser data, and a free way to move data between devices. → 0.5.0.
-5. **Windows start on sign-in** as the main reminder path: exact-time notifications
-   without any server. → 0.7.0.
+5. **Windows start on sign-in** tip, so browser reminders arrive all day. → 0.7.0.
 6. **Duplicate habit / move to page** in the long-press sheet. → 0.2.0.
 
 ### Changed
@@ -228,8 +220,9 @@ Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
 ### Removed or deferred
 
 - iOS work: install guide, iOS notification and storage notes (ADR-007).
-- Notification Triggers detection and Periodic Background Sync: not dependable on
-  the targets.
+- Push notifications through a server, calendar (`.ics`) alarms, Notification
+  Triggers and Periodic Background Sync: browser notifications only for now
+  (ADR-006); see After 1.0.
 - Weekly and monthly report notifications → after 1.0 (the morning brief and the
   end-of-day report cover daily use).
 - Time-of-day histogram and streak timeline charts → after 1.0.
@@ -261,7 +254,9 @@ Research of the leading habit apps, and what is worth taking:
 | Daylio | Mood + activities correlation | ✅ Daily mood or energy, correlated with habits |
 | Strides | Target, average, milestone trackers | ✅ Quantity habits (Water 4 L, steps) and metrics (sleep hours, screen time) |
 
-Backlog, roughly in order: quantity habits and daily metrics; medicine stock and
+Backlog, roughly in order: **reminders when the app is closed** (calendar `.ics`
+alarms, or web push through a small relay that stores only reminder times, if ever
+needed); quantity habits and daily metrics; medicine stock and
 refill reminders; different times on different weekdays; habit strength; quit habits
 and a failed state; mood or energy; checklist sub-items; weekly and monthly reports;
 encrypted backups; device-to-device transfer by QR code; Hindi UI; focus timer;
@@ -271,6 +266,5 @@ optional SQLite on OPFS; year in review card.
 
 ## Open questions
 
-1. **Push relay (ADR-006, 0.7.1):** build it, or rely on Windows start-on-sign-in plus
-   Android calendar alarms?
+None right now. New questions go here, or in an issue.
 

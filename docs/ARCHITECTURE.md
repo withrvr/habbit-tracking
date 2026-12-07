@@ -16,8 +16,8 @@ in [PRODUCT.md](PRODUCT.md).
 │  Page (Preact + signals)              Service worker (sw.ts)                 │
 │  ├─ views/  Today, Grid, Stats*,      ├─ precache: app works offline         │
 │  │          Compare*, Notes, Settings ├─ notificationclick: Done / Snooze    │
-│  ├─ state/  signals (in memory)       ├─ push: (only with the optional relay)│
-│  ├─ domain/ pure logic + tests ◄──────┤  reads IndexedDB, builds the text    │
+│  ├─ state/  signals (in memory)       │  (writes the tick to IndexedDB)      │
+│  ├─ domain/ pure logic + tests ◄──────┤                                      │
 │  └─ db/     Store → IndexedDB ◄───────┘                                      │
 │                    ▲                                                         │
 │                    └── BroadcastChannel keeps tabs and the SW in sync        │
@@ -202,27 +202,22 @@ Stats, Compare, Templates and Print are lazy chunks.
 - Precaches every built file; "New version, reload" toast on update (never reloads
   by surprise).
 - `notificationclick`: **Done** writes the dose to IndexedDB and refreshes the badge;
-  **Snooze** hands the reminder back to the page scheduler (`postMessage`), so it
-  works while an app window is open (always the case on Windows with start on
-  sign-in); with no window open it is best effort, unless the relay exists. A plain
+  **Snooze** hands the reminder back to the page scheduler (`postMessage`). A plain
   click focuses or opens the right route.
-- `push` (only with the optional relay): reads IndexedDB, builds the text with
-  `domain/digest.ts`, and shows it.
+- No `push` handler: there is no server (ADR-006).
 
-## 7. Notifications delivery
+## 7. Notifications delivery (ADR-006)
 
-`domain/schedule.ts` turns the settings and plans into a list of upcoming
-notifications (kind, time, habit or page). The same list feeds every channel.
+**Browser notifications only.** `domain/schedule.ts` turns the settings and plans
+into a list of upcoming notifications (kind, time, habit or page);
+`domain/digest.ts` writes their text from the data. While the app is open (a tab or
+the installed app's window, even minimised), a scheduler fires each one on time
+through `registration.showNotification`. When the app is closed, nothing fires;
+on the next open, the app shows what was missed in Today. No server, no push, no
+calendar files.
 
-| Channel | Android | Windows | Server |
-|---|---|---|---|
-| In-app scheduler (`setTimeout` → `showNotification`) | While the app is open | While the app is open; **all day if the installed app starts on sign-in** | none |
-| Calendar alarms (`.ics` export via `domain/ics.ts`) | Exact times through Google Calendar | Optional | none |
-| Push relay (empty push → SW builds text) | Exact times | Exact times | Cloudflare Worker, **only if approved** (ADR-006) |
-
-Not used: Notification Triggers (never shipped) and Periodic Background Sync (timing
-chosen by the browser). Brave on Android needs "Use Google services for push
-messaging" for the relay; the app detects `navigator.brave` and explains it.
+Tip for all-day reminders on Windows: set the installed app to start when you sign
+in (Chrome and Edge both offer this), so its window is always open.
 
 ## 8. Security and privacy (ADR-004)
 
@@ -247,7 +242,7 @@ habbit-tracking/
 │  │  ├─ plan.ts              #   plan versions, planned-on, day value
 │  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
 │  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel
-│  │  ├─ schedule.ts digest.ts ics.ts   # notifications: when, what text, calendar file
+│  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  └─ backup.ts            #   export, validate, migrate, merge, templates
 │  ├─ state/                  # signals

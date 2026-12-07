@@ -36,9 +36,13 @@ Project setup and plan follow-ups. No app code yet.
 - `master` is reached only through pull requests, one branch per version
   (`version/0.y.z-<slug>`).
 
+- Every page counts in the day score: a habit is a habit (no per-page switch).
+- Today opens on the first page.
+
 ### Removed
-- Reliance on Notification Triggers and Periodic Background Sync (not available
-  or not dependable on the target browsers).
+- Server-based and calendar reminders (push relay, `.ics` alarms), Notification
+  Triggers and Periodic Background Sync: notifications are **browser notifications
+  only** (ADR-006); the rest moves to future scope.
 
 ## 0.0.0 - 2026-12-07
 

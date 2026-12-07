@@ -11,7 +11,7 @@ request as the code.
 | [003](0003-hosting-and-routing.md) | GitHub Pages from `master`, hash routing, PWA | Accepted |
 | [004](0004-local-only.md) | Local only: no network for data, strict CSP | Accepted |
 | [005](0005-data-model.md) | Page → section → habit; plan versions; doses; local date strings | Accepted, amended 2026-12-07 |
-| [006](0006-notifications.md) | Notifications without a server; optional push relay | Proposed (relay undecided) |
+| [006](0006-notifications.md) | Browser notifications only; no server | Accepted, amended 2026-12-07 |
 | [007](0007-platform-targets.md) | Android and Windows on Chromium; generic standards; no iOS work | Accepted |
 | [008](0008-versions-branches-tags.md) | `0.y.z` versions, PR-only `master`, one branch per version, tags | Accepted |
 | [009](0009-license.md) | MIT | Accepted |

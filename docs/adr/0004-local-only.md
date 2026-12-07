@@ -16,8 +16,7 @@ network calls.
 - CSP `<meta>`: `default-src 'self'; connect-src 'self'; img-src 'self' data: blob:;
   style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'`.
 - A Playwright test blocks every other origin and checks the app still works.
-- The only possible exception is the optional push relay of ADR-006, if it is
-  accepted: off by default, and it would receive reminder **times** only.
+- No exceptions: notifications are browser notifications with no server (ADR-006).
 
 ## Consequences
 
