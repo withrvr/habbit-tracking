@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { cleanName, firstGrapheme, GENERAL_SECTION } from "../domain/factory";
+import { cleanName, GENERAL_SECTION, lastGrapheme } from "../domain/factory";
 import { HABIT_COLORS, type Habit, type ISODate } from "../domain/types";
 import {
   activePages,
@@ -12,33 +12,6 @@ import {
 } from "../state/app";
 import { Sheet } from "../ui/Sheet";
 import { showToast } from "../ui/toast";
-
-const QUICK_EMOJI = [
-  "⏰",
-  "☕",
-  "🍎",
-  "🏋️",
-  "🥛",
-  "🥤",
-  "🧴",
-  "🏢",
-  "🪜",
-  "🥚",
-  "💊",
-  "📰",
-  "🥣",
-  "🌰",
-  "😴",
-  "💻",
-  "📖",
-  "🎓",
-  "🚶",
-  "💧",
-  "🧘",
-  "🏃",
-  "📝",
-  "🙏",
-];
 
 type Props =
   | { mode: "add"; sectionId: string | null; date: ISODate; onClose: () => void }
@@ -126,9 +99,15 @@ export function HabitSheet(props: Props) {
             <input
               value={emoji}
               inputMode="text"
-              aria-label="Emoji"
+              aria-label="Emoji, any from your keyboard"
               placeholder="🙂"
-              onInput={(e) => setEmoji(firstGrapheme(e.currentTarget.value))}
+              onFocus={(e) => e.currentTarget.select()}
+              onInput={(e) => {
+                // Typing a new emoji replaces the old one.
+                const g = lastGrapheme(e.currentTarget.value);
+                e.currentTarget.value = g;
+                setEmoji(g);
+              }}
             />
           </label>
           <label class="field grow">
@@ -145,20 +124,6 @@ export function HabitSheet(props: Props) {
             />
           </label>
         </div>
-
-        <fieldset class="emoji-grid">
-          <legend class="visually-hidden">Quick emoji</legend>
-          {QUICK_EMOJI.map((em) => (
-            <button
-              key={em}
-              type="button"
-              class={`emoji-pick ${em === emoji ? "is-on" : ""}`}
-              onClick={() => setEmoji(em)}
-            >
-              {em}
-            </button>
-          ))}
-        </fieldset>
 
         <fieldset class="field">
           <legend>Colour</legend>

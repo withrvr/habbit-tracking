@@ -66,11 +66,13 @@ export function cleanName(raw: string): string {
   return raw.replace(/\s+/g, " ").trim();
 }
 
-/** The first grapheme of the input (an emoji or a letter), or "". */
-export function firstGrapheme(raw: string): string {
+/** The last grapheme typed (an emoji or a letter), or "". A new emoji replaces the old. */
+export function lastGrapheme(raw: string): string {
   const s = raw.trim();
   if (!s) return "";
-  const seg = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-  for (const { segment } of seg.segment(s)) return segment;
-  return "";
+  let last = "";
+  for (const { segment } of new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(s)) {
+    last = segment;
+  }
+  return last;
 }

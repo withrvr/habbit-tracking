@@ -763,28 +763,6 @@ small {
   font-size: 1.4rem;
 }
 
-.emoji-grid {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
-  gap: var(--s1);
-}
-
-.emoji-pick {
-  height: 40px;
-  border: 0;
-  border-radius: var(--r-sm);
-  background: transparent;
-  font-size: 1.3rem;
-}
-
-.emoji-pick.is-on {
-  background: var(--accent-soft);
-}
-
 .swatches {
   display: flex;
   flex-wrap: wrap;

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { cleanName, firstGrapheme, newHabit } from "./factory";
+import { cleanName, lastGrapheme, newHabit } from "./factory";
 import { habitCount, TEMPLATES } from "./templates";
 
 describe("factory", () => {
-  it("keeps one whole emoji or Devanagari letter", () => {
-    expect(firstGrapheme("🏋️‍♀️ gym")).toBe("🏋️‍♀️");
-    expect(firstGrapheme("👨‍👩‍👧")).toBe("👨‍👩‍👧");
-    expect(firstGrapheme("क्षमा")).toBe("क्ष"); // the conjunct stays whole
-    expect(firstGrapheme("  ")).toBe("");
+  it("keeps one whole emoji or Devanagari letter, the last one typed", () => {
+    expect(lastGrapheme("🙂🏋️‍♀️")).toBe("🏋️‍♀️"); // a new emoji replaces the old one
+    expect(lastGrapheme("👨‍👩‍👧")).toBe("👨‍👩‍👧");
+    expect(lastGrapheme("क्ष")).toBe("क्ष"); // the conjunct stays whole
+    expect(lastGrapheme("  ")).toBe("");
   });
 
   it("cleans names without touching their script", () => {

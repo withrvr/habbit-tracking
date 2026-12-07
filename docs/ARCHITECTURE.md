@@ -250,7 +250,7 @@ habbit-tracking/
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  └─ backup.ts            #   export, validate, migrate, merge, templates
 │  ├─ state/                  # signals
-│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable, EmojiPicker,
+│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable,
 │  │  └─ charts/              #   CalendarSheet, TimePicker, WeekdayChips; Line, Bar, Ring, Heatmap
 │  ├─ views/                  # Onboarding, Today, Grid, Stats*, Compare*, Notes, Settings,
 │  │                          #   Templates*, Print*, Archived, Report
