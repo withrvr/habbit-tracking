@@ -35,7 +35,6 @@ Project setup and plan follow-ups. No app code yet.
   dropped (ADR-007).
 - `master` is reached only through pull requests, one branch per version
   (`version/0.y.z-<slug>`).
-
 - Every page counts in the day score: a habit is a habit (no per-page switch).
 - Today opens on the first page.
 
