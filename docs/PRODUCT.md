@@ -30,24 +30,30 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 
 ---
 
-## 2. Structure: pages → sections → habits
+## 2. Structure: page → section → habit
 
 ```
-📄 Page  (Daily, Gym, Medicine, Study …)
- ├─ ☀ Section  (Morning 05:00–09:00)   ← optional divider, optional time and weekdays
- │   ├─ ⏰ Habit  Wake 06:00            Mon–Sun
- │   └─ 🏋 Habit  Gym 06:30–07:30       Mon Wed Fri
- ├─ 🏢 Section  (Before office)
+📄 Page  Daily                          ← all the habits of one area
+ ├─ ☀ Section  Morning 05:00–09:00      ← divides the page for display and tracking
+ │   ├─ ⏰ Habit  Wake 06:00             Mon–Sun
+ │   └─ 🏋 Habit  Gym 06:30–07:30        Mon Wed Fri
+ ├─ 🏢 Section  Before office
  │   └─ …
- └─ 🌙 Section  (Night)
+ └─ 🌙 Section  Night
      └─ 😴 Habit  Sleep 23:00
 ```
 
-- **Pages** are separate lists. Examples: *Daily* (the main things you do every
-  day), *Gym* (exercises, protein, stretching), *Medicine* (each medicine with its
-  doses), *Study* (DSA, reading, certification).
-- Every habit belongs to exactly one page. Sections are optional dividers inside a
-  page.
+- A **page** holds all the habits of one area. Examples: *Daily* (the main things
+  you do every day), *Gym* (exercises, protein, stretching), *Medicine* (each
+  medicine with its doses), *Study* (DSA, reading, certification).
+- A **section** divides a page into groups, so it is easy to see and track:
+  Morning / Evening / Night, Before office / After office / Before sleep, Warm-up /
+  Workout / Cool-down.
+- **Every habit belongs to one page and one section in it: page → section → habit.**
+  Moving a habit to another section or page changes where it belongs, and Stats
+  follow it.
+- A new page starts with one section, **General**. Its header stays hidden while it
+  is the page's only section, so a small page looks like a plain list.
 - Each page has a name, an emoji, a colour, an order, and a switch **Counts in my
   day score** (on by default; a Medicine page might be tracked separately).
 - Pages can be created empty, or from a **page template** (Gym, Medicine, Study,
@@ -108,7 +114,7 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 ├──────────────────────────────────┤
 │ Notes for today          + Note  │
 └──────────────────────────────────┘
-            [ + ]                     ← new habit / divider / page
+            [ + ]                     ← new habit / section / page
 ```
 
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
@@ -144,16 +150,22 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 ---
 
-## 7. Sections (dividers)
+## 7. Sections
 
-- Add a divider anywhere: long-press a habit → **Insert divider above/below**, or
-  `+` → **Divider**.
-- Examples: Morning / Afternoon / Evening / Night; Before office / At office / After
-  office / Before sleep; Warm-up / Workout / Cool-down on a Gym page.
-- A section shows its name, emoji, optional time and progress (`4/6`). Tap to
-  collapse. Drag it like a habit; drop a habit under another section to move it.
-- Deleting a section deletes only the divider. Sections never count in scores, but
-  Stats can group and filter by them.
+- Add a section with `+` → **Section** (added at the end of the page), from a section
+  header's sheet → **Add section below**, or from a habit's sheet → **Start a new
+  section here** (that habit and the ones below it in its section move into the new
+  one, so a page can be divided at any point).
+- A section header shows its name, emoji, optional time and progress (`4/6`). Tap to
+  collapse or expand it.
+- Each section can set **defaults for new habits** added to it: weekdays (*At office*:
+  Mon–Fri) and time (*Morning*: 05:00–09:00).
+- Drag a habit inside its section or into another section; it then belongs to that
+  section. Drag a section header to move the whole section, habits included.
+- **Deleting a section** moves its habits into the section above (or below, for the
+  first one); or choose **Delete section and its habits** (confirmation, then Undo).
+  A page always keeps at least one section.
+- Stats roll every page up section by section, and can filter by section.
 
 ---
 
@@ -161,13 +173,16 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 - Hold a row for 450 ms; the phone vibrates and the row lifts.
   - **Release without moving** → the sheet: `Edit · Emoji · Days · Time · Reminder ·
-    Move to page… · Insert divider above/below · Duplicate · Move up/down · Archive ·
-    Delete`, plus the habit's streak and this month's %.
+    Move to section… · Move to page… · Start a new section here · Duplicate ·
+    Move up/down · Archive · Delete`, plus the habit's streak and this month's %.
+    A section header's sheet has `Rename · Emoji · Time · Weekdays · Add habit here ·
+    Add section below · Move up/down · Delete`.
   - **Move more than 8 px while holding** → drag mode. Auto-scroll near the edges;
     a gap shows where the row will land.
 - On Windows: right-click or the `⋯` button opens the sheet; drag the `⋮⋮` handle.
   `Alt+↑ / Alt+↓` reorder from the keyboard.
-- Drag works at any time in Today and in the grids. Pages are reordered in Menu → Pages.
+- Drag works at any time in Today and in the grids: habits within and across sections,
+  and sections with their habits. Pages are reordered in Menu → Pages.
 - **Delete** asks for confirmation ("Delete 'Gym' and its 143 ticks?") and then offers
   **Undo** for 5 seconds. **Archive** hides the habit from today on and keeps its
   history; restore it from Menu → Archived.
@@ -177,7 +192,8 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 ## 9. Grids: Week and Month
 
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
-  view. Page chips filter it (All, or one page). Sections show as full-width rows.
+  view. Page chips filter it (the current page, or All). Section headers show as
+  full-width rows with their own Goal and Achieved totals.
 - Today's column: accent outline and the date in a filled circle.
 - Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
@@ -385,7 +401,7 @@ on a canvas and shared as PNG.
   (needed for reminders without a server).
 - Cells are buttons with full labels ("Gym, Monday 7 December, done"); visible focus;
   44 px touch targets; reduced motion respected; nothing relies on colour alone.
-- Windows keyboard: `←/→` day, `t` today, `n` new habit, `d` divider, `p` next page,
+- Windows keyboard: `←/→` day, `t` today, `n` new habit, `s` new section, `p` next page,
   `1–9` tick, `c` compare, `/` search notes, `?` help.
 - English first. All user text supports emoji and Devanagari (system fonts,
   `dir="auto"`, grapheme-safe lengths).

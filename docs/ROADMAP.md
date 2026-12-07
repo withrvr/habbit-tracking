@@ -87,16 +87,20 @@ survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
 
 - **Pages:** create, rename, emoji, colour, reorder, archive; page chips with progress
   in Today; **All** view; default page; counts-in-day-score switch.
-- **Sections:** insert a divider anywhere, collapse, progress, default weekdays.
+- **Sections** (page → section → habit): every page has at least one; add, start a
+  new section at any habit, rename, collapse, progress, default weekdays and time,
+  move with their habits, delete (habits move up).
 - **Weekday schedule:** chips and presets in the habit sheet; "Not today" group;
   changes apply from today (plan versions).
 - Long-press sheet: edit, emoji picker, colour, move to page, duplicate, archive and
   restore, delete with Undo.
-- **Drag and drop** with auto-scroll, across sections; keyboard reorder.
+- **Drag and drop** with auto-scroll: habits within and across sections, sections
+  with their habits; keyboard reorder.
 - Page templates: Gym, Medicine (empty), Study & DSA, Morning routine.
 
-**Done when:** a Daily, a Gym and a Medicine page each hold their own habits; dividers
-can be added between any two habits; a Mon-Wed-Fri habit is absent on Tuesday and its
+**Done when:** a Daily, a Gym and a Medicine page each hold their own habits; the Daily
+page is divided into Morning / Evening / Night sections, each with its own progress; a
+habit dragged into another section belongs to it; a Mon-Wed-Fri habit is absent on Tuesday and its
 past % does not change when its days are edited.
 
 ## 0.3.0: Grids, calendar and notes

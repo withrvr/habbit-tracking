@@ -67,16 +67,26 @@ interface Page {
   createdAt: string; updatedAt: string;
 }
 
-interface Habit {
+interface Section {                // every page has at least one ("General")
   id: string;
   pageId: string;
-  kind: 'habit' | 'section';      // a section is a divider row in the page's list
+  name: string;
+  emoji: string;
+  order: number;                   // position inside the page, 0..n-1
+  collapsed: boolean;
+  defaults: { days?: Weekday[]; time?: HabitTime };   // for new habits added here
+  createdAt: string; updatedAt: string;
+}
+
+interface Habit {
+  id: string;
+  pageId: string;                  // page → section → habit
+  sectionId: string;               // always a section of `pageId`
   name: string;                    // any Unicode
   emoji: string;
   color: string;
-  order: number;                   // position inside the page, 0..n-1
-  collapsed?: boolean;             // sections only
-  plan: PlanVersion[];             // sorted by `from`; sections use it for defaults only
+  order: number;                   // position inside the section, 0..n-1
+  plan: PlanVersion[];             // sorted by `from`
   reminder: Reminder;
   startDate: ISODate;
   archivedAt: ISODate | null;
@@ -114,7 +124,8 @@ interface Note { id: string; scope: 'day' | 'week' | 'month'; key: string; text:
 interface DayPart { id: string; name: string; emoji: string; start: HHMM; end: HHMM }
 ```
 
-**IndexedDB stores:** `pages`, `habits` (index `pageId`), `entries` (key
+**IndexedDB stores:** `pages`, `sections` (index `pageId`), `habits` (indexes `pageId`
+and `sectionId`), `entries` (key
 `[habitId, date]`, indexes `date` and `habitId`), `notes` (index `[scope, key]`),
 `settings` (one record), `meta` (`schemaVersion`, `lastBackupAt`, `notificationLog`,
 the Windows backup folder handle).
@@ -132,8 +143,11 @@ runs the same migrations, so old backups always import.
 ## 4. Domain rules (`src/domain/`, all unit-tested)
 
 - **Plan on a date:** the habit's `PlanVersion` with the latest `from ≤ date`.
-- **Planned on a date:** `kind = 'habit'`, `startDate ≤ date`, not archived on or before
-  the date, and the date's weekday is in the plan's `days`.
+- **Planned on a date:** `startDate ≤ date`, not archived on or before the date, and
+  the date's weekday is in the plan's `days`.
+- **Belonging:** a habit's page and section are its current `pageId` and `sectionId`.
+  Roll-ups (habit → section → page → whole day) use the current structure for all
+  dates, so moving a habit moves its history with it.
 - **Day value of a habit:** `min(count, doses) ÷ doses` (0, a part, or 1). Skipped =
   neutral (left out of planned and done).
 - **Scores:** planned points = Σ `points` of planned habits; done points = Σ `points ×
@@ -235,7 +249,7 @@ habbit-tracking/
 │  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
 │  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel
 │  │  ├─ schedule.ts digest.ts ics.ts   # notifications: when, what text, calendar file
-│  │  ├─ ordering.ts          #   reorder, sections, move between pages
+│  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  └─ backup.ts            #   export, validate, migrate, merge, templates
 │  ├─ state/                  # signals
 │  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable, EmojiPicker,
@@ -270,8 +284,9 @@ habbit-tracking/
 - Domain coverage ≥ 90%. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in
   streaks, comparisons of unequal length, A = 0.
-- E2E must-pass flows: template → page → tick → reload; insert a divider; drag across
-  sections; move a habit to another page; change weekdays from today and check last
+- E2E must-pass flows: template → page → tick → reload; start a new section at a
+  habit; drag a habit into another section and see Stats follow it; delete a section
+  and find its habits in the one above; move a habit to another page; change weekdays from today and check last
   week's % is unchanged; export → erase → import → identical; compare matches
   hand-computed numbers; plan line toggle; a notification's Done ticks the habit; the
   app works with other origins blocked.

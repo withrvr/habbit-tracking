@@ -21,7 +21,8 @@ Project setup and plan follow-ups. No app code yet.
 - Docs: `ROADMAP.md` (versions with "Done when" lists, recommendations, future
   scope), `PRODUCT.md` (screens and behaviour), `ARCHITECTURE.md`, ADRs 001–010,
   `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md` and this changelog.
-- Plan: **pages** (every habit belongs to a page and an optional section), the
+- Plan: **page → section → habit** (sections are their own records that divide a
+  page; every habit belongs to one page and one section), the
   **weekday schedule** as a first-class field with presets, **plan versions** so
   edits never rewrite history, **doses** (several ticks a day, for medicine), a
   **plan-vs-actual line** toggle in charts, and whole-day analysis filtered by page

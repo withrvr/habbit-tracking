@@ -1,4 +1,4 @@
-# ADR-005: Pages → sections → habits; plan versions; doses; local date strings
+# ADR-005: Page → section → habit; plan versions; doses; local date strings
 
 - Status: Accepted
 - Date: 2026-12-07
@@ -13,11 +13,16 @@ a day. Editing a habit's days or goal must not change past statistics.
 
 ## Decision
 
-- **Page**: a named list (name, emoji, colour, order, `countsInDayScore`).
-  Every habit belongs to exactly one page.
-- **Section**: a divider row in a page's ordered list (`kind: 'section'`), with
-  an optional time and weekday default that new habits under it inherit.
-  Deleting a section keeps its habits.
+- **Strict hierarchy: page → section → habit.** Every habit has a `pageId` and a
+  `sectionId`; the section always belongs to that page.
+- **Page**: all the habits of one area (name, emoji, colour, order,
+  `countsInDayScore`).
+- **Section**: its own record (name, emoji, order, collapsed, defaults for new
+  habits' weekdays and time) that divides a page for display and tracking. A new
+  page gets one section, "General", whose header is hidden while it is the only
+  one. Deleting a section moves its habits to a neighbouring section (or deletes
+  them, if the user chooses); a page always keeps at least one section.
+- Habits are ordered inside their section; sections are ordered inside their page.
 - **Plan versions**: a habit's **weekdays, goal, time, doses and points** live in
   `plan: PlanVersion[]`, each with a `from` date. An edit adds a version from
   today (the default) or, if the user asks, rewrites the current one. Every
@@ -30,8 +35,14 @@ a day. Editing a habit's days or goal must not change past statistics.
 
 ## Consequences
 
-- Analysis can roll up habit → section → page → whole day, and filter by any of
-  them.
+- Analysis rolls up habit → section → page → whole day by plain ids, and filters
+  by any of them; no position-based guessing of which section a habit is in.
+- Moving a habit to another section or page moves its history with it.
+
+## History
+
+- 2026-12-07: sections changed from divider rows in the habit list to their own
+  records, with every habit belonging to page → section → habit.
 - Past percentages, streaks and plan lines stay correct after edits.
 - Medicine ("2× a day at 08:00 and 20:00") needs no special type.
 - The schema carries a version and migrations from the first release.
