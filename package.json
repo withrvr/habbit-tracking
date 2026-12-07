@@ -23,12 +23,12 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
+    "@babel/core": "8.1.5",
     "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.2",
     "@preact/preset-vite": "2.10.6",
     "@size-limit/file": "14.3.0",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "fake-indexeddb": "6.2.9",
     "size-limit": "14.3.0",
     "typescript": "7.0.2",
