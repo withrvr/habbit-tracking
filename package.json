@@ -23,16 +23,16 @@
     "preact": "11.3.0"
   },
   "devDependencies": {
-    "@babel/core": "7.29.17",
-    "@biomejs/biome": "2.6.10",
-    "@playwright/test": "1.65.2",
+    "@babel/core": "8.1.8",
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.1",
     "@preact/preset-vite": "2.10.6",
     "@size-limit/file": "14.3.0",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.12",
     "fake-indexeddb": "6.2.9",
     "size-limit": "14.3.0",
-    "typescript": "7.0.2",
-    "vite": "8.4.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
     "vitest": "5.1.2"
   }
 }
