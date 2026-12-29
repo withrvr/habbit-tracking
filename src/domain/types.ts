@@ -123,25 +123,112 @@ export interface DayPart {
   end: HHMM;
 }
 
+/** Every setting. `domain/settings.ts` describes them for the Settings screen and for import. */
 export interface Settings {
   theme: Theme;
+  /** "simple" is the quieter one: flat, white, less around the list. */
+  look: "soft" | "simple";
+  accent: HabitColor;
+  density: "roomy" | "compact";
+  cells: "square" | "round";
+  showEmoji: boolean;
+  weekendTint: boolean;
+
+  weekStart: "mon" | "sat" | "sun";
+  /** The day lasts until this hour of the night: 3 means 01:30 still belongs to the day before. */
+  dayStartHour: number;
+  clock: "24" | "12";
+  weekNumbers: boolean;
+  futureTicks: boolean;
+
   dayParts: DayPart[];
+  newHabit: HabitDefaults;
+
+  haptics: boolean;
+  swipe: boolean;
+  confirmDelete: boolean;
+  holdMs: number;
   /** A habit at 06:00 is due, and on time, this many minutes before and after. */
   graceMinutes: number;
   /** A day at or above this percentage counts for the overall streak. */
   streakPercent: number;
+
+  /** Days without a backup before Today says so; 0 is never. */
+  backupReminderDays: number;
+  /** Pages saved as templates. */
+  templates: Template[];
+}
+
+/** What the form for a new habit starts with, unless its section says otherwise. */
+export interface HabitDefaults {
+  emoji: string;
+  color: HabitColor;
+  plan: Omit<PlanVersion, "from">;
+}
+
+export interface TemplateHabit {
+  name: string;
+  emoji: string;
+  color: string;
+  /** Weekdays and other plan fields that differ from "every day, anytime, once". */
+  plan?: Partial<Omit<PlanVersion, "from">>;
+}
+
+export interface TemplateSection {
+  name: string;
+  emoji: string;
+  defaults?: Section["defaults"];
+  habits: TemplateHabit[];
+}
+
+/** A page to start from: its sections and habits, without ticks. */
+export interface Template {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  description: string;
+  sections: TemplateSection[];
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "system",
+  look: "soft",
+  accent: "indigo",
+  density: "roomy",
+  cells: "square",
+  showEmoji: true,
+  weekendTint: false,
+  weekStart: "mon",
+  dayStartHour: 0,
+  clock: "24",
+  weekNumbers: true,
+  futureTicks: false,
   dayParts: [
     { id: "morning", name: "Morning", emoji: "☀️", start: "05:00", end: "12:00" },
     { id: "afternoon", name: "Afternoon", emoji: "🌤️", start: "12:00", end: "17:00" },
     { id: "evening", name: "Evening", emoji: "🌆", start: "17:00", end: "21:00" },
     { id: "night", name: "Night", emoji: "🌙", start: "21:00", end: "00:00" },
   ],
+  newHabit: {
+    emoji: "",
+    color: "green",
+    plan: {
+      days: ALL_WEEKDAYS,
+      time: { kind: "anytime" },
+      doses: 1,
+      goal: { period: "day", target: 1 },
+      points: 1,
+    },
+  },
+  haptics: true,
+  swipe: true,
+  confirmDelete: true,
+  holdMs: 450,
   graceMinutes: 30,
   streakPercent: 80,
+  backupReminderDays: 14,
+  templates: [],
 };
 
 /** Habit colour tokens; each maps to a CSS variable `--c-<name>`. */

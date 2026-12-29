@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultPlan } from "./factory";
-import { timeLabel, timing, toMinutes } from "./times";
+import { clockText, timeLabel, timing, toMinutes } from "./times";
 import { DEFAULT_SETTINGS, type Entry, type PlanVersion } from "./types";
 
 const plan = (patch: Partial<PlanVersion>): PlanVersion => ({
@@ -69,8 +69,24 @@ describe("timing", () => {
   });
 });
 
+it("a time in the small hours belongs to the evening before when the day ends late", () => {
+  const rules = { ...DEFAULT_SETTINGS, dayStartHour: 3 };
+  const sleep = plan({ time: { kind: "at", time: "01:00" } });
+  expect(timing(sleep, undefined, 0, toMinutes("12:00"), rules)).toBe("later");
+  expect(timing(sleep, undefined, 0, 25 * 60, rules)).toBe("due");
+});
+
+it("writes a 12-hour clock", () => {
+  expect(["00:05", "11:59", "12:00", "18:30"].map((t) => clockText(t, "12"))).toEqual([
+    "12:05 am",
+    "11:59 am",
+    "12:00 pm",
+    "6:30 pm",
+  ]);
+});
+
 it("labels every kind of time", () => {
-  const label = (p: Partial<PlanVersion>) => timeLabel(plan(p), DEFAULT_SETTINGS.dayParts);
+  const label = (p: Partial<PlanVersion>) => timeLabel(plan(p), DEFAULT_SETTINGS);
   expect(label({})).toBe("");
   expect(label({ time: { kind: "at", time: "06:00" } })).toBe("06:00");
   expect(label({ time: { kind: "window", start: "18:00", end: "20:00" } })).toBe("18:00–20:00");

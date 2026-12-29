@@ -1,6 +1,6 @@
 import type { PlanPatch } from "./plan";
 import {
-  ALL_WEEKDAYS,
+  DEFAULT_SETTINGS,
   type Habit,
   type ISODate,
   type Page,
@@ -12,14 +12,7 @@ export const newId = (): string => crypto.randomUUID();
 
 /** Every day, anytime, once, goal "every planned day", 1 point. */
 export function defaultPlan(from: ISODate): PlanVersion {
-  return {
-    from,
-    days: [...ALL_WEEKDAYS],
-    time: { kind: "anytime" },
-    doses: 1,
-    goal: { period: "day", target: 1 },
-    points: 1,
-  };
+  return { from, ...DEFAULT_SETTINGS.newHabit.plan };
 }
 
 export function newPage(
