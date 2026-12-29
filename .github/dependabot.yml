@@ -11,10 +11,6 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    ignore:
-      # @preact/preset-vite needs Babel 7; Babel 8 makes `npm ci` fail for the whole group.
-      - dependency-name: "@babel/core"
-        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: development

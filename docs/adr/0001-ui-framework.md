@@ -22,3 +22,10 @@ end-to-end tests.
 - Signals update only the cell or row that changed, so the grid needs no
   virtualisation.
 - React-only libraries are off the table (fine: ADR-010 rules out UI libraries anyway).
+
+## History
+
+- 2026-12-29: removed `@preact/preset-vite`. Vite compiles JSX itself from the settings in
+  `tsconfig.json`; the preset added Babel and an HTML prerenderer we never used, with six
+  known vulnerabilities. In development a changed component now reloads the page instead of
+  swapping in place; the data is in IndexedDB, so nothing is lost.
