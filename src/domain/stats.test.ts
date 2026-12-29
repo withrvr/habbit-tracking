@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { defaultPlan, newHabit } from "./factory";
-import { dayScore } from "./stats";
-import { type Entry, entryKey, type Habit } from "./types";
+import type { GetEntry } from "./goals";
+import { scoreOf, shareOf } from "./stats";
+import { type Entry, entryKey, type Habit, type ISODate } from "./types";
+
+const dayScore = (habits: Habit[], date: ISODate, get: GetEntry) => rangeScore(habits, [date], get);
+const rangeScore = (habits: Habit[], dates: readonly ISODate[], get: GetEntry) =>
+  scoreOf(
+    habits.map((h) => (d: ISODate) => shareOf(h, d, get)),
+    dates,
+  );
 
 const NOW = "2026-12-01T08:00:00.000Z";
 const D = "2026-12-07";

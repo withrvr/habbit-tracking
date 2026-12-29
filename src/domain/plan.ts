@@ -1,5 +1,12 @@
 import { weekday } from "./dates";
-import { ALL_WEEKDAYS, type Entry, type Habit, type ISODate, type PlanVersion } from "./types";
+import {
+  ALL_WEEKDAYS,
+  type Entry,
+  type Goal,
+  type Habit,
+  type ISODate,
+  type PlanVersion,
+} from "./types";
 
 /** The plan version in force on `date`: the latest with `from ≤ date`. */
 export function planOn(habit: Habit, date: ISODate): PlanVersion {
@@ -83,10 +90,30 @@ export function editPlan(
   return tidy([...plan.filter((v) => v.from < from), { ...current, ...patch, from }]);
 }
 
-/** Would `patch` change what the habit's plan says today? */
-export function changesPlan(habit: Habit, patch: PlanPatch, today: ISODate): boolean {
-  const current = planOn(habit, today);
-  return !sameTerms(current, { ...current, ...patch });
+/** Dose times in the order they are taken, and no goal beyond the planned days. */
+export function tidyTerms<T extends PlanPatch>(plan: T): T {
+  const { doseTimes, goal, days } = plan;
+  return {
+    ...plan,
+    ...(doseTimes && { doseTimes: [...doseTimes].sort() }),
+    ...(goal &&
+      days && {
+        goal: { ...goal, target: Math.min(goal.target, goalMax(goal.period, days.length)) },
+      }),
+  };
+}
+
+/** The highest goal that `days` planned weekdays can reach. */
+export const goalMax = (period: Goal["period"], days: number) =>
+  period === "day" ? 1 : period === "week" ? days : Math.min(31, days * 5);
+
+/** Only what `next` changes, so that "also the past" leaves every other field of the past alone. */
+export function planDiff(current: PlanVersion, next: PlanPatch): PlanPatch {
+  const same = (a: unknown, b: unknown) =>
+    JSON.stringify(sorted(a) ?? null) === JSON.stringify(sorted(b) ?? null);
+  return Object.fromEntries(
+    Object.entries(next).filter(([k, v]) => !same(v, current[k as keyof PlanVersion])),
+  );
 }
 
 /** Hide a habit from `today` on. Its earlier days stay as they were. */

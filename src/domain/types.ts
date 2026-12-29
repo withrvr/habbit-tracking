@@ -114,11 +114,35 @@ export interface Todo {
 
 export type Theme = "system" | "light" | "dark";
 
-export interface Settings {
-  theme: Theme;
+/** A named part of the day, such as Morning. It may end after midnight. */
+export interface DayPart {
+  id: string;
+  name: string;
+  emoji: string;
+  start: HHMM;
+  end: HHMM;
 }
 
-export const DEFAULT_SETTINGS: Settings = { theme: "system" };
+export interface Settings {
+  theme: Theme;
+  dayParts: DayPart[];
+  /** A habit at 06:00 is due, and on time, this many minutes before and after. */
+  graceMinutes: number;
+  /** A day at or above this percentage counts for the overall streak. */
+  streakPercent: number;
+}
+
+export const DEFAULT_SETTINGS: Settings = {
+  theme: "system",
+  dayParts: [
+    { id: "morning", name: "Morning", emoji: "☀️", start: "05:00", end: "12:00" },
+    { id: "afternoon", name: "Afternoon", emoji: "🌤️", start: "12:00", end: "17:00" },
+    { id: "evening", name: "Evening", emoji: "🌆", start: "17:00", end: "21:00" },
+    { id: "night", name: "Night", emoji: "🌙", start: "21:00", end: "00:00" },
+  ],
+  graceMinutes: 30,
+  streakPercent: 80,
+};
 
 /** Habit colour tokens; each maps to a CSS variable `--c-<name>`. */
 export const HABIT_COLORS = [

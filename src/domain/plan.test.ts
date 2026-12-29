@@ -2,14 +2,15 @@ import { describe, expect, it } from "vitest";
 import { defaultPlan, newHabit } from "./factory";
 import {
   archiveHabit,
-  changesPlan,
   daysLabel,
   dayValue,
   editPlan,
   isActiveOn,
   isPlannedOn,
+  planDiff,
   planOn,
   restoreHabit,
+  tidyTerms,
 } from "./plan";
 import type { Entry, Habit } from "./types";
 
@@ -110,10 +111,28 @@ describe("editing a plan", () => {
     expect(plan).toHaveLength(1);
   });
 
-  it("knows whether an edit changes anything", () => {
-    const h = habit();
-    expect(changesPlan(h, { days: [0, 1, 2, 3, 4, 5, 6] }, "2026-12-09")).toBe(false);
-    expect(changesPlan(h, { doses: 2 }, "2026-12-09")).toBe(true);
+  it("changes only what was edited, so the past keeps the rest", () => {
+    const start = editPlan(habit().plan, { days: [0, 1, 2, 3, 4] }, "past", "2026-12-09");
+    const plan = editPlan(start, { days: [5] }, "today", "2026-12-09");
+    const current = plan[1] as (typeof plan)[0];
+    const { from: _, ...same } = structuredClone(current);
+    expect(planDiff(current, same)).toEqual({});
+    const patch = planDiff(current, { ...same, doseTimes: undefined, points: 3 });
+    expect(patch).toEqual({ points: 3 });
+    const past = editPlan(plan, patch, "past", "2026-12-09");
+    expect(past.map((v) => [v.days.length, v.points])).toEqual([
+      [5, 3],
+      [1, 3],
+    ]);
+  });
+
+  it("sorts the times of the doses and keeps the goal within the planned days", () => {
+    const goal = { period: "month", target: 20 } as const;
+    expect(tidyTerms({ doseTimes: ["21:00", "08:00"], goal, days: [5, 6] })).toEqual({
+      doseTimes: ["08:00", "21:00"],
+      goal: { period: "month", target: 10 },
+      days: [5, 6],
+    });
   });
 });
 
