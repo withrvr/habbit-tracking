@@ -47,7 +47,7 @@ stays on the device, and one file backs it all up.
 | 0.1.0 | Scaffold and basic daily tracker | done |
 | 0.1.1 | Update, backup and tooling fixes | done |
 | 0.2.0 | Pages, sections, weekdays and habit management | done |
-| 0.3.0 | Grids, calendar and notes | 2–3 days |
+| 0.3.0 | Grids, calendar, notes and one-day to-dos | done |
 | 0.4.0 | Time, doses, goals and streaks | 3 days |
 | 0.5.0 | Settings, backup and templates | 2–3 days |
 | 0.6.0 | Stats, plan line and compare | 4 days |
@@ -119,12 +119,13 @@ page is divided into Morning / Evening / Night sections, each with its own progr
 habit dragged into another section belongs to it; a Mon-Wed-Fri habit is absent on Tuesday and its
 past % does not change when its days are edited.
 
-## 0.3.0: Grids, calendar and notes
+## 0.3.0: Grids, calendar, notes and one-day to-dos
 
 - Week and Month grids with page filter, sticky names, today highlight, planned and
   non-planned cells, skipped state, tap to tick.
 - Calendar jump sheet; deep links; back button.
 - Notes per day, week and month; Notes tab with filter and search.
+- One-day to-dos (#8): extra tasks for a single day, outside the score.
 
 **Done when:** any date, week or month is two taps away; a month of ticks can be fixed
 from the grid; notes show in the matching views.
