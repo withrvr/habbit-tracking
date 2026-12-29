@@ -105,7 +105,7 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
 ├──────────────────────────────────┤
 │ ☀ MORNING  05:00–09:00     4/6 ⌄ │  ← section: own time, own progress, collapsible
 │ ⏰ Wake          06:00   🔥4   [✓] │
-│ ☕ Black coffee  anytime 🔥1   [ ] │
+│ ☕ Black coffee          🔥1   [ ] │
 │▌🏋 Gym + cardio 06:30–07:30   [ ] │  ← "▌" accent bar = due now
 │ 💊 Vitamin D    08:00 •       [ ] │  ← "•" = overdue
 │ 🌙 NIGHT  21:00–23:00         0/3 │
@@ -124,11 +124,13 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
   page order.
 - Tap a row or its checkbox to tick or untick. For a habit with several doses
-  (Metformin 2×), each tap adds a dose (◐ then ●); long-press resets it.
+  (Metformin 2×), each tap adds a dose (`1/2`, then ✓). One tap more, or its menu, clears the
+  day, with Undo.
 - Ticking today records the time (used for "on time" in Stats).
 - Swipe left or right to change the day. On other days a **Back to today** button shows
   in the header, in a place kept free for it, so the page never moves.
-- A **Now** chip jumps to the first habit that is due now on any page.
+- A **Now** chip counts what is due on any page and jumps to the first one. It reads
+  **Overdue** when only overdue habits are left.
 - Habits not scheduled on this weekday are hidden under **Not today**, where they
   can still be ticked as an extra (counted as a bonus, never as a miss).
 
@@ -159,7 +161,8 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 - A section can have default weekdays (for example *At office*: Mon–Fri). New habits
   added under it start with them.
 - A **week goal** ("4 times a week, any days") is different from fixed weekdays. For
-  it, choose every day plus a week goal of 4; the plan line then uses 4 per week.
+  it, choose every day plus a week goal of 4; the plan line then uses 4 per week. Its days
+  only count as missed once every day left in the week is needed.
 - **Changing the weekdays applies from today by default** ("From today" / "Also change
   the past"), so past percentages and streaks stay as they were (plan versions,
   ADR-005). The same applies to the goal, time, doses and points.
@@ -191,7 +194,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
   - **Release without moving** → the sheet: `Edit · Change days · Move to another section
     or page · Start a new section here · Move up · Move down · Duplicate · Archive ·
     Delete…`, plus the habit's days, streak and this month's %. A section header's sheet has
-    `Add a habit here · Edit name, emoji and days · Add a section below · Move up · Move
+    `Add a habit here · Edit name, emoji, days and time · Add a section below · Move up · Move
     down · Delete section…`. A page chip's sheet edits, moves, archives or deletes the page.
   - **Move more than 8 px while holding** → drag mode. Auto-scroll near the edges; a line
     shows where the row will land, and the list itself does not jump. `Esc` cancels.
@@ -209,7 +212,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
   view. Page chips filter it (the current page, or All). Section headers show as
-  full-width rows with their own totals (done of planned so far).
+  full-width rows with their own Goal and Achieved.
 - Today's column: accent outline and the date in a filled circle.
 - Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
@@ -218,8 +221,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 - A **skipped** day is neutral: left out of the score and of streaks. It can also be set from
   the habit's menu in Today.
 - On a phone the totals sit under the name, so the name keeps its room.
-- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak** (from 0.4.0; until then
-  one **Done** column).
+- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
 - Under the grid: the score of each day in % and the period's notes. The score line with
   the plan line (§13.2) comes with Stats in 0.6.0.
 
@@ -244,8 +246,8 @@ Reminder · Points (under *More*) · Start date.
 
 | Option | Example | Shown as | Meaning |
 |---|---|---|---|
-| Anytime | Black coffee | `anytime` | Never "due now" or overdue |
-| Part of day | Fruits → Morning | `☀ Morning` | Due during that part (parts are yours, in Settings) |
+| Anytime | Black coffee | nothing | Never "due now" or overdue |
+| Part of day | Fruits → Morning | `☀ Morning` | Due during that part (parts are yours: Menu → Parts of the day) |
 | At a time | Wake → 06:00 | `06:00` | On time within ± the grace period (30 min) |
 | Range | Gym → 18:00–20:00 | `18:00–20:00` | Due inside the range; may cross midnight |
 
@@ -343,9 +345,9 @@ ticks (editable).
   the sheet and Stats.
 - Day-goal habits: consecutive **planned** days done. Non-planned and skipped days
   are passed over. If today is not done yet, the streak counts from yesterday; it is
-  marked "at risk" from the start of the habit's time.
+  marked "at risk" from the start of the habit's time (from 18:00 for a habit without one).
 - Week- and month-goal habits count streaks in periods ("🔥 6 weeks").
-- Streak history (every run with dates), milestones (3, 7, 21, 30, 66, 100, 365) with
+- Streak history (every run with dates) in the habit's menu, milestones (3, 7, 21, 30, 66, 100, 365) with
   a small celebration, and an overall streak (days with score ≥ 80%, configurable).
 
 ---

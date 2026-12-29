@@ -40,6 +40,26 @@ const SCENES = [
     },
   ],
   [
+    "Times, doses and goals",
+    "#/new",
+    async (p) => {
+      await button(p, "Range").click();
+      await p.getByText("More: times a day, goal, points").click();
+      await button(p, "More: Times a day").click();
+      await button(p, "Weekly").click();
+      await p.getByText("A time for each").click();
+      await p.getByText("A time for each").evaluate((el) => el.scrollIntoView({ block: "center" }));
+    },
+  ],
+  [
+    "Streak history",
+    "#/today",
+    async (p) => {
+      await menuOf(p, "Black coffee");
+      await button(p, "Streak history").click();
+    },
+  ],
+  [
     "New section at a habit",
     "#/today",
     async (p) => {
@@ -62,6 +82,7 @@ const SCENES = [
     (p) => p.getByRole("region", { name: "Notes for this day" }).locator(".note").click(),
   ],
   ["Pages and archive", "#/pages"],
+  ["Parts of the day", "#/parts"],
   ["Templates", "#/templates"],
   ["Menu", "#/menu"],
   ["Today, dark", "#/today", null, { dark: true }],
