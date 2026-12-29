@@ -1,6 +1,7 @@
 import { APP_ID, type AppData, type FileContent, SCHEMA_VERSION } from "./backup";
 import { isISODate, isPeriodKey, type Scope } from "./dates";
 import { archiveHabit } from "./plan";
+import { resolveRange } from "./ranges";
 import { SETTING_FIELDS } from "./settings";
 import {
   ALL_WEEKDAYS,
@@ -17,6 +18,7 @@ import {
   type Note,
   type Page,
   type PlanVersion,
+  type SavedCompare,
   type Section,
   type Settings,
   type Template,
@@ -253,6 +255,15 @@ function newHabit(v: unknown): HabitDefaults | null {
   return { emoji: text(v.emoji, 20), color: color(v.color), plan };
 }
 
+function compare(v: unknown): SavedCompare | null {
+  if (!isRaw(v) || !id(v.id) || !text(v.name)) return null;
+  const [a, b] = [text(v.a), text(v.b)];
+  // Any day will do: it only has to be a range at all.
+  if (!resolveRange(a, "2026-01-01") || !resolveRange(b, "2026-01-01")) return null;
+  const picks = list(v.picks).filter((p) => typeof p === "string");
+  return { id: id(v.id), name: text(v.name), a, b, picks };
+}
+
 const present = <T>(items: (T | null)[]): T[] => items.filter((x) => x !== null);
 
 /** Only known settings with values the app offers; the rest keeps its default. */
@@ -282,6 +293,8 @@ function readSettings(raw: unknown, problems: Problems): Partial<Settings> {
     const start = read("starting values for new habits", raw.newHabit, newHabit);
     if (start) out.newHabit = start;
   }
+  if (Array.isArray(raw.compares))
+    out.compares = present(raw.compares.map((v) => read("comparison", v, compare)));
   if (Array.isArray(raw.templates))
     out.templates = present(raw.templates.map((v) => read("template", v, template)));
   return out as Partial<Settings>;
@@ -408,18 +421,19 @@ const joined = <T extends { id: string }>(first: T[], second: T[] = []): T[] => 
   return [...first, ...second.filter((x) => !ids.has(x.id))];
 };
 
-/** Settings from a file. Its parts of the day and templates join yours; they replace none. */
+/** Settings from a file. Its parts, templates and comparisons join yours; they replace none. */
 export const importedSettings = (own: Settings, file: Partial<Settings>): Partial<Settings> => ({
   ...file,
   ...(file.dayParts && { dayParts: joined(file.dayParts, own.dayParts) }),
   ...(file.templates && { templates: joined(file.templates, own.templates) }),
+  ...(file.compares && { compares: joined(file.compares, own.compares) }),
 });
 
 // ---- merging -------------------------------------------------------------------------------
 
 export interface Merged {
   /** Only what has to be written. */
-  changes: AppData & { settings: Pick<Settings, "dayParts" | "templates"> };
+  changes: AppData & { settings: Pick<Settings, "dayParts" | "templates" | "compares"> };
   added: number;
   updated: number;
 }
@@ -428,10 +442,10 @@ type Everything<S> = AppData & { settings: S };
 
 /**
  * Adds what is missing here, and takes the newer one of what is in both. Deletes nothing.
- * Settings stay as they are here, plus the file's parts of the day and templates.
+ * Settings stay as they are here, plus the file's parts of the day, templates and comparisons.
  */
 export function mergeData(
-  mine: Everything<Pick<Settings, "dayParts" | "templates">>,
+  mine: Everything<Pick<Settings, "dayParts" | "templates" | "compares">>,
   theirs: Everything<Partial<Settings>>,
 ): Merged {
   let added = 0;
@@ -453,10 +467,12 @@ export function mergeData(
   const byId = (x: { id: string }) => x.id;
   const dayParts = joined(mine.settings.dayParts, theirs.settings.dayParts);
   const templates = joined(mine.settings.templates, theirs.settings.templates);
+  const compares = joined(mine.settings.compares, theirs.settings.compares);
+  added += compares.length - mine.settings.compares.length;
   added += dayParts.length - mine.settings.dayParts.length;
   added += templates.length - mine.settings.templates.length;
   const changes: Merged["changes"] = {
-    settings: { dayParts, templates },
+    settings: { dayParts, templates, compares },
     pages: newer(mine.pages, theirs.pages, byId),
     sections: newer(mine.sections, theirs.sections, byId),
     habits: newer(mine.habits, theirs.habits, byId),

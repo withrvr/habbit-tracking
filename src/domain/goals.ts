@@ -13,7 +13,7 @@ const isOpenOn = (habit: Habit, date: ISODate, getEntry: GetEntry) =>
   isPlannedOn(habit, date) && !getEntry(habit.id, date)?.skipped;
 
 /** Tracked that day. A plan without weekdays means the habit was archived then. */
-const isTrackedOn = (habit: Habit, date: ISODate) =>
+export const isTrackedOn = (habit: Habit, date: ISODate) =>
   isActiveOn(habit, date) && planOn(habit, date).days.length > 0;
 
 /** At least 1, so that a goal cut short is still a goal, and never more than is possible. */

@@ -49,6 +49,12 @@ describe("dayScore", () => {
     expect(dayScore([], D, lookup([])).percent).toBeNull();
   });
 
+  it("is 100% only when everything is done, however little is missing", () => {
+    const list = Array.from({ length: 291 }, (_, i) => make(`h${i}`, { id: `h${i}` }));
+    const get = lookup(list.slice(1).map((h) => e(h.id, 1)));
+    expect(dayScore(list, D, get)).toMatchObject({ done: 290, planned: 291, percent: 99 });
+  });
+
   it("counts done habits, doses, points and leaves out skipped and unplanned ones", () => {
     const a = make("A");
     const b = make("B", { plan: [{ ...defaultPlan("2026-12-01"), doses: 2 }] });
