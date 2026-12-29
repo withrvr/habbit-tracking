@@ -23,7 +23,7 @@ builds.
 - **New habit** from All, and from `#/new`, preselects a page and section.
 - A page with no habits can still be downloaded as a backup.
 - Menu shows the local day of the last manual backup.
-- `lookbook/` holds phone, tablet, and desktop screenshots of every current screen.
+- `lookbook/` holds mobile, tablet, and desktop PDFs of every current screen.
 
 ### Changed
 
