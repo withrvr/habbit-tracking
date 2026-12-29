@@ -25,9 +25,9 @@ type Step = "met" | "missed" | "passed";
 
 /**
  * A habit's streaks up to and including `upTo` (docs/ARCHITECTURE.md §4). Rest days, skipped
- * days and anything still open on `upTo` are passed over: they neither add nor break.
+ * days and anything that can still be done are passed over: they neither add nor break.
  */
-export function streakOf(habit: Habit, upTo: ISODate, getEntry: GetEntry): Streak {
+export function streakOf(habit: Habit, upTo: ISODate, today: ISODate, getEntry: GetEntry): Streak {
   const unit = planOn(habit, upTo).goal.period;
   const seen: GetEntry = (id, date) => (date > upTo ? undefined : getEntry(id, date));
   const runs: Run[] = [];
@@ -47,15 +47,17 @@ export function streakOf(habit: Habit, upTo: ISODate, getEntry: GetEntry): Strea
 
   if (unit === "day") {
     for (let d = habit.startDate; d <= upTo; d = addDays(d, 1))
-      add(dayStep(habit, d, upTo, seen), d, d);
+      add(dayStep(habit, d, today, seen), d, d);
   } else {
     const last = periodOf(unit, upTo);
     for (let key = periodOf(unit, habit.startDate); key <= last; key = shiftPeriod(unit, key, 1)) {
       const dates = periodDates(unit, key);
       const target = targetOver(habit, dates, seen);
+      const end = dates.at(-1) ?? key;
+      const isOpen = end > upTo || end >= today;
       const met = target > 0 && doneOver(habit, dates, seen) >= target;
-      const step = met ? "met" : target === 0 || key === last ? "passed" : "missed";
-      add(step, dates[0] ?? key, dates.at(-1) ?? key);
+      const step = met ? "met" : target === 0 || isOpen ? "passed" : "missed";
+      add(step, dates[0] ?? key, end);
     }
   }
   return {
@@ -66,11 +68,11 @@ export function streakOf(habit: Habit, upTo: ISODate, getEntry: GetEntry): Strea
   };
 }
 
-function dayStep(habit: Habit, date: ISODate, upTo: ISODate, getEntry: GetEntry): Step {
+function dayStep(habit: Habit, date: ISODate, today: ISODate, getEntry: GetEntry): Step {
   if (!isPlannedOn(habit, date)) return "passed";
   const value = dayValue(getEntry(habit.id, date), planOn(habit, date));
   if (value === 1) return "met";
-  if (value === null || date === upTo || !isNeededOn(habit, date, getEntry)) return "passed";
+  if (value === null || date >= today || !isNeededOn(habit, date, getEntry)) return "passed";
   return "missed";
 }
 
@@ -82,6 +84,7 @@ export function overallStreak(
   shares: readonly ShareOn[],
   first: ISODate,
   upTo: ISODate,
+  today: ISODate,
   percent: number,
 ): number {
   let days = 0;
@@ -89,7 +92,7 @@ export function overallStreak(
     const score = scoreOf(shares, [d]).percent;
     if (score === null) continue;
     if (score >= percent) days += 1;
-    else if (d !== upTo) break;
+    else if (d < today) break;
   }
   return days;
 }

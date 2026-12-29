@@ -174,8 +174,9 @@ runs the same migrations, so old backups always import.
 - **On time:** a dose is on time if its `doneAt` is inside the habit's time (part,
   window, or `at` ± grace). Anytime habits and `doneAt = null` are left out.
 - **Streaks:** day goals: consecutive planned days with value 1, passing over
-  non-planned and skipped days; today counts only once done. Week and month goals:
-  consecutive periods with the goal met. Best streak and history from the same walk.
+  non-planned and skipped days; today counts only once done, and a past day not done ends
+  the streak also when it is looked back at. Week and month goals: consecutive periods with
+  the goal met. Best streak and history from the same walk.
 
 **Speed.** Ticks are kept per habit (`ticksBy`), and `src/state/scores.ts` remembers each
 habit's daily shares and streaks until that habit or its ticks change. So a tick recalculates

@@ -85,7 +85,7 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
           <Action icon="days" onClick={() => openSheet({ kind: "edit-habit", id, focus: "days" })}>
             Change days
           </Action>
-          {date && count > 0 && plan.doses > 1 && (
+          {date && count > 0 && planOn(habit, date).doses > 1 && (
             <Action icon="close" onClick={() => then(clearTicks(habit, date))}>
               {count > 1 ? `Clear the ${count} ticks` : "Clear the tick"}
             </Action>

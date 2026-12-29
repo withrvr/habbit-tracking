@@ -40,7 +40,7 @@ function ticks(marks: string, from: ISODate) {
 
 const DAILY = make({ doses: 2 });
 const streak = (habit: Habit, marks: string, upTo = TODAY) => {
-  const { current, best } = streakOf(habit, upTo, ticks(marks, "2026-11-30"));
+  const { current, best } = streakOf(habit, upTo, TODAY, ticks(marks, "2026-11-30"));
   return [current, best];
 };
 
@@ -50,6 +50,12 @@ describe("daily streaks", () => {
     expect(streak(DAILY, "xxxxxxxxxx")).toEqual([10, 10]);
     expect(streak(DAILY, "xxxxxxxx..")).toEqual([0, 8]);
     expect(streak(DAILY, "xxxx.xxxxx")).toEqual([5, 5]);
+  });
+
+  it("a missed day is a miss when looked back at, and today stays open from any day ahead", () => {
+    expect(streak(DAILY, "xxxx.xxxx.", "2026-12-03")).toEqual([4, 4]);
+    expect(streak(DAILY, "xxxx.xxxx.", "2026-12-04")).toEqual([0, 4]);
+    expect(streak(DAILY, "xxxx.xxxx.", "2026-12-12")).toEqual([4, 4]);
   });
 
   it("passes over skipped days, and half the doses is a miss", () => {
@@ -77,7 +83,7 @@ describe("daily streaks", () => {
   });
 
   it("lists every run with its dates", () => {
-    const { runs } = streakOf(DAILY, TODAY, ticks("xx.xxx....", "2026-11-30"));
+    const { runs } = streakOf(DAILY, TODAY, TODAY, ticks("xx.xxx....", "2026-11-30"));
     expect(runs).toEqual([
       { start: "2026-11-30", end: "2026-12-01", length: 2 },
       { start: "2026-12-03", end: "2026-12-05", length: 3 },
@@ -89,12 +95,17 @@ describe("a goal of 3 a week", () => {
   const gym = make({ goal: { period: "week", target: 3 }, doses: 2 });
 
   it("counts weeks, and this week only once it is reached", () => {
-    expect(streakOf(gym, TODAY, ticks("x.x.x..xx.", "2026-11-30"))).toMatchObject({
+    expect(streakOf(gym, TODAY, TODAY, ticks("x.x.x..xx.", "2026-11-30"))).toMatchObject({
       unit: "week",
       current: 1,
     });
-    expect(streakOf(gym, TODAY, ticks("x.x.x..xxx", "2026-11-30")).current).toBe(2);
-    expect(streakOf(gym, TODAY, ticks("x.x....xxx", "2026-11-30")).current).toBe(1);
+    expect(streakOf(gym, TODAY, TODAY, ticks("x.x.x..xxx", "2026-11-30")).current).toBe(2);
+    expect(streakOf(gym, TODAY, TODAY, ticks("x.x....xxx", "2026-11-30")).current).toBe(1);
+    // A week short of its goal: open until its Sunday, a miss on it. Next week, this one is open.
+    const short = ticks("x.x....x..", "2026-11-30");
+    const before = ticks("x.x.x..x..", "2026-11-30");
+    expect(streakOf(gym, "2026-12-06", TODAY, short).current).toBe(0);
+    expect(streakOf(gym, "2026-12-16", TODAY, before).current).toBe(1);
   });
 
   it("is only a miss once every day left is needed, so misses add up to what is lacking", () => {
@@ -178,18 +189,22 @@ it("the overall streak counts days at 80% or more", () => {
     `${five[1]?.id}2026-12-05`,
   ]);
   const get = (id: string, date: ISODate) =>
-    date === TODAY || missed.has(id + date)
+    date >= TODAY || missed.has(id + date)
       ? undefined
       : { habitId: id, date, count: 1, skipped: false, doneAt: [], updatedAt: NOW };
-  const good = (habits: Habit[], percent: number) =>
+  const good = (habits: Habit[], percent: number, upTo = TODAY) =>
     overallStreak(
       habits.map((h) => (d: ISODate) => shareOf(h, d, get)),
       "2026-11-30",
+      upTo,
       TODAY,
       percent,
     );
   expect(good(five, 80)).toBe(3); // 6, 7 and 8 December
   expect(good(five, 100)).toBe(0);
+  // Looked at from the day of the miss, the run is over; from a day to come, today is open.
+  expect(good(five, 80, "2026-12-05")).toBe(0);
+  expect(good(five, 80, "2026-12-11")).toBe(3);
   expect(good([], 80)).toBe(0);
 });
 

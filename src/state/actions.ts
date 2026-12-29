@@ -105,9 +105,11 @@ export async function toggleHabit(habit: Habit, date: ISODate) {
   const before = streak(habit, today.value).current;
   if (!(await commit([{ type: "put", store: "entries", value }]))) return;
   const { current: after, unit } = streak(habit, today.value);
-  const milestone = `${habit.id} ${after} ${today.value}`;
-  if (after > before && MILESTONES.includes(after) && !celebrated.has(milestone)) {
-    celebrated.add(milestone);
+  // Repairing a missed day can join two runs and jump past a milestone.
+  const reached = MILESTONES.findLast((m) => before < m && m <= after);
+  const party = `${habit.id} ${reached} ${today.value}`;
+  if (reached !== undefined && !celebrated.has(party)) {
+    celebrated.add(party);
     showToast({
       kind: "party",
       text: `${habit.emoji} ${habit.name}: ${streakWords(after, unit)} in a row!`.trim(),

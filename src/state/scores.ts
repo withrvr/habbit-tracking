@@ -1,7 +1,7 @@
 import { type Score, type Share, type ShareOn, scoreOf, shareOf } from "../domain/stats";
 import { overallStreak, type Streak, streakOf } from "../domain/streaks";
 import type { Entry, Habit, ISODate } from "../domain/types";
-import { getEntry, habits, settings, ticksBy } from "./app";
+import { getEntry, habits, settings, ticksBy, today } from "./app";
 
 /**
  * Scores and streaks of what is stored, remembered per habit until that habit or its ticks
@@ -11,7 +11,8 @@ import { getEntry, habits, settings, ticksBy } from "./app";
 interface Known {
   ticks: ReadonlyMap<ISODate, Entry> | undefined;
   shares: Map<ISODate, Share>;
-  streaks: Map<ISODate, Streak>;
+  /** By last day and today: what is open today is missed tomorrow. */
+  streaks: Map<string, Streak>;
 }
 
 // A changed habit is a new object, and so are its changed ticks: nothing here can go stale.
@@ -44,11 +45,13 @@ export const score = (list: Habit[], dates: readonly ISODate[]): Score =>
   scoreOf(list.map(sharesOf), dates);
 
 export const streak = (habit: Habit, upTo: ISODate): Streak =>
-  remember(knownOf(habit).streaks, upTo, () => streakOf(habit, upTo, getEntry));
+  remember(knownOf(habit).streaks, `${upTo} ${today.value}`, () =>
+    streakOf(habit, upTo, today.value, getEntry),
+  );
 
 /** Good days in a row, up to `upTo`. */
 export function goodDays(upTo: ISODate): number {
   const list = habits.value;
   const first = [upTo, ...list.map((h) => h.startDate)].sort()[0] ?? upTo;
-  return overallStreak(list.map(sharesOf), first, upTo, settings.value.streakPercent);
+  return overallStreak(list.map(sharesOf), first, upTo, today.value, settings.value.streakPercent);
 }

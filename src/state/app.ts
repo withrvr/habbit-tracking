@@ -65,6 +65,13 @@ export const habitsBySection = computed(() => {
   return map;
 });
 
+/** The habits of the pages in use, in the order they show. */
+export const habitsInOrder = computed(() =>
+  activePages.value.flatMap((p) =>
+    (sectionsByPage.value.get(p.id) ?? []).flatMap((s) => habitsBySection.value.get(s.id) ?? []),
+  ),
+);
+
 export const currentPageId = computed(() => {
   const sel = selectedPageId.value;
   const list = activePages.value;

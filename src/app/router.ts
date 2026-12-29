@@ -77,6 +77,8 @@ export function go(hash: string, replace = false): void {
     route.value = parseRoute(hash);
   } else {
     location.hash = hash;
+    // The event for it comes later; whoever called wants to act on the new screen.
+    route.value = parseRoute(hash);
   }
 }
 

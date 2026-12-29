@@ -291,3 +291,65 @@ test("a part of the day keeps a name", async ({ page }) => {
   await page.reload();
   await expect(page.getByLabel("Name").first()).toHaveValue("Early");
 });
+
+test("mending a missed day joins two runs and celebrates", async ({ page }) => {
+  await openDemo(page, (data) => {
+    data.entries = ["2026-12-05", "2026-12-06", "2026-12-08", "2026-12-09"].map((date) => ({
+      habitId: "walk",
+      date,
+      count: 1,
+      skipped: false,
+      doneAt: [null],
+      updatedAt: "",
+    }));
+  });
+  await page.goto("./#/day/2026-12-07");
+  const walk = row(page, "Walk 30 minutes");
+  // The day is over and was missed: nothing left of the two days before it.
+  await expect(walk).not.toHaveAccessibleName(/streak/);
+  await walk.click();
+  await expect(page.getByText("Walk 30 minutes: 5 days in a row!")).toBeVisible();
+  await expect(walk).toHaveAccessibleName(/streak 3 days/);
+});
+
+test("the Now chip starts with what comes first on the screen", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const time = { kind: "at", time: "18:30" } as const;
+    // "a" is the first by id and the last on the page.
+    const walk = data.habits.find((h) => h.id === "walk");
+    if (!walk) throw new Error("no walk");
+    data.habits = [
+      { ...walk, id: "a", name: "Second", order: 2, plan: walk.plan.map((v) => ({ ...v, time })) },
+      { ...walk, id: "z", name: "First", order: 1, plan: walk.plan.map((v) => ({ ...v, time })) },
+    ];
+    data.entries = [];
+  });
+  await expect(now(page)).toHaveText("Now 2");
+  await now(page).click();
+  await expect(row(page, "First")).toBeFocused();
+});
+
+test("clearing the ticks of a past day goes by that day's doses", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const m = data.habits.find((h) => h.id === "metformin");
+    const old = m?.plan[0];
+    if (!m || !old) throw new Error("no metformin");
+    // Twice a day until yesterday, once from today on.
+    m.plan = [old, { ...old, from: "2026-12-09", doses: 1, doseTimes: [] }];
+    data.entries = [
+      {
+        habitId: "metformin",
+        date: "2026-12-08",
+        count: 1,
+        skipped: false,
+        doneAt: [null],
+        updatedAt: "",
+      },
+    ];
+  });
+  await page.goto("./#/day/2026-12-08");
+  await chip(page, "Medicine").click();
+  await hold(page, row(page, "Metformin"));
+  await page.getByRole("button", { name: "Clear the tick" }).click();
+  await expect(facts(page, "Metformin")).toContainText("0 of 2");
+});
