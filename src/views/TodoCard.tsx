@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { signal } from "@preact/signals";
 import type { ISODate, Todo } from "../domain/types";
 import {
   addTodo,
@@ -12,9 +12,15 @@ import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 import { MoreButton } from "../ui/moving";
 
+/** What was typed but not added yet, for each day: it neither moves to another day nor gets lost. */
+const drafts = signal<Record<ISODate, string>>({});
+
 /** One-day to-dos: extra things for this day only. They never touch the habit score. */
 export function TodoCard({ date }: { date: ISODate }) {
-  const [text, setText] = useState("");
+  const text = drafts.value[date] ?? "";
+  const setText = (next: string) => {
+    drafts.value = { ...drafts.value, [date]: next };
+  };
   const list = todos.value.filter((t) => t.date === date).sort((a, b) => a.order - b.order);
   const old = date === today.value ? openFromBefore() : [];
   return (
@@ -58,7 +64,7 @@ export function TodoCard({ date }: { date: ISODate }) {
           e.preventDefault();
           // Cleared before it is saved: the next to-do may already be on its way.
           setText("");
-          void addTodo(date, text).then((ok) => ok || setText((now) => now || text));
+          void addTodo(date, text).then((ok) => ok || drafts.value[date] || setText(text));
         }}
       >
         <Icon name="plus" size={18} />

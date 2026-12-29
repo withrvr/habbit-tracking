@@ -82,6 +82,19 @@ test("one-day to-dos: add, tick, move, delete, and never part of the score", asy
   await expect(card).toContainText("Water the plants");
 });
 
+test("half a to-do stays with the day it was typed on", async ({ page }) => {
+  await openDemo(page);
+  const input = page.getByLabel("Add a to-do for this day");
+  await input.fill("Buy milk");
+  await page
+    .getByRole("link", { name: "Next day" })
+    .or(page.getByRole("button", { name: "Next day" }))
+    .click();
+  await expect(input).toHaveValue("");
+  await page.goBack();
+  await expect(input).toHaveValue("Buy milk");
+});
+
 test("open to-dos of earlier days can come along to today, or stay", async ({ page }) => {
   await openDemo(page, (data) => {
     for (const t of data.todos) Object.assign(t, { date: "2026-12-08", done: false });
