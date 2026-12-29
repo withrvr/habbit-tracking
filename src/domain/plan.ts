@@ -1,5 +1,5 @@
 import { weekday } from "./dates";
-import type { Entry, Habit, ISODate, PlanVersion } from "./types";
+import { ALL_WEEKDAYS, type Entry, type Habit, type ISODate, type PlanVersion } from "./types";
 
 /** The plan version in force on `date`: the latest with `from ≤ date`. */
 export function planOn(habit: Habit, date: ISODate): PlanVersion {
@@ -33,4 +33,102 @@ export function dayValue(entry: Entry | undefined, plan: PlanVersion): number | 
   if (entry.skipped) return null;
   const doses = Math.max(1, plan.doses);
   return Math.min(entry.count, doses) / doses;
+}
+
+// ---- changing a plan --------------------------------------------------------------------
+
+/** Everything in a plan that can be edited; `from` is decided by how the edit applies. */
+export type PlanPatch = Partial<Omit<PlanVersion, "from">>;
+
+const withoutFrom = ({ from: _, ...rest }: PlanVersion) => rest;
+const sameTerms = (a: PlanVersion, b: PlanVersion) =>
+  JSON.stringify(sorted(withoutFrom(a))) === JSON.stringify(sorted(withoutFrom(b)));
+
+/** Keys in a fixed order at every level, so equal plans compare equal. */
+function sorted(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(sorted);
+  if (!value || typeof value !== "object") return value;
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([, v]) => v !== undefined)
+      .sort(([a], [b]) => (a < b ? -1 : 1))
+      .map(([k, v]) => [k, sorted(v)]),
+  );
+}
+
+const tidy = (plan: PlanVersion[]) =>
+  plan.filter((v, i) => {
+    const previous = plan[i - 1];
+    return !previous || !sameTerms(previous, v);
+  });
+
+/**
+ * Change a habit's plan. "today" keeps every earlier day as it was (a new version from
+ * today); "past" changes the same fields on every version, so past statistics follow.
+ */
+export function editPlan(
+  plan: PlanVersion[],
+  patch: PlanPatch,
+  applies: "today" | "past",
+  today: ISODate,
+): PlanVersion[] {
+  if (applies === "past") {
+    // No weekdays at all means the habit was archived then: that stays.
+    return tidy(plan.map((v) => ({ ...v, ...patch, ...(v.days.length ? {} : { days: [] }) })));
+  }
+  const current = plan.findLast((v) => v.from <= today) ?? plan[0];
+  if (!current) throw new Error("A habit needs at least one plan version");
+  // A habit that has not started yet has no past to protect.
+  const from = current.from > today ? current.from : today;
+  return tidy([...plan.filter((v) => v.from < from), { ...current, ...patch, from }]);
+}
+
+/** Would `patch` change what the habit's plan says today? */
+export function changesPlan(habit: Habit, patch: PlanPatch, today: ISODate): boolean {
+  const current = planOn(habit, today);
+  return !sameTerms(current, { ...current, ...patch });
+}
+
+/** Hide a habit from `today` on. Its earlier days stay as they were. */
+export const archiveHabit = (habit: Habit, today: ISODate): Habit => ({
+  ...habit,
+  archivedAt: today,
+});
+
+/**
+ * Bring an archived habit back from `today`. The archived days get a plan with no weekdays,
+ * so they never count as missed.
+ */
+export function restoreHabit(habit: Habit, today: ISODate): Habit {
+  const gap = habit.archivedAt;
+  if (gap === null || gap >= today) return { ...habit, archivedAt: null };
+  const current = planOn(habit, gap);
+  const plan = [
+    ...habit.plan.filter((v) => v.from < gap),
+    { ...current, days: [], from: gap },
+    { ...current, from: today },
+  ];
+  return { ...habit, archivedAt: null, plan };
+}
+
+// ---- words for weekdays -----------------------------------------------------------------
+
+export const DAY_PRESETS = [
+  { name: "Every day", days: ALL_WEEKDAYS },
+  { name: "Weekdays", days: [0, 1, 2, 3, 4] },
+  { name: "Weekends", days: [5, 6] },
+  { name: "Mon-Wed-Fri", days: [0, 2, 4] },
+] as const satisfies { name: string; days: readonly number[] }[];
+
+const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** "Every day", "Weekdays", "Mon, Thu". */
+export function daysLabel(days: readonly number[]): string {
+  const wanted = [...days].sort().join();
+  const preset = DAY_PRESETS.find((p) => p.days.join() === wanted);
+  if (preset) return preset.name;
+  return [...days]
+    .sort()
+    .map((d) => SHORT[d])
+    .join(", ");
 }

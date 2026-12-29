@@ -8,6 +8,8 @@ export interface DayScore {
   done: number;
   plannedPoints: number;
   donePoints: number;
+  /** Ticks on habits not planned that day: shown, never part of the percentage. */
+  bonus: number;
   /** 0–100, or null when nothing is planned. */
   percent: number | null;
 }
@@ -22,8 +24,12 @@ export function dayScore(
   let done = 0;
   let plannedPoints = 0;
   let donePoints = 0;
+  let bonus = 0;
   for (const habit of habits) {
-    if (!isPlannedOn(habit, date)) continue;
+    if (!isPlannedOn(habit, date)) {
+      if ((getEntry(habit.id, date)?.count ?? 0) > 0) bonus += 1;
+      continue;
+    }
     const plan = planOn(habit, date);
     const value = dayValue(getEntry(habit.id, date), plan);
     if (value === null) continue;
@@ -33,5 +39,5 @@ export function dayScore(
     if (value === 1) done += 1;
   }
   const percent = plannedPoints > 0 ? Math.round((donePoints / plannedPoints) * 100) : null;
-  return { planned, done, plannedPoints, donePoints, percent };
+  return { planned, done, plannedPoints, donePoints, bonus, percent };
 }

@@ -3,15 +3,21 @@
  * applied when the user picks it, and only the habits they keep.
  */
 
+import type { PlanPatch } from "./plan";
+import type { Section } from "./types";
+
 export interface TemplateHabit {
   name: string;
   emoji: string;
   color: string;
+  /** Weekdays and other plan fields that differ from "every day, anytime, once". */
+  plan?: PlanPatch;
 }
 
 export interface TemplateSection {
   name: string;
   emoji: string;
+  defaults?: Section["defaults"];
   habits: TemplateHabit[];
 }
 
@@ -24,7 +30,16 @@ export interface Template {
   sections: TemplateSection[];
 }
 
-const h = (name: string, emoji: string, color: string): TemplateHabit => ({ name, emoji, color });
+const h = (name: string, emoji: string, color: string, plan?: PlanPatch): TemplateHabit => ({
+  name,
+  emoji,
+  color,
+  ...(plan ? { plan } : {}),
+});
+
+const WEEKDAYS: PlanPatch = { days: [0, 1, 2, 3, 4] };
+const MON_WED_FRI: PlanPatch = { days: [0, 2, 4] };
+const TUE_THU: PlanPatch = { days: [1, 3] };
 
 export const TEMPLATES: Template[] = [
   {
@@ -51,8 +66,8 @@ export const TEMPLATES: Template[] = [
         name: "Day",
         emoji: "🏢",
         habits: [
-          h("Office", "🏢", "green"),
-          h("Stairs steps", "🪜", "blue"),
+          h("Office", "🏢", "green", WEEKDAYS),
+          h("Stairs steps", "🪜", "blue", WEEKDAYS),
           h("Boiled eggs", "🥚", "amber"),
           h("Vitamins", "💊", "pink"),
           h("News & article", "📰", "teal"),
@@ -100,6 +115,33 @@ export const TEMPLATES: Template[] = [
     ],
   },
   {
+    id: "morning",
+    name: "Morning routine",
+    emoji: "☀️",
+    color: "amber",
+    description: "Start the day the same way every day.",
+    sections: [
+      {
+        name: "Wake up",
+        emoji: "⏰",
+        habits: [
+          h("Wake on time", "⏰", "red"),
+          h("Glass of water", "💧", "blue"),
+          h("Make the bed", "🛏️", "teal"),
+        ],
+      },
+      {
+        name: "Before office",
+        emoji: "🏢",
+        habits: [
+          h("Exercise", "🤸", "orange"),
+          h("Shower", "🚿", "cyan"),
+          h("Plan the day", "📝", "indigo", WEEKDAYS),
+        ],
+      },
+    ],
+  },
+  {
     id: "gym",
     name: "Gym",
     emoji: "🏋️",
@@ -110,7 +152,7 @@ export const TEMPLATES: Template[] = [
       {
         name: "Workout",
         emoji: "🏋️",
-        habits: [h("Strength", "🏋️", "purple"), h("Cardio", "🏃", "red")],
+        habits: [h("Strength", "🏋️", "purple", MON_WED_FRI), h("Cardio", "🏃", "red", TUE_THU)],
       },
       {
         name: "After",
@@ -142,11 +184,11 @@ export const TEMPLATES: Template[] = [
         name: "General",
         emoji: "",
         habits: [
-          h("Solve a DSA problem", "💻", "indigo"),
+          h("Solve a DSA problem", "💻", "indigo", WEEKDAYS),
           h("Read 20 pages", "📖", "purple"),
           h("Course or certification", "🎓", "teal"),
-          h("Revise notes", "📝", "amber"),
-          h("Build the side project", "🛠️", "orange"),
+          h("Revise notes", "📝", "amber", { days: [6] }),
+          h("Build the side project", "🛠️", "orange", { days: [5, 6] }),
         ],
       },
     ],
