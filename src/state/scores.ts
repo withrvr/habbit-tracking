@@ -1,0 +1,54 @@
+import { type Score, type Share, type ShareOn, scoreOf, shareOf } from "../domain/stats";
+import { overallStreak, type Streak, streakOf } from "../domain/streaks";
+import type { Entry, Habit, ISODate } from "../domain/types";
+import { getEntry, habits, settings, ticksBy } from "./app";
+
+/**
+ * Scores and streaks of what is stored, remembered per habit until that habit or its ticks
+ * change. A tick then costs one habit's history, not everyone's: years of data stay fast.
+ */
+
+interface Known {
+  ticks: ReadonlyMap<ISODate, Entry> | undefined;
+  shares: Map<ISODate, Share>;
+  streaks: Map<ISODate, Streak>;
+}
+
+// A changed habit is a new object, and so are its changed ticks: nothing here can go stale.
+const known = new WeakMap<Habit, Known>();
+
+function knownOf(habit: Habit): Known {
+  const ticks = ticksBy.value.get(habit.id);
+  let k = known.get(habit);
+  if (!k || k.ticks !== ticks) {
+    k = { ticks, shares: new Map(), streaks: new Map() };
+    known.set(habit, k);
+  }
+  return k;
+}
+
+function remember<K, V>(map: Map<K, V>, key: K, make: () => V): V {
+  const old = map.get(key);
+  if (old !== undefined) return old;
+  const value = make();
+  map.set(key, value);
+  return value;
+}
+
+const sharesOf = (habit: Habit): ShareOn => {
+  const { shares } = knownOf(habit);
+  return (date) => remember(shares, date, () => shareOf(habit, date, getEntry));
+};
+
+export const score = (list: Habit[], dates: readonly ISODate[]): Score =>
+  scoreOf(list.map(sharesOf), dates);
+
+export const streak = (habit: Habit, upTo: ISODate): Streak =>
+  remember(knownOf(habit).streaks, upTo, () => streakOf(habit, upTo, getEntry));
+
+/** Good days in a row, up to `upTo`. */
+export function goodDays(upTo: ISODate): number {
+  const list = habits.value;
+  const first = [upTo, ...list.map((h) => h.startDate)].sort()[0] ?? upTo;
+  return overallStreak(list.map(sharesOf), first, upTo, settings.value.streakPercent);
+}

@@ -4,7 +4,7 @@ export interface Toast {
   id: number;
   text: string;
   action?: { label: string; run: () => void };
-  kind?: "info" | "error";
+  kind?: "info" | "error" | "party";
 }
 
 export const toasts = signal<Toast[]>([]);

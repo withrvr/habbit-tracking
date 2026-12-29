@@ -9,8 +9,8 @@ import {
   shiftPeriod,
   weekday,
 } from "../../domain/dates";
-import { dayScore } from "../../domain/stats";
-import { getEntry, habits, notes, today } from "../../state/app";
+import { habits, notes, today } from "../../state/app";
+import { score } from "../../state/scores";
 import { closeSheet } from "../../state/sheet";
 import { Icon } from "../../ui/Icon";
 import { Sheet } from "../../ui/Sheet";
@@ -128,8 +128,7 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
                 </th>
                 {DAYS.map((_, i) => {
                   const d = addDays(monday, i);
-                  const { percent } =
-                    d <= now ? dayScore(habits.value, d, getEntry) : { percent: null };
+                  const { percent } = d <= now ? score(habits.value, [d]) : { percent: null };
                   const status = [
                     percent !== null && `${percent}% done`,
                     noted.has(d) && "has a note",

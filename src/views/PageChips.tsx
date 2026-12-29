@@ -1,12 +1,18 @@
-import { rangeScore } from "../domain/stats";
+import type { ComponentChildren } from "preact";
 import type { ISODate } from "../domain/types";
-import { activePages, currentPageId, getEntry, habits, selectedPageId } from "../state/app";
+import { activePages, currentPageId, habits, selectedPageId } from "../state/app";
+import { score } from "../state/scores";
 import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 import { useSortable } from "../ui/sortable";
 
 /** Page switcher, with each page's count over `dates`. Long-press or right-click a page for its actions. */
-export function PageChips({ dates, addTo }: { dates: ISODate[]; addTo: ISODate }) {
+export function PageChips(props: {
+  dates: readonly ISODate[];
+  addTo: ISODate;
+  children?: ComponentChildren;
+}) {
+  const { dates, addTo } = props;
   const current = currentPageId.value;
   const hold = useSortable({
     onMenu: (item) => openSheet({ kind: "page", id: item.id }),
@@ -15,11 +21,11 @@ export function PageChips({ dates, addTo }: { dates: ISODate[]; addTo: ISODate }
     <div class="chip-row">
       <nav class="chips" aria-label="Pages">
         <div class="chips-inner" ref={hold.ref}>
+          {props.children}
           {activePages.value.map((p) => {
-            const s = rangeScore(
+            const s = score(
               habits.value.filter((h) => h.pageId === p.id),
               dates,
-              getEntry,
             );
             return (
               <button

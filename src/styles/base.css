@@ -601,6 +601,12 @@ button.cell-box::after {
   background: radial-gradient(var(--line) 0 3px, transparent 4px);
 }
 
+/* Not done, but the week or month goal can still wait: lighter than a miss. */
+.is-free > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--box);
+}
+
 .is-future > .cell-box {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--line);
@@ -610,8 +616,13 @@ button.cell-box::after {
   visibility: hidden;
 }
 
+.grid .is-met {
+  color: var(--c-green);
+  font-weight: 700;
+}
+
 .grid .grid-total {
-  padding: 0 var(--s3);
+  padding: 0 var(--s2);
   color: var(--muted);
   font-size: 0.8rem;
   white-space: nowrap;
@@ -1159,8 +1170,45 @@ button.cell-box::after {
   text-align: center;
 }
 
-.habit-name {
+.habit-text {
   flex: 1;
+  min-width: 0;
+}
+
+.habit-facts {
+  display: block;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+/* The bar and the colour only repeat what the words say. */
+.habit-row.is-due {
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.is-due .habit-facts {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.is-overdue .habit-facts {
+  color: var(--danger);
+}
+
+.streak {
+  flex: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.streak.is-at-risk {
+  padding: 2px var(--s2);
+  border-radius: 999px;
+  background: var(--danger-soft);
+}
+
+.habit-name {
   font-size: 1.05rem;
   font-weight: 500;
   display: -webkit-box;
@@ -1181,15 +1229,17 @@ button.cell-box::after {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: var(--box);
-  color: #fff;
+  background: linear-gradient(to top, var(--hc) var(--part, 0%), var(--box) var(--part, 0%));
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 700;
   transition:
     background-color 0.15s var(--ease),
     transform 0.15s var(--ease);
 }
 
 .is-done .tick {
-  background: var(--hc);
+  color: #fff;
   transform: scale(1.04);
 }
 
@@ -1529,7 +1579,7 @@ button.cell-box::after {
   padding: 0;
 }
 
-.field input,
+.field input:not([type="checkbox"]),
 .field select {
   width: 100%;
   min-height: 48px;
@@ -1586,8 +1636,10 @@ button.cell-box::after {
 }
 
 .weekdays button {
-  width: 44px;
+  flex: 0 1 44px;
+  min-width: 0;
   height: 44px;
+  padding: 0;
   border: 1.5px solid var(--line);
   border-radius: 50%;
   background: var(--bg);
@@ -1607,6 +1659,122 @@ button.cell-box::after {
 
 .sheet-sub {
   margin: 0 0 var(--s2);
+}
+
+.runs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.runs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ---- when and how often ---------------------------------------------------------------- */
+
+.field > .segmented {
+  display: flex;
+}
+
+.field > .segmented button {
+  flex: 1;
+  padding: 0 var(--s2);
+  font-size: 0.9rem;
+}
+
+.times,
+.stepper-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  padding-top: var(--s2);
+}
+
+.time-input {
+  display: grid;
+  gap: 2px;
+}
+
+.time-input > span {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.field .time-input input,
+.time-input input {
+  width: auto;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+
+.more summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--accent-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.more > .field {
+  margin-top: var(--s3);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--box);
+}
+
+.stepper button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  font-size: 1.3rem;
+}
+
+.stepper button:disabled {
+  opacity: 0.3;
+}
+
+.stepper output {
+  min-width: 2ch;
+  font-weight: 700;
+  text-align: center;
+}
+
+.section-time {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.part-delete {
+  margin-left: auto;
+}
+
+.now-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent-text);
+  border-color: currentColor;
+}
+
+.now-chip.is-overdue {
+  color: var(--danger);
 }
 
 /* Save stays in reach while a long form scrolls. */
@@ -1674,6 +1842,21 @@ button.cell-box::after {
 
 .toast span {
   flex: 1;
+}
+
+.party {
+  font-size: 1.6rem;
+  font-style: normal;
+  animation: party 0.9s var(--ease) 2;
+}
+
+@keyframes party {
+  30% {
+    transform: scale(1.4) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(12deg);
+  }
 }
 
 .toast-error {

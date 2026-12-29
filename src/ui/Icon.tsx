@@ -20,6 +20,7 @@ const PATHS = {
   edit: "M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4",
   days: "M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z",
   move: "M4 7h9M4 12h6M4 17h9M15 8l5 4-5 4",
+  streak: "M12 3c1 4 6 6 6 11a6 6 0 01-12 0c0-2 1-4 2-5 .5 2 1.5 2.5 2.5 2.5C11 9 10 6 12 3z",
   split: "M4 5h16M4 12h4M10.5 12h3M16 12h4M4 19h16",
   copy: "M9 9h10v11H9zM5 15V4h10",
   archive: "M4 5h16v4H4zM6 9v10h12V9M10 13h4",
@@ -30,6 +31,7 @@ const PATHS = {
   grid: "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16",
   note: "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4",
   skip: "M5 5l8 7-8 7zM18 5v14",
+  clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
   back: "M19 12H5M11 18l-6-6 6-6",
 } as const;
 

@@ -46,6 +46,11 @@ export function Menu() {
           </small>
           <Icon name="right" size={18} />
         </button>
+        <button type="button" class="action" onClick={() => go("#/parts")}>
+          <Icon name="clock" size={20} />
+          <span>Parts of the day</span>
+          <Icon name="right" size={18} />
+        </button>
         <button type="button" class="action" onClick={() => go("#/templates")}>
           <Icon name="template" size={20} />
           <span>Add a page from a template</span>

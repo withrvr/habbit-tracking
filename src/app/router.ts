@@ -11,11 +11,12 @@ export type Route =
   | { name: "notes" }
   | { name: "menu" }
   | { name: "pages" }
+  | { name: "parts" }
   | { name: "templates" };
 
 /**
  * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
- * #/new, #/menu, #/pages, #/templates.
+ * #/new, #/menu, #/pages, #/parts, #/templates.
  */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/");
@@ -37,6 +38,8 @@ export function parseRoute(hash: string): Route {
       return { name: "menu" };
     case "pages":
       return { name: "pages" };
+    case "parts":
+      return { name: "parts" };
     case "templates":
       return { name: "templates" };
     default:

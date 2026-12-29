@@ -22,15 +22,27 @@ import {
   stepPage,
   stepSection,
 } from "../domain/ordering";
-import { archiveHabit, editPlan, type PlanPatch, restoreHabit } from "../domain/plan";
+import { archiveHabit, editPlan, type PlanPatch, planOn, restoreHabit } from "../domain/plan";
+import { MILESTONES, streakWords } from "../domain/streaks";
 import type { Template } from "../domain/templates";
-import type { Entry, Habit, ISODate, Note, Page, Section, Todo } from "../domain/types";
+import { withKnownPart } from "../domain/times";
+import type {
+  DayPart,
+  Entry,
+  Habit,
+  HabitTime,
+  ISODate,
+  Note,
+  Page,
+  Section,
+  Todo,
+} from "../domain/types";
 import type { DropTarget, SortItem } from "../ui/sortable";
+import { showToast } from "../ui/toast";
 import {
   activePages,
   commit,
   commitWithUndo,
-  entries,
   getEntry,
   habits,
   meta,
@@ -38,10 +50,14 @@ import {
   pages,
   sections,
   selectedPageId,
+  settings,
+  ticksBy,
   today,
   todos,
   updateMeta,
 } from "./app";
+import { timingOf } from "./live";
+import { streak } from "./scores";
 
 /** Everything the user can do to pages, sections, habits and ticks. */
 
@@ -64,22 +80,49 @@ const nextOrder = (items: { order: number }[]) =>
 
 // ---- ticks -----------------------------------------------------------------------------
 
-/** Tick, untick, or add a dose. Ticking today records the time (for "on time" later). */
-export function toggleHabit(habit: Habit, date: ISODate, doses = 1) {
+/** Today, or last night while its range past midnight lasts. */
+const isOpenNow = (habit: Habit, date: ISODate) =>
+  date === today.value || (date < today.value && timingOf(habit, date) === "due");
+
+/**
+ * Tick, untick, or add a dose. Ticking on time records the time (for "on time" later). A tap
+ * after the last dose clears them all, so that one can be undone.
+ */
+export async function toggleHabit(habit: Habit, date: ISODate) {
+  const { doses } = planOn(habit, date);
   const current = getEntry(habit.id, date);
   const count = current?.count ?? 0;
-  const nextCount = count >= doses ? 0 : count + 1;
+  if (count >= doses) return clearTicks(habit, date);
   const now = nowISO();
-  if (nextCount === 0) return commit([{ type: "delete", store: "entries", key: [habit.id, date] }]);
   const value: Entry = {
     habitId: habit.id,
     date,
-    count: nextCount,
+    count: count + 1,
     skipped: false,
-    doneAt: [...(current?.doneAt ?? []), date === today.value ? now : null],
+    doneAt: [...(current?.doneAt ?? []), isOpenNow(habit, date) ? now : null],
     updatedAt: now,
   };
-  return commit([{ type: "put", store: "entries", value }]);
+  const before = streak(habit, today.value).current;
+  if (!(await commit([{ type: "put", store: "entries", value }]))) return;
+  const { current: after, unit } = streak(habit, today.value);
+  const milestone = `${habit.id} ${after} ${today.value}`;
+  if (after > before && MILESTONES.includes(after) && !celebrated.has(milestone)) {
+    celebrated.add(milestone);
+    showToast({
+      kind: "party",
+      text: `${habit.emoji} ${habit.name}: ${streakWords(after, unit)} in a row!`.trim(),
+    });
+  }
+}
+
+/** Unticking and ticking again is no second party. */
+const celebrated = new Set<string>();
+
+/** Back to an empty day for this habit. */
+export async function clearTicks(habit: Habit, date: ISODate) {
+  const ops: Op[] = [{ type: "delete", store: "entries", key: [habit.id, date] }];
+  if (planOn(habit, date).doses > 1) await commitWithUndo(ops, `Cleared “${habit.name}”.`);
+  else await commit(ops);
 }
 
 /** A rest day, chosen: neutral for the score and for streaks. */
@@ -98,14 +141,8 @@ export function setSkipped(habit: Habit, date: ISODate, skipped: boolean) {
   return ticked ? commitWithUndo(ops, `Skipped “${habit.name}”. Its tick is gone.`) : commit(ops);
 }
 
-/** Back to an empty day for this habit. */
-export const clearTicks = (habit: Habit, date: ISODate) =>
-  commit([{ type: "delete", store: "entries", key: [habit.id, date] }]);
-
-export const ticksOf = (list: Habit[]): Entry[] => {
-  const ids = new Set(list.map((h) => h.id));
-  return [...entries.value.values()].filter((e) => ids.has(e.habitId));
-};
+export const ticksOf = (list: Habit[]): Entry[] =>
+  list.flatMap((h) => [...(ticksBy.value.get(h.id)?.values() ?? [])]);
 
 const deleteHabitOps = (list: Habit[]): Op[] => [
   ...list.map((h): Op => ({ type: "delete", store: "habits", key: h.id })),
@@ -198,6 +235,8 @@ export async function updateHabit(habit: Habit, patch: HabitPatch): Promise<bool
       order: nextOrder(habitsIn(habits.value, target.id)),
     };
   }
+  if (plan?.applies === "past")
+    return commitWithUndo([put.habit(next)], `Changed “${next.name}”, also in the past.`);
   return (await commit([put.habit(next)])) !== null;
 }
 
@@ -423,19 +462,51 @@ export async function applyTemplate(template: Template, keep: Set<string>): Prom
     .filter((k) => k.habits.length > 0 || isEmpty);
   if (kept.length === 0)
     kept.push({ ts: { name: GENERAL_SECTION, emoji: "", habits: [] }, habits: [] });
+  const { dayParts } = settings.value;
   const ops: Op[] = [put.page(page)];
   kept.forEach(({ ts, habits: list }, order) => {
     const fields = { pageId: page.id, name: ts.name, emoji: ts.emoji, order };
-    const section = newSection({ ...fields, defaults: ts.defaults ?? {} }, now);
+    const section = newSection(
+      { ...fields, defaults: withKnownPart(ts.defaults ?? {}, dayParts) },
+      now,
+    );
     ops.push(put.section(section));
     list.forEach(({ plan, ...th }, i) => {
       const place = { pageId: page.id, sectionId: section.id, order: i, startDate: today.value };
-      ops.push(put.habit(newHabit({ ...th, ...place }, now, plan)));
+      ops.push(put.habit(newHabit({ ...th, ...place }, now, withKnownPart(plan ?? {}, dayParts))));
     });
   });
   if (!(await commit(ops))) return null;
   selectedPageId.value = page.id;
   return page;
+}
+
+/** Delete a part of the day. Habits planned in it keep its hours. */
+export function deletePart(part: DayPart): Promise<boolean> {
+  const uses = (time?: HabitTime) => time?.kind === "part" && time.partId === part.id;
+  const hours: HabitTime = { kind: "window", start: part.start, end: part.end };
+  const updatedAt = nowISO();
+  return commitWithUndo(
+    [
+      ...habits.value
+        .filter((h) => h.plan.some((v) => uses(v.time)))
+        .map((h) =>
+          put.habit({
+            ...h,
+            plan: h.plan.map((v) => (uses(v.time) ? { ...v, time: hours } : v)),
+            updatedAt,
+          }),
+        ),
+      ...sections.value
+        .filter((s) => uses(s.defaults.time))
+        .map((s) => put.section({ ...s, defaults: { ...s.defaults, time: hours }, updatedAt })),
+      {
+        type: "settings",
+        patch: { dayParts: settings.value.dayParts.filter((p) => p.id !== part.id) },
+      },
+    ],
+    `Deleted “${part.name}”.`,
+  );
 }
 
 // ---- notes -------------------------------------------------------------------------------

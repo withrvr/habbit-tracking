@@ -4,7 +4,12 @@ export function Toasts() {
   return (
     <div class="toasts" role="status" aria-live="polite">
       {toasts.value.map((t) => (
-        <div key={t.id} class={`toast ${t.kind === "error" ? "toast-error" : ""}`}>
+        <div key={t.id} class={`toast ${t.kind ? `toast-${t.kind}` : ""}`}>
+          {t.kind === "party" && (
+            <i class="party" aria-hidden="true">
+              🎉
+            </i>
+          )}
           <span>{t.text}</span>
           {t.action && (
             <button

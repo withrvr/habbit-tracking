@@ -4,8 +4,9 @@ import { dayHash, type GridScope, periodHash } from "../app/router";
 import { CELL_WORDS, cellState } from "../domain/cells";
 import { formatLong, periodDates, periodOf, weekday } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
-import { isActiveOn, planOn } from "../domain/plan";
-import { rangeScore } from "../domain/stats";
+import { doneOver, targetOver } from "../domain/goals";
+import { isActiveOn } from "../domain/plan";
+import { streakWords } from "../domain/streaks";
 import type { Habit, ISODate, Page, Section } from "../domain/types";
 import { drop, nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
 import {
@@ -19,24 +20,26 @@ import {
   sectionsByPage,
   today,
 } from "../state/app";
+import { score, streak } from "../state/scores";
 import { openMenu } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
 import { Icon } from "../ui/Icon";
 import { Grip, MoreButton, moveByKeys } from "../ui/moving";
 import { PeriodHeader } from "../ui/PeriodHeader";
 import { ProgressRing } from "../ui/ProgressRing";
+import { StreakBadge } from "../ui/StreakBadge";
 import { type Sortable, useSortable } from "../ui/sortable";
 import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
 import { PageChips } from "./PageChips";
 
 /** Tracked on at least one of the days. */
-const inPeriod = (dates: ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));
+const inPeriod = (dates: readonly ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));
 
 const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 interface GridParts {
-  dates: ISODate[];
+  dates: readonly ISODate[];
   labels: string[];
   names: Sortable;
   cells: Sortable;
@@ -58,7 +61,7 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   });
   if (activePages.value.length === 0) return <Onboarding />;
   const parts: GridParts = { dates, labels: dates.map((d) => formatLong(d)), names, cells };
-  const score = rangeScore(habits.value, past, getEntry);
+  const total = score(habits.value, past);
   const last = dates.at(-1) ?? now;
   const shown = pagesFrom(dates[0] ?? now);
   const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
@@ -80,14 +83,14 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
         ))}
       </div>
       <section class="card summary" aria-label="Progress">
-        <ProgressRing percent={score.percent} />
+        <ProgressRing percent={total.percent} />
         <div>
           <strong class="summary-big">
-            {score.done}/{score.planned} done
+            {total.done}/{total.planned} done
           </strong>
           <small class="muted">
             {last > now && past.length > 0 ? "So far, all pages" : "All pages"}
-            {score.bonus > 0 && ` · +${score.bonus} extra`}
+            {total.bonus > 0 && ` · +${total.bonus} extra`}
           </small>
         </div>
       </section>
@@ -117,9 +120,12 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
                   </a>
                 </th>
               ))}
-              <th scope="col" class="grid-total">
-                Done
-              </th>
+              {["Goal", "Done", "🔥"].map((title) => (
+                <th key={title} scope="col" class="grid-total">
+                  {title}
+                  {title === "🔥" && <span class="visually-hidden"> Streak</span>}
+                </th>
+              ))}
             </tr>
           </thead>
           {shown.map((page) => (
@@ -197,7 +203,7 @@ function PageRows(props: GridParts & { page: Page; showTitle: boolean }) {
       {showTitle && (
         <tbody>
           <tr class="grid-page">
-            <th scope="rowgroup" colSpan={dates.length + 2}>
+            <th scope="rowgroup" colSpan={dates.length + 4}>
               <span>
                 {page.emoji} {page.name}
               </span>
@@ -249,9 +255,7 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
               </button>
             </div>
           </th>
-          <td class="grid-total">
-            <Total list={list} dates={dates} />
-          </td>
+          <Totals {...sumOver(list, dates)} />
         </tr>
       )}
       {!collapsed &&
@@ -268,7 +272,7 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
         ))}
       {!showHeader && list.length === 0 && (
         <tr>
-          <th scope="row" class="muted grid-empty" colSpan={dates.length + 2}>
+          <th scope="row" class="muted grid-empty" colSpan={dates.length + 4}>
             No habits here yet.
           </th>
         </tr>
@@ -284,6 +288,9 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
   // Tab enters a row at one square; the arrow keys do the rest.
   const usable = dates.filter((d) => d <= now && isActiveOn(habit, d));
   const tabStop = usable.includes(now) ? now : usable[0];
+  const upTo = dates.findLast((d) => d <= now) ?? now;
+  const run = streak(habit, upTo);
+  const sum = sumOver([habit], dates);
   return (
     <tr class={`c-${habit.color}`} data-sort-habit={habit.id}>
       <th scope="row">
@@ -305,7 +312,7 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
                 {habit.name}
               </span>
               <span class="grid-sub" aria-hidden="true">
-                <Total list={[habit]} dates={dates} />
+                {sum.achieved}/{sum.goal} <StreakBadge streak={run} />
               </span>
             </span>
           </button>
@@ -313,7 +320,7 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
         </div>
       </th>
       {dates.map((date, i) => {
-        const state = cellState(habit, date, now, getEntry(habit.id, date));
+        const state = cellState(habit, date, now, getEntry);
         const className = `cell is-${state} ${date === now ? "is-today" : ""}`;
         if (state === "none" || date > now)
           return (
@@ -331,7 +338,7 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
               aria-pressed={state === "done" || state === "extra"}
               aria-label={`${habit.name}, ${labels[i]}, ${CELL_WORDS[state]}`}
               {...cells.press({ kind: "cell", id: habit.id, date }, () => {
-                void toggleHabit(habit, date, planOn(habit, date).doses);
+                void toggleHabit(habit, date);
               })}
             >
               {(state === "done" || state === "extra") && <Icon name="check" size={18} />}
@@ -339,40 +346,56 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
           </td>
         );
       })}
-      <td class="grid-total">
-        <Total list={[habit]} dates={dates} />
-      </td>
+      <Totals {...sum}>
+        {run.current > 0 ? (
+          <StreakBadge streak={run} />
+        ) : (
+          <span class="muted" aria-hidden="true">
+            –
+          </span>
+        )}
+        <span class="visually-hidden">
+          {run.current > 0 ? streakWords(run.current, run.unit) : "none"}
+        </span>
+      </Totals>
     </tr>
   );
 }
 
-/** Done of planned up to today, like the page chips. */
-function Total({ list, dates }: { list: Habit[]; dates: ISODate[] }) {
-  const past = dates.filter((d) => d <= today.value);
-  const { done, planned } = rangeScore(list, past, getEntry);
+const sumOver = (list: Habit[], dates: readonly ISODate[]) => ({
+  goal: list.reduce((n, h) => n + targetOver(h, dates, getEntry), 0),
+  achieved: list.reduce((n, h) => n + doneOver(h, dates, getEntry), 0),
+});
+
+/** Goal, done (green once met), and the streak passed in. */
+function Totals(props: { goal: number; achieved: number; children?: ComponentChildren }) {
+  const { goal, achieved } = props;
   return (
     <>
-      {done}/{planned}
+      <td class="grid-total">{goal}</td>
+      <td class={`grid-total ${goal > 0 && achieved >= goal ? "is-met" : ""}`}>{achieved}</td>
+      <td class="grid-total">{props.children}</td>
     </>
   );
 }
 
-function ScoreRow({ list, dates }: { list: Habit[]; dates: ISODate[] }) {
+function ScoreRow({ list, dates }: { list: Habit[]; dates: readonly ISODate[] }) {
   const now = today.value;
-  const total = rangeScore(
+  const total = score(
     list,
     dates.filter((d) => d <= now),
-    getEntry,
   );
   return (
     <tfoot>
       <tr>
         <th scope="row">Done %</th>
         {dates.map((d) => {
-          const { percent } = rangeScore(list, d <= now ? [d] : [], getEntry);
+          const { percent } = score(list, d <= now ? [d] : []);
           return <td key={d}>{percent ?? ""}</td>;
         })}
-        <td class="grid-total">{total.percent === null ? "" : `${total.percent}%`}</td>
+        <td class="grid-total" colSpan={3}>
+          {total.percent === null ? "" : `${total.percent}%`}
+        </td>
       </tr>
     </tfoot>
   );

@@ -2,7 +2,7 @@ import { useState } from "preact/hooks";
 import { cleanName, GENERAL_SECTION } from "../../domain/factory";
 import { habitsIn } from "../../domain/ordering";
 import { daysLabel, isPlannedOn } from "../../domain/plan";
-import { ALL_WEEKDAYS, type Habit, type ISODate } from "../../domain/types";
+import { ALL_WEEKDAYS, type Habit, type HabitTime, type ISODate } from "../../domain/types";
 import {
   addSection,
   deleteSection,
@@ -11,11 +11,12 @@ import {
   startSectionAt,
   updateSection,
 } from "../../state/actions";
-import { habits, sections, sectionsByPage, today } from "../../state/app";
+import { habits, sections, sectionsByPage, settings, today } from "../../state/app";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
 import { EmojiField, NameField, WeekdayField } from "../../ui/fields";
+import { TimeField } from "../../ui/planFields";
 import { Sheet } from "../../ui/Sheet";
 
 const SUGGESTIONS = [
@@ -75,13 +76,16 @@ function SectionForm(props: {
   const [name, setName] = useState(props.initial.name);
   const [emoji, setEmoji] = useState(props.initial.emoji);
   const [days, setDays] = useState(props.initial.defaults.days ?? ALL_WEEKDAYS);
+  const [time, setTime] = useState<HabitTime>(props.initial.defaults.time ?? { kind: "anytime" });
   const valid = cleanName(name).length > 0;
 
   async function submit() {
     if (!valid) return;
-    const { days: _, ...defaults } = props.initial.defaults;
-    // Every day is what a habit starts with anyway, so it is not stored.
-    if (days.length < 7) Object.assign(defaults, { days });
+    // Every day and anytime are what a habit starts with anyway, so they are not stored.
+    const defaults: SectionInput["defaults"] = {
+      ...(days.length < 7 ? { days } : {}),
+      ...(time.kind === "anytime" ? {} : { time }),
+    };
     if (await props.onSubmit({ name, emoji, defaults })) closeSheet();
   }
 
@@ -117,6 +121,12 @@ function SectionForm(props: {
           </div>
         )}
         <WeekdayField legend="New habits here repeat on" value={days} onChange={setDays} />
+        <TimeField
+          legend="Time, shown in the header and given to new habits"
+          value={time}
+          parts={settings.value.dayParts}
+          onChange={setTime}
+        />
         <div class="actions sheet-actions">
           <button type="submit" class="btn btn-primary" disabled={!valid}>
             {props.submit}
@@ -183,7 +193,7 @@ export function SectionActions({ id, date }: { id: string; date?: ISODate }) {
             Add a habit here
           </Action>
           <Action icon="edit" onClick={() => openSheet({ kind: "edit-section", id })}>
-            Edit name, emoji and days
+            Edit name, emoji, days and time
           </Action>
           <Action
             icon="section"
