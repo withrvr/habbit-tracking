@@ -391,26 +391,22 @@ for (const height of [700, 1600]) {
   });
 }
 
-test("a second finger does not disturb a drag", async ({ page, isMobile }) => {
-  test.skip(!isMobile, "needs a touch screen");
+test("a second finger does not disturb a drag", async ({ page }) => {
   await openDemo(page);
   const box = await row(page, "Wake").boundingBox();
-  const other = await page.getByRole("button", { name: /Gym/ }).boundingBox();
-  if (!box || !other) throw new Error("not visible");
-  const cdp = await page.context().newCDPSession(page);
-  const first = { x: box.x + 60, y: box.y + 20, id: 0 };
-  const second = { x: other.x + 20, y: other.y + 10, id: 1 };
-  const send = (type: "touchStart" | "touchMove" | "touchEnd", touchPoints: (typeof first)[]) =>
-    cdp.send("Input.dispatchTouchEvent", { type, touchPoints });
-  await send("touchStart", [first]);
+  if (!box) throw new Error("not visible");
+  const p = await pointer(page);
+  await p.down({ x: box.x + 60, y: box.y + 20 });
   await page.waitForTimeout(600);
-  await send("touchMove", [{ ...first, y: first.y + 60 }]);
+  await p.move({ x: box.x + 60, y: box.y + 80 });
   await expect(page.locator("html.is-sorting")).toHaveCount(1);
-  await send("touchStart", [{ ...first, y: first.y + 60 }, second]);
-  await send("touchEnd", [{ ...first, y: first.y + 60 }]);
-  await page.waitForTimeout(60);
+  // DevTools cannot lift one finger of two, so this tap on a page is made by hand.
+  const finger = { pointerId: 99, pointerType: "touch", isPrimary: false, bubbles: true };
+  const chip = page.getByRole("button", { name: /Gym/ });
+  await chip.dispatchEvent("pointerdown", finger);
+  await chip.dispatchEvent("pointerup", finger);
   await expect(page.locator("html.is-sorting")).toHaveCount(1);
-  await send("touchEnd", []);
+  await p.up();
   await expect(page.locator("html.is-sorting")).toHaveCount(0);
 });
 
