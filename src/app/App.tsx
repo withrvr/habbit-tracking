@@ -1,13 +1,25 @@
 import { useEffect } from "preact/hooks";
 import { fatalError, habits, meta, ready, updateMeta } from "../state/app";
+import { sheet } from "../state/sheet";
+import { Announcer } from "../ui/announce";
 import { Icon } from "../ui/Icon";
+import { lazy } from "../ui/lazy";
 import { Toasts } from "../ui/Toasts";
 import { Menu } from "../views/Menu";
 import { TemplateList } from "../views/Templates";
 import { Today } from "../views/Today";
 import { back, go, route } from "./router";
 
+const Pages = lazy(() => import("../views/Pages"));
+const Sheets = lazy(() => import("../views/sheets"));
+
 export function App() {
+  // The sheets are one tap or hold away on every screen: have them ready.
+  useEffect(() => {
+    const id = setTimeout(Sheets.preload, 600);
+    return () => clearTimeout(id);
+  }, []);
+
   // Ask the browser to protect storage once there is something worth keeping.
   useEffect(() => {
     if (ready.value && habits.value.length > 0 && !meta.value.persistAsked) {
@@ -31,6 +43,7 @@ export function App() {
   const onToday = r.name === "day" || r.name === "new";
   let view = null;
   if (r.name === "menu") view = <Menu />;
+  else if (r.name === "pages") view = <Pages />;
   else if (r.name === "templates")
     view = (
       <div class="menu">
@@ -62,14 +75,16 @@ export function App() {
         </a>
         <a
           href="#/menu"
-          class={r.name === "menu" || r.name === "templates" ? "is-on" : ""}
+          class={!onToday ? "is-on" : ""}
           aria-current={r.name === "menu" ? "page" : undefined}
         >
           <Icon name="menu" />
           <span>Menu</span>
         </a>
       </nav>
+      {sheet.value && <Sheets />}
       <Toasts />
+      <Announcer />
     </>
   );
 }

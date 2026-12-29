@@ -73,6 +73,8 @@ export interface Habit {
   reminder: Reminder;
   startDate: ISODate;
   archivedAt: ISODate | null;
+  /** Archived because its page was, so restoring the page brings it back. */
+  archivedWithPage?: true;
   createdAt: string;
   updatedAt: string;
 }

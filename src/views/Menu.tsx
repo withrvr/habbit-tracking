@@ -12,15 +12,7 @@ import { install, installed, installPrompt } from "../app/pwa";
 import { go } from "../app/router";
 import { formatLong, toISODate } from "../domain/dates";
 import type { Theme } from "../domain/types";
-import {
-  activePages,
-  habits,
-  habitsBySection,
-  meta,
-  sectionsByPage,
-  setTheme,
-  settings,
-} from "../state/app";
+import { activePages, habits, meta, setTheme, settings } from "../state/app";
 import { Icon } from "../ui/Icon";
 import { showToast } from "../ui/toast";
 
@@ -45,27 +37,21 @@ export function Menu() {
     <div class="menu">
       <h1 class="page-heading">Menu</h1>
 
-      <section class="card menu-card">
-        <h2>Pages</h2>
-        {activePages.value.length === 0 && <p class="muted">No pages yet.</p>}
-        <ul class="plain-list">
-          {activePages.value.map((p) => {
-            const count = (sectionsByPage.value.get(p.id) ?? []).reduce(
-              (n, s) => n + (habitsBySection.value.get(s.id)?.length ?? 0),
-              0,
-            );
-            return (
-              <li key={p.id}>
-                {p.emoji} {p.name} <span class="muted small">· {count} habits</span>
-              </li>
-            );
-          })}
-        </ul>
-        <button type="button" class="btn" onClick={() => go("#/templates")}>
-          + Add a page from a template
+      <nav class="card menu-links" aria-label="Manage">
+        <button type="button" class="action" onClick={() => go("#/pages")}>
+          <Icon name="page" size={20} />
+          <span>Pages and archive</span>
+          <small class="muted">
+            {habitTotal} habit{habitTotal === 1 ? "" : "s"}
+          </small>
+          <Icon name="right" size={18} />
         </button>
-        <p class="hint">Renaming, reordering and sections arrive in version 0.2.0.</p>
-      </section>
+        <button type="button" class="action" onClick={() => go("#/templates")}>
+          <Icon name="template" size={20} />
+          <span>Add a page from a template</span>
+          <Icon name="right" size={18} />
+        </button>
+      </nav>
 
       <section class="card menu-card">
         <h2>Appearance</h2>

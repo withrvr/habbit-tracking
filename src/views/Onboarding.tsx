@@ -1,7 +1,9 @@
+import { today } from "../state/app";
+import { openSheet } from "../state/sheet";
 import { TemplateList } from "./Templates";
 
 /** First launch: no default habits. Add your own, or pick a template (PRODUCT §4). */
-export function Onboarding({ onAdd }: { onAdd: () => void }) {
+export function Onboarding() {
   return (
     <div class="onboarding">
       <div class="hero">
@@ -14,7 +16,11 @@ export function Onboarding({ onAdd }: { onAdd: () => void }) {
           for.
         </p>
       </div>
-      <button type="button" class="btn btn-primary btn-block" onClick={onAdd}>
+      <button
+        type="button"
+        class="btn btn-primary btn-block"
+        onClick={() => openSheet({ kind: "new-habit", date: today.value, sectionId: null })}
+      >
         + Add my first habit
       </button>
       <h2 class="list-title">or start from a template</h2>

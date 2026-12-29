@@ -22,6 +22,8 @@ export interface Meta {
   backupInstallId?: string;
   /** When "Not now" was tapped on the automatic backup suggestion. */
   backupNudgeDismissedAt?: string;
+  /** A row was held or dragged once, so the "hold a habit" tip is no longer shown. */
+  holdTipSeen?: boolean;
 }
 
 type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes";
@@ -111,8 +113,10 @@ export async function openStore(name = DB_NAME): Promise<Store> {
       if (ops.length === 0) return;
       const tx = db.transaction(STORES, "readwrite");
       const writes: Promise<unknown>[] = [];
+      let reads = false;
       for (const op of ops) {
         if (op.type === "settings" || op.type === "meta") {
+          reads = true;
           const kv = tx.objectStore("kv");
           const { type, patch } = op;
           writes.push(kv.get(type).then((old) => kv.put(merged(old, patch), type)));
@@ -122,6 +126,8 @@ export async function openStore(name = DB_NAME): Promise<Store> {
         } else if (op.store === "entries") writes.push(tx.objectStore("entries").delete(op.key));
         else writes.push(tx.objectStore(op.store).delete(op.key));
       }
+      // Asking for the commit now saves the action even if the app is closed this instant.
+      if (!reads) tx.commit();
       await Promise.all([...writes, tx.done]);
     },
 

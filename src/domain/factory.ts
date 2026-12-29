@@ -1,3 +1,4 @@
+import type { PlanPatch } from "./plan";
 import {
   ALL_WEEKDAYS,
   type Habit,
@@ -29,7 +30,7 @@ export function newPage(
 }
 
 export function newSection(
-  input: { pageId: string; name: string; emoji: string; order: number },
+  input: Pick<Section, "pageId" | "name" | "emoji" | "order"> & Partial<Section>,
   now: string,
 ): Section {
   return { id: newId(), collapsed: false, defaults: {}, createdAt: now, updatedAt: now, ...input };
@@ -46,10 +47,11 @@ export function newHabit(
     startDate: ISODate;
   },
   now: string,
+  plan: PlanPatch = {},
 ): Habit {
   return {
     id: newId(),
-    plan: [defaultPlan(input.startDate)],
+    plan: [{ ...defaultPlan(input.startDate), ...plan }],
     reminder: { enabled: false, at: "start", nagAtEnd: false },
     archivedAt: null,
     createdAt: now,

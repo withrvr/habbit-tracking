@@ -1,0 +1,116 @@
+import { useState } from "preact/hooks";
+import { GENERAL_SECTION } from "../../domain/factory";
+import { daysLabel, isPlannedOn, planOn } from "../../domain/plan";
+import type { Habit, ISODate } from "../../domain/types";
+import {
+  deleteHabit,
+  duplicateHabit,
+  moveHabit,
+  nudgeHabit,
+  setArchived,
+  ticksOf,
+} from "../../state/actions";
+import { activePages, habits, sectionsByPage, today } from "../../state/app";
+import { closeSheet, openSheet } from "../../state/sheet";
+import { Action, ActionList } from "../../ui/ActionList";
+import { Confirm } from "../../ui/Confirm";
+import { Sheet } from "../../ui/Sheet";
+
+/** Long-press on a habit: everything that can be done to it (PRODUCT §8). */
+export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
+  const [step, setStep] = useState<"list" | "move" | "delete">("list");
+  const habit = habits.value.find((h) => h.id === id);
+  if (!habit) return null;
+  const plan = planOn(habit, today.value);
+  const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
+  const archived = habit.archivedAt !== null;
+  const title = `${habit.emoji} ${habit.name}`.trim();
+  const then = (action: Promise<unknown>) => void action.then(closeSheet);
+
+  if (step === "move") return <MoveHabit habit={habit} />;
+  return (
+    <Sheet title={title} onClose={closeSheet}>
+      <p class="muted sheet-sub">{daysLabel(plan.days)}</p>
+      {step === "delete" ? (
+        <Confirm
+          text={deleteQuestion(habit)}
+          action="Delete"
+          onCancel={() => setStep("list")}
+          onConfirm={() => then(deleteHabit(habit))}
+        />
+      ) : (
+        <ActionList>
+          <Action icon="edit" onClick={() => openSheet({ kind: "edit-habit", id })}>
+            Edit
+          </Action>
+          <Action icon="days" onClick={() => openSheet({ kind: "edit-habit", id, focus: "days" })}>
+            Change days
+          </Action>
+          <Action icon="move" onClick={() => setStep("move")}>
+            Move to another section or page
+          </Action>
+          <Action
+            icon="split"
+            onClick={() =>
+              openSheet({ kind: "new-section", pageId: habit.pageId, atHabitId: habit.id })
+            }
+          >
+            Start a new section here
+          </Action>
+          <Action icon="up" onClick={() => void nudgeHabit(id, -1, shown)}>
+            Move up
+          </Action>
+          <Action icon="down" onClick={() => void nudgeHabit(id, 1, shown)}>
+            Move down
+          </Action>
+          <Action icon="copy" onClick={() => then(duplicateHabit(habit))}>
+            Duplicate
+          </Action>
+          <Action
+            icon={archived ? "restore" : "archive"}
+            onClick={() => then(setArchived(habit, !archived))}
+          >
+            {archived ? "Restore from the archive" : "Archive"}
+          </Action>
+          <Action icon="trash" danger onClick={() => setStep("delete")}>
+            Delete…
+          </Action>
+        </ActionList>
+      )}
+    </Sheet>
+  );
+}
+
+function deleteQuestion(habit: Habit): string {
+  const n = ticksOf([habit]).length;
+  const ticks = n > 0 ? ` and its ${n} tick${n === 1 ? "" : "s"}` : "";
+  const archive = habit.archivedAt ? "" : " Archive keeps them instead.";
+  return `Delete “${habit.name}”${ticks}?${archive}`;
+}
+
+function MoveHabit({ habit }: { habit: Habit }) {
+  return (
+    <Sheet title={`Move “${habit.name}”`} onClose={closeSheet}>
+      {activePages.value.map((page) => (
+        <section key={page.id} aria-label={page.name}>
+          <h3 class="section-title">
+            {page.emoji} {page.name}
+          </h3>
+          <ActionList>
+            {(sectionsByPage.value.get(page.id) ?? []).map((s) => (
+              <Action
+                key={s.id}
+                icon="section"
+                disabled={s.id === habit.sectionId}
+                onClick={() => void moveHabit(habit.id, s.id, null).then(closeSheet)}
+              >
+                {s.name === GENERAL_SECTION ? page.name : `${s.emoji} ${s.name}`}
+                {s.id === habit.sectionId && " (here now)"}
+              </Action>
+            ))}
+          </ActionList>
+        </section>
+      ))}
+    </Sheet>
+  );
+}

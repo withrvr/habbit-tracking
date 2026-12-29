@@ -7,8 +7,13 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
+    const opener = document.activeElement;
     if (d && !d.open) d.showModal();
-    return () => d?.close();
+    return () => {
+      d?.close();
+      // Back to the button that opened it, so the keyboard keeps its place.
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
   }, []);
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: backdrop click only; Esc closes via onCancel.

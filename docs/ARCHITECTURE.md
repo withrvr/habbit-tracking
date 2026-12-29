@@ -89,6 +89,7 @@ interface Habit {
   reminder: Reminder;
   startDate: ISODate;
   archivedAt: ISODate | null;
+  archivedWithPage?: true;         // archived by archiving its page; restored with it
   createdAt: string; updatedAt: string;
 }
 
@@ -193,7 +194,10 @@ the plan versions in force on its own dates.
 Hash routes: `#/today`, `#/day/:date`, `#/page/:pageId/day/:date`, `#/week/:week`,
 `#/month/:month`, `#/stats`, `#/stats/habit/:id`, `#/compare/:a/:b`, `#/notes`,
 `#/settings`, `#/report/morning`, `#/report/eod`, `#/templates`.
-Stats, Compare, Templates and Print are lazy chunks.
+Screens other than Today, Menu and Templates, and all bottom sheets, are lazy chunks
+(`ui/lazy.tsx`). The service worker precaches them, so they open offline; the sheets are
+fetched right after start. Which sheet is open is state (`state/sheet.ts`), not a route;
+changing route closes it.
 
 ---
 
@@ -249,16 +253,25 @@ habbit-tracking/
 │  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  └─ backup.ts            #   export, validate, migrate, merge, templates
-│  ├─ state/                  # signals
-│  ├─ ui/                     # Checkbox, Sheet, Toast, LongPress, Sortable,
-│  │  └─ charts/              #   CalendarSheet, TimePicker, WeekdayChips; Line, Bar, Ring, Heatmap
-│  ├─ views/                  # Onboarding, Today, Grid, Stats*, Compare*, Notes, Settings,
-│  │                          #   Templates*, Print*, Archived, Report
+│  ├─ state/                  # app.ts signals and commit/undo; actions.ts what a tap does; sheet.ts
+│  ├─ ui/                     # Sheet, Toast, ActionList, form fields, Icon,
+│  │  │                       #   sortable.ts (hold, drag, drop), lazy.tsx
+│  │  └─ charts/              #   Line, Bar, Heatmap
+│  ├─ views/                  # Onboarding, Today, DayPage, Pages*, Grid*, Stats*, Compare*,
+│  │  │                       #   Notes*, Settings*, Templates, Print*, Report*
+│  │  └─ sheets/*             # every bottom sheet
 │  ├─ sw.ts
 │  └─ styles/                 # tokens.css, base.css, print.css
 ├─ tests/e2e/
 └─ docs/
 ```
+
+### Hold, drag, drop (`ui/sortable.ts`)
+
+One hook serves every list. Elements carry `data-sort-*` attributes, and the hook reads
+positions from the page while dragging, so lists hold no drag state. It reports a drop as
+"into this section, before this habit". `domain/ordering.ts` turns that into the changed
+records, and one commit saves them.
 
 ## 10. Design system
 

@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { hold, row } from "./helpers.ts";
 
 /** Any request that leaves the app's own origin fails the test (ADR-002: no network calls). */
 async function blockOtherOrigins(page: Page) {
@@ -11,9 +12,6 @@ async function blockOtherOrigins(page: Page) {
   });
   return outside;
 }
-
-const row = (page: Page, name: string) =>
-  page.getByRole("button", { name: new RegExp(`^${name},`) });
 
 test("first launch shows onboarding with no default habits", async ({ page }) => {
   const outside = await blockOtherOrigins(page);
@@ -55,27 +53,15 @@ test("edit and delete a habit, then undo", async ({ page }) => {
   await page.getByLabel("Name").fill("Read");
   await page.getByRole("button", { name: "Add", exact: true }).click();
 
-  // Long-press opens the edit sheet.
-  const habit = row(page, "Read");
-  const box = await habit.boundingBox();
-  if (!box) throw new Error("habit row not visible");
-  await page.mouse.move(box.x + 40, box.y + box.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
-  await page.mouse.up();
-
+  // Hold it to open its menu.
+  await hold(page, row(page, "Read"));
+  await page.getByRole("button", { name: "Edit" }).click();
   await page.getByLabel("Name").fill("Read 10 pages");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(row(page, "Read 10 pages")).toBeVisible();
 
-  const renamed = row(page, "Read 10 pages");
-  const b2 = await renamed.boundingBox();
-  if (!b2) throw new Error("habit row not visible");
-  await page.mouse.move(b2.x + 40, b2.y + b2.height / 2);
-  await page.mouse.down();
-  await page.waitForTimeout(700);
-  await page.mouse.up();
-  await page.getByRole("button", { name: "Delete habit…" }).click();
+  await hold(page, row(page, "Read 10 pages"));
+  await page.getByRole("button", { name: "Delete…" }).click();
   await page.getByRole("button", { name: "Delete", exact: true }).click();
   await expect(row(page, "Read 10 pages")).toHaveCount(0);
 
@@ -135,7 +121,8 @@ test("adding from All preselects a page and section", async ({ page }) => {
   await page.getByRole("button", { name: /Gym/ }).click();
   await page.getByRole("button", { name: /^Add page with \d+ habits?$/ }).click();
   await page.getByRole("button", { name: "All" }).click();
-  await page.getByRole("button", { name: "New habit" }).click();
+  await page.getByRole("button", { name: "Add a habit, section or page" }).click();
+  await page.locator("dialog").getByRole("button", { name: "New habit" }).click();
   await expect(page.getByLabel("Page and section")).not.toHaveValue("");
 });
 

@@ -46,7 +46,7 @@ stays on the device, and one file backs it all up.
 | 0.0.1 | Project setup and plan follow-ups | done |
 | 0.1.0 | Scaffold and basic daily tracker | done |
 | 0.1.1 | Update, backup and tooling fixes | done |
-| 0.2.0 | Pages, sections, weekdays and habit management | 3 days |
+| 0.2.0 | Pages, sections, weekdays and habit management | done |
 | 0.3.0 | Grids, calendar and notes | 2–3 days |
 | 0.4.0 | Time, doses, goals and streaks | 3 days |
 | 0.5.0 | Settings, backup and templates | 2–3 days |
@@ -104,8 +104,8 @@ Adds the pstack skills and a verification skill for agents.
 - **Pages:** create, rename, emoji, colour, reorder, archive; page chips with progress
   in Today; Today opens on the **first page**; **All** view.
 - **Sections** (page → section → habit): every page has at least one; add, start a
-  new section at any habit, rename, collapse, progress, default weekdays and time,
-  move with their habits, delete (habits move up).
+  new section at any habit, rename, collapse, progress, default weekdays, move with their habits, delete
+  (habits move up).
 - **Weekday schedule:** chips and presets in the habit sheet; "Not today" group;
   changes apply from today (plan versions).
 - Long-press sheet: edit, emoji (any from the keyboard), colour, move to page, duplicate, archive and
