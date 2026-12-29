@@ -29,6 +29,9 @@ notifications), no server, and no cost.
   the site. `contents: read` alone fails with "Resource not accessible".
 - Every merge to `master` is a release to the live site, so `master` is
   protected (ADR-008).
+- GitHub Pages serves every file with a 10-minute HTTP cache. The service worker
+  precaches with `cache: "reload"`, so it never stores a file from the previous
+  release. Its cache version hashes the content of every file it stores.
 - GitHub Pages cannot set custom headers (no COOP/COEP), which is one more
   reason for IndexedDB (ADR-002). The CSP is set with a `<meta>` tag (ADR-004).
 
@@ -42,3 +45,6 @@ notifications), no server, and no cost.
   read the Pages site, and Pages was later set to publish `master` `/`. The live
   site then served the source `index.html` and stayed blank. The workflow now
   grants Pages permission and checks that `dist/` is the production build.
+- 2026-12-29: precaching skips the HTTP cache, and the cache version covers
+  `index.html` and the files in `public/`. A test had shown an update staying on the
+  old release and then opening blank.

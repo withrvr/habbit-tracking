@@ -31,22 +31,29 @@ function serviceWorker(): Plugin {
   return {
     name: "habit-tracker-sw",
     apply: "build",
+    enforce: "post", // after Vite adds index.html to the bundle
     buildStart() {
       this.emitFile({ type: "chunk", id: "src/sw.ts", fileName: "sw.js" });
     },
     generateBundle(_options, bundle) {
       const files = [
         "./",
-        ...Object.keys(bundle).filter((f) => f !== "sw.js" && !f.endsWith(".map")),
+        // index.html is cached as "./".
+        ...Object.keys(bundle).filter(
+          (f) => f !== "sw.js" && f !== "index.html" && !f.endsWith(".map"),
+        ),
         ...publicFiles(),
       ];
       const sw = bundle["sw.js"];
       if (sw?.type !== "chunk") throw new Error("sw.js chunk missing");
+      if (!bundle["index.html"]) throw new Error("index.html missing from the bundle");
+      // Hash every file's content, so a change to any of them reaches installed apps.
       const hash = createHash("sha256");
       for (const f of files.sort()) {
-        const item = bundle[f];
+        const item = bundle[f === "./" ? "index.html" : f];
         hash.update(f);
-        if (item) hash.update(item.type === "chunk" ? item.code : String(item.source));
+        if (!item) hash.update(readFileSync(join("public", f)));
+        else hash.update(item.type === "chunk" ? item.code : item.source);
       }
       sw.code = sw.code
         .replace("__PRECACHE__", JSON.stringify(files))
