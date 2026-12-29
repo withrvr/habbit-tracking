@@ -83,6 +83,48 @@ test("edit and delete a habit, then undo", async ({ page }) => {
   await expect(row(page, "Read 10 pages")).toBeVisible();
 });
 
+test("closing the new-habit shortcut returns to today", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Walk");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+
+  await page.goto("./#/new");
+  await expect(page.getByRole("heading", { name: "New habit" })).toBeVisible();
+  await expect(page.getByLabel("Page and section")).not.toHaveValue("");
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(page).toHaveURL(/#\/today$/);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "New habit" })).toHaveCount(0);
+});
+
+test("template back stays in the app when templates was opened directly", async ({ page }) => {
+  await page.goto("./#/templates");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
+});
+
+test("adding from All preselects a page and section", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Daily essentials/ }).click();
+  await page.getByRole("button", { name: /^Add page with \d+ habits?$/ }).click();
+  await page.getByRole("link", { name: "Menu" }).click();
+  await page.getByRole("button", { name: /Add a page from a template/ }).click();
+  await page.getByRole("button", { name: /Gym/ }).click();
+  await page.getByRole("button", { name: /^Add page with \d+ habits?$/ }).click();
+  await page.getByRole("button", { name: "All" }).click();
+  await page.getByRole("button", { name: "New habit" }).click();
+  await expect(page.getByLabel("Page and section")).not.toHaveValue("");
+});
+
+test("a page with no habits can still be backed up", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Medicine/ }).click();
+  await page.getByRole("button", { name: "Add page", exact: true }).click();
+  await page.getByRole("link", { name: "Menu" }).click();
+  await expect(page.getByRole("button", { name: /Download backup/ })).toBeEnabled();
+});
+
 test("a new emoji typed in the field replaces the old one", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: /Add my first habit/ }).click();

@@ -35,7 +35,7 @@ export function App() {
     view = (
       <div class="menu">
         <header class="sub-head">
-          <button type="button" class="icon-btn" aria-label="Back" onClick={() => history.back()}>
+          <button type="button" class="icon-btn" aria-label="Back" onClick={() => go("#/menu")}>
             <Icon name="back" />
           </button>
           <h1 class="page-heading">Add a page from a template</h1>

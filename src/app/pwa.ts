@@ -32,9 +32,12 @@ export function setupPwa(): void {
   });
 
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  // The first install calls clients.claim(), which fires controllerchange.
+  // Reload only when a newer worker replaces one that already controlled the page.
+  const hadController = Boolean(navigator.serviceWorker.controller);
   let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (reloading) return;
+    if (!hadController || reloading) return;
     reloading = true;
     location.reload();
   });

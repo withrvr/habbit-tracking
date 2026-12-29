@@ -52,8 +52,14 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
   const score = dayScore(scopeHabits, date, getEntry);
   const rel = relativeDay(date, today.value);
   const goTo = (d: ISODate) => go(dayHash(d, today.value));
-  const firstSectionId =
-    pageId && pageId !== "all" ? (sectionsByPage.value.get(pageId)?.[0]?.id ?? null) : null;
+  const sectionPageId = pageId && pageId !== "all" ? pageId : (pages[0]?.id ?? null);
+  const firstSectionId = sectionPageId
+    ? (sectionsByPage.value.get(sectionPageId)?.[0]?.id ?? null)
+    : null;
+  const closeSheet = () => {
+    setSheet(null);
+    if (openAdd) go("#/today", true);
+  };
   const dark = effectiveTheme.value === "dark";
 
   return (
@@ -211,9 +217,9 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
       {sheet?.mode === "add" && (
         <HabitSheet
           mode="add"
-          sectionId={sheet.sectionId}
+          sectionId={sheet.sectionId ?? firstSectionId}
           date={date}
-          onClose={() => setSheet(null)}
+          onClose={closeSheet}
         />
       )}
       {sheet?.mode === "edit" && (
