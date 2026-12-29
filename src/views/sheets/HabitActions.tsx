@@ -8,9 +8,10 @@ import {
   moveHabit,
   nudgeHabit,
   setArchived,
+  setSkipped,
   ticksOf,
 } from "../../state/actions";
-import { activePages, habits, sectionsByPage, today } from "../../state/app";
+import { activePages, getEntry, habits, sectionsByPage, today } from "../../state/app";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
@@ -22,6 +23,8 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
   const habit = habits.value.find((h) => h.id === id);
   if (!habit) return null;
   const plan = planOn(habit, today.value);
+  const skipped = date ? getEntry(id, date)?.skipped === true : false;
+  const canSkip = date !== undefined && date <= today.value && isPlannedOn(habit, date);
   const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
   const archived = habit.archivedAt !== null;
   const title = `${habit.emoji} ${habit.name}`.trim();
@@ -46,6 +49,11 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
           <Action icon="days" onClick={() => openSheet({ kind: "edit-habit", id, focus: "days" })}>
             Change days
           </Action>
+          {canSkip && date && (
+            <Action icon="skip" onClick={() => then(setSkipped(habit, date, !skipped))}>
+              {skipped ? "Do not skip this day" : "Skip this day"}
+            </Action>
+          )}
           <Action icon="move" onClick={() => setStep("move")}>
             Move to another section or page
           </Action>

@@ -1,0 +1,66 @@
+import { rangeScore } from "../domain/stats";
+import type { ISODate } from "../domain/types";
+import { activePages, currentPageId, getEntry, habits, selectedPageId } from "../state/app";
+import { openSheet } from "../state/sheet";
+import { Icon } from "../ui/Icon";
+import { useSortable } from "../ui/sortable";
+
+/** Page switcher, with each page's count over `dates`. Long-press or right-click a page for its actions. */
+export function PageChips({ dates, addTo }: { dates: ISODate[]; addTo: ISODate }) {
+  const current = currentPageId.value;
+  const hold = useSortable({
+    onMenu: (item) => openSheet({ kind: "page", id: item.id }),
+  });
+  return (
+    <div class="chip-row">
+      <nav class="chips" aria-label="Pages">
+        <div class="chips-inner" ref={hold.ref}>
+          {activePages.value.map((p) => {
+            const s = rangeScore(
+              habits.value.filter((h) => h.pageId === p.id),
+              dates,
+              getEntry,
+            );
+            return (
+              <button
+                key={p.id}
+                type="button"
+                data-sort-source
+                class={`chip ${current === p.id ? "is-on" : ""}`}
+                aria-pressed={current === p.id}
+                {...hold.press({ kind: "page", id: p.id }, () => {
+                  selectedPageId.value = p.id;
+                })}
+              >
+                {p.emoji} {p.name}{" "}
+                <span class="chip-count">
+                  {s.done}/{s.planned}
+                </span>
+              </button>
+            );
+          })}
+          {activePages.value.length > 1 && (
+            <button
+              type="button"
+              class={`chip ${current === "all" ? "is-on" : ""}`}
+              aria-pressed={current === "all"}
+              onClick={() => {
+                selectedPageId.value = "all";
+              }}
+            >
+              All
+            </button>
+          )}
+        </div>
+      </nav>
+      <button
+        type="button"
+        class="icon-btn add-btn"
+        aria-label="Add a habit, section or page"
+        onClick={() => openSheet({ kind: "add", date: addTo })}
+      >
+        <Icon name="plus" />
+      </button>
+    </div>
+  );
+}

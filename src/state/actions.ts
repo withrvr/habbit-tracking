@@ -24,25 +24,23 @@ import {
 } from "../domain/ordering";
 import { archiveHabit, editPlan, type PlanPatch, restoreHabit } from "../domain/plan";
 import type { Template } from "../domain/templates";
-import {
-  type Entry,
-  entryKey,
-  type Habit,
-  type ISODate,
-  type Page,
-  type Section,
-} from "../domain/types";
+import type { Entry, Habit, ISODate, Note, Page, Section, Todo } from "../domain/types";
+import type { DropTarget, SortItem } from "../ui/sortable";
 import {
   activePages,
   commit,
   commitWithUndo,
   entries,
+  getEntry,
   habits,
+  meta,
   nowISO,
   pages,
   sections,
   selectedPageId,
   today,
+  todos,
+  updateMeta,
 } from "./app";
 
 /** Everything the user can do to pages, sections, habits and ticks. */
@@ -68,7 +66,7 @@ const nextOrder = (items: { order: number }[]) =>
 
 /** Tick, untick, or add a dose. Ticking today records the time (for "on time" later). */
 export function toggleHabit(habit: Habit, date: ISODate, doses = 1) {
-  const current = entries.value.get(entryKey(habit.id, date));
+  const current = getEntry(habit.id, date);
   const count = current?.count ?? 0;
   const nextCount = count >= doses ? 0 : count + 1;
   const now = nowISO();
@@ -83,6 +81,26 @@ export function toggleHabit(habit: Habit, date: ISODate, doses = 1) {
   };
   return commit([{ type: "put", store: "entries", value }]);
 }
+
+/** A rest day, chosen: neutral for the score and for streaks. */
+export function setSkipped(habit: Habit, date: ISODate, skipped: boolean) {
+  if (!skipped) return clearTicks(habit, date);
+  const ticked = (getEntry(habit.id, date)?.count ?? 0) > 0;
+  const value: Entry = {
+    habitId: habit.id,
+    date,
+    count: 0,
+    skipped,
+    doneAt: [],
+    updatedAt: nowISO(),
+  };
+  const ops: Op[] = [{ type: "put", store: "entries", value }];
+  return ticked ? commitWithUndo(ops, `Skipped “${habit.name}”. Its tick is gone.`) : commit(ops);
+}
+
+/** Back to an empty day for this habit. */
+export const clearTicks = (habit: Habit, date: ISODate) =>
+  commit([{ type: "delete", store: "entries", key: [habit.id, date] }]);
 
 export const ticksOf = (list: Habit[]): Entry[] => {
   const ids = new Set(list.map((h) => h.id));
@@ -231,6 +249,12 @@ export async function moveHabit(habitId: string, sectionId: string, beforeId: st
   if (!section || !isOpen(section.pageId) || !isOpen(from)) return;
   const changed = placeHabit(habits.value, habitId, section, beforeId, nowISO());
   if (changed.length) await commit(changed.map(put.habit));
+}
+
+/** What letting go of a dragged row does. */
+export function drop(item: SortItem, to: DropTarget) {
+  if (item.kind === "habit") void moveHabit(item.id, to.parentId, to.beforeId);
+  else if (item.kind === "section") void moveSection(item.id, to.parentId, to.beforeId);
 }
 
 /** Returns false when the habit is already at the edge of its page. */
@@ -413,3 +437,51 @@ export async function applyTemplate(template: Template, keep: Set<string>): Prom
   selectedPageId.value = page.id;
   return page;
 }
+
+// ---- notes -------------------------------------------------------------------------------
+
+export const saveNote = (note: Note) => commit([{ type: "put", store: "notes", value: note }]);
+
+export const deleteNote = (note: Note) =>
+  commitWithUndo([{ type: "delete", store: "notes", key: note.id }], "Note deleted.");
+
+// ---- one-day to-dos ------------------------------------------------------------------------
+
+const putTodo = (value: Todo): Op => ({ type: "put", store: "todos", value });
+
+export async function addTodo(date: ISODate, raw: string): Promise<boolean> {
+  const text = cleanName(raw);
+  if (!text) return false;
+  const now = nowISO();
+  const order = nextOrder(todos.value.filter((t) => t.date === date));
+  const todo = { id: newId(), date, text, done: false, order, createdAt: now, updatedAt: now };
+  return (await commit([putTodo(todo)])) !== null;
+}
+
+export async function updateTodo(todo: Todo, patch: Partial<Todo>): Promise<boolean> {
+  const next = { ...todo, ...patch, updatedAt: nowISO() };
+  next.text = cleanName(next.text) || todo.text;
+  return (await commit([putTodo(next)])) !== null;
+}
+
+export const deleteTodo = (todo: Todo) =>
+  commitWithUndo([{ type: "delete", store: "todos", key: todo.id }], `Deleted “${todo.text}”.`);
+
+/** To-dos of earlier days that are still open and were not left behind on purpose. */
+export const openFromBefore = (): Todo[] =>
+  todos.value
+    .filter((t) => !t.done && t.date < today.value && t.date >= (meta.value.todosFrom ?? ""))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.order - b.order);
+
+export function bringTodosToToday(): Promise<boolean> {
+  const now = nowISO();
+  const list = openFromBefore();
+  const first = nextOrder(todos.value.filter((t) => t.date === today.value));
+  return commitWithUndo(
+    list.map((t, i) => putTodo({ ...t, date: today.value, order: first + i, updatedAt: now })),
+    `Moved ${list.length} to-do${list.length === 1 ? "" : "s"} to today.`,
+  );
+}
+
+/** Keep them on their old days and stop asking. */
+export const leaveOldTodos = () => updateMeta({ todosFrom: today.value });

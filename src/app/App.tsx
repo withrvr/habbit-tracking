@@ -8,8 +8,11 @@ import { Toasts } from "../ui/Toasts";
 import { Menu } from "../views/Menu";
 import { TemplateList } from "../views/Templates";
 import { Today } from "../views/Today";
+import { Nav } from "./Nav";
 import { back, go, route } from "./router";
 
+const Grid = lazy(() => import("../views/Grid"));
+const Notes = lazy(() => import("../views/Notes"));
 const Pages = lazy(() => import("../views/Pages"));
 const Sheets = lazy(() => import("../views/sheets"));
 
@@ -40,9 +43,10 @@ export function App() {
   if (!ready.value) return <main class="loading" aria-busy="true" />;
 
   const r = route.value;
-  const onToday = r.name === "day" || r.name === "new";
   let view = null;
   if (r.name === "menu") view = <Menu />;
+  else if (r.name === "grid") view = <Grid scope={r.scope} periodKey={r.key} />;
+  else if (r.name === "notes") view = <Notes />;
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "templates")
     view = (
@@ -64,24 +68,7 @@ export function App() {
   return (
     <>
       <main class="main">{view}</main>
-      <nav class="tabbar" aria-label="Main">
-        <a
-          href="#/today"
-          class={onToday ? "is-on" : ""}
-          aria-current={onToday ? "page" : undefined}
-        >
-          <Icon name="today" />
-          <span>Today</span>
-        </a>
-        <a
-          href="#/menu"
-          class={!onToday ? "is-on" : ""}
-          aria-current={r.name === "menu" ? "page" : undefined}
-        >
-          <Icon name="menu" />
-          <span>Menu</span>
-        </a>
-      </nav>
+      <Nav />
       {sheet.value && <Sheets />}
       <Toasts />
       <Announcer />

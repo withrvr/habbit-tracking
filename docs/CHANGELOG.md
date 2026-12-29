@@ -5,6 +5,35 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.3.0 - 2026-12-29
+
+### Added
+
+- **Grid** with every habit by day, for a week or a month. Tap a square to tick it. Hold
+  one to skip that day, add a note or open the day. Names stay in view while the days
+  scroll, and the month opens at today. Habits and sections can be dragged there too.
+- **Skip a day**, from the grid or a habit's menu. A skipped day is left out of the score,
+  so a rest day or a sick day is not a miss.
+- **Calendar** behind the date title. Any day or week of the month in view is two taps
+  away, and month and year pickers reach the rest. Each day shows its score as a ring. Every
+  one has its own address, so Back works.
+- **Notes** for a day, a week or a month. They save by themselves. The Notes tab lists,
+  filters and searches them.
+- **To-dos for one day** (#8): small extra tasks below the habits. They never change the
+  habit score. Open ones from earlier days can move to today with one tap.
+- On wide screens the sidebar lists your pages.
+
+### Changed
+
+- The data format is version 2, which adds to-dos. The upgrade is automatic and keeps
+  everything.
+- Backups include notes and to-dos.
+
+### Fixed
+
+- A setting changed just before the app is closed is saved, like a tick. Before, it was
+  sometimes lost.
+
 ## 0.2.0 - 2026-12-29
 
 ### Added

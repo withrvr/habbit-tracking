@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { drag, hold, layout, openDemo, pointer, row, section } from "./helpers.ts";
+import { chip, drag, hold, layout, openDemo, pointer, row, section } from "./helpers.ts";
 
 test("each page holds its own habits, and + adds a page, a section and a habit", async ({
   page,
@@ -27,7 +27,7 @@ test("each page holds its own habits, and + adds a page, a section and a habit",
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect.poll(() => layout(page)).toEqual(["General: ", "Evening: Solve a problem"]);
 
-  await page.getByRole("button", { name: /Gym/ }).click();
+  await chip(page, "Gym").click();
   await expect(row(page, "Strength")).toBeVisible();
   await expect(row(page, "Solve a problem")).toHaveCount(0);
 });
@@ -138,7 +138,7 @@ test("a Mon-Wed-Fri habit rests on Tuesday, and its past percentage survives an 
   page,
 }) => {
   await openDemo(page);
-  await page.getByRole("button", { name: /Gym/ }).click();
+  await chip(page, "Gym").click();
   await page.getByRole("button", { name: "Previous day" }).click(); // Tuesday
   const summary = page.getByRole("region", { name: "Progress" });
   await expect(page.getByRole("button", { name: /Showing Tue/ })).toBeVisible();
@@ -219,10 +219,7 @@ test("duplicate and move to another page", async ({ page }) => {
     .getByRole("button", { name: "Medicine" })
     .click();
   await expect(row(page, "Wake \\(copy\\)")).toHaveCount(0);
-  await page
-    .getByRole("navigation", { name: "Pages" })
-    .getByRole("button", { name: /Medicine/ })
-    .click();
+  await chip(page, "Medicine").click();
   await expect(row(page, "Wake \\(copy\\)")).toBeVisible();
 });
 
@@ -402,9 +399,9 @@ test("a second finger does not disturb a drag", async ({ page }) => {
   await expect(page.locator("html.is-sorting")).toHaveCount(1);
   // DevTools cannot lift one finger of two, so this tap on a page is made by hand.
   const finger = { pointerId: 99, pointerType: "touch", isPrimary: false, bubbles: true };
-  const chip = page.getByRole("button", { name: /Gym/ });
-  await chip.dispatchEvent("pointerdown", finger);
-  await chip.dispatchEvent("pointerup", finger);
+  const gym = chip(page, "Gym");
+  await gym.dispatchEvent("pointerdown", finger);
+  await gym.dispatchEvent("pointerup", finger);
   await expect(page.locator("html.is-sorting")).toHaveCount(1);
   await p.up();
   await expect(page.locator("html.is-sorting")).toHaveCount(0);
@@ -469,7 +466,7 @@ test("Escape cancels a drag", async ({ page, isMobile }) => {
 test.describe("an archived page, seen on a day when it was in use", () => {
   test.beforeEach(async ({ page }) => {
     await openDemo(page);
-    await hold(page, page.getByRole("button", { name: /Gym/ }));
+    await hold(page, chip(page, "Gym"));
     await page.getByRole("button", { name: "Archive page" }).click();
     await page.getByRole("button", { name: "Previous day" }).click();
     await page.getByRole("button", { name: "All", exact: true }).click();
@@ -503,16 +500,11 @@ test.describe("an archived page, seen on a day when it was in use", () => {
     await page.goto("./#/pages");
     await page.getByRole("button", { name: "Restore the Gym page" }).click();
     await page.goto("./#/day/2026-12-07"); // a Monday
-    await page
-      .getByRole("navigation", { name: "Pages" })
-      .getByRole("button", { name: /Gym/ })
-      .click();
+    await chip(page, "Gym").click();
     await hold(page, row(page, "Strength"));
     await page.getByRole("button", { name: "Archive" }).click();
-    const chip = page
-      .getByRole("navigation", { name: "Pages" })
-      .getByRole("button", { name: /Gym/ });
-    await hold(page, chip);
+    const gym = chip(page, "Gym");
+    await hold(page, gym);
     await page.getByRole("button", { name: "Archive page" }).click();
     await page.goto("./#/pages");
     await page.getByRole("button", { name: "Restore the Gym page" }).click();

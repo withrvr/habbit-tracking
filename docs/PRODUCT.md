@@ -65,8 +65,8 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 
 ## 3. Navigation
 
-Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
-Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under Today.
+Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu** (Stats from 0.6.0).
+Desktop (≥ 900 px): a left sidebar with the same items and the pages below them.
 
 ---
 
@@ -134,6 +134,17 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 
 ---
 
+### 5.1 One-day to-dos
+
+Below the habits, **To-dos** holds extra tasks for that day only ("pay the bill").
+
+- Type and press Enter to add; tap to tick; `⋯` to edit, move to another day or delete.
+- They are not habits: no streak, no points, never part of a percentage. The summary only
+  says how many are left.
+- Open ones from earlier days are offered once in Today: **Move to today** or **Leave**.
+
+---
+
 ## 6. Weekday schedule (which days a habit is planned)
 
 Every habit has its 7 weekdays, set in the habit sheet:
@@ -198,24 +209,28 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
   view. Page chips filter it (the current page, or All). Section headers show as
-  full-width rows with their own Goal and Achieved totals.
+  full-width rows with their own totals (done of planned so far).
 - Today's column: accent outline and the date in a filled circle.
 - Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
-- Tap a cell to tick or untick. Long-press a cell to skip it, set doses, edit the
-  done time, or add a day note.
-- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
-- Under the grid: the daily score line (with the plan line, §13.2) and the period's
-  notes.
+- Tap a cell to tick or untick. Hold it (or right-click) to skip the day, add a note, open
+  the day or edit the habit. With a keyboard, the arrow keys walk the cells.
+- A **skipped** day is neutral: left out of the score and of streaks. It can also be set from
+  the habit's menu in Today.
+- On a phone the totals sit under the name, so the name keeps its room.
+- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak** (from 0.4.0; until then
+  one **Done** column).
+- Under the grid: the score of each day in % and the period's notes. The score line with
+  the plan line (§13.2) comes with Stats in 0.6.0.
 
 ---
 
 ## 10. Calendar jump
 
-Tap the date title → a bottom sheet: a month calendar (each day dotted by its
-score), month and year pickers, and **Today / This week / This month**. Routes are
-`#/day/2026-12-07`, `#/week/2026-W49`, `#/month/2026-12`, `#/year/2026`, so the
-back button works.
+Tap the date title → a bottom sheet: a month calendar (a ring around each day shows its
+score, a dot a note), week numbers, month and year pickers, and **Today / This week / This
+month**. Tap a day, a week number or **Open December 2026**. Routes are `#/day/2026-12-07`,
+`#/week/2026-W50` and `#/month/2026-12`, so the back button works.
 
 ---
 
@@ -244,6 +259,8 @@ defaults.
 - Any number of notes per **day**, **week** or **month**, each with a timestamp.
 - Each view shows the notes for its own scope, with **+ Note**.
 - The Notes tab lists all notes, newest first, with a scope filter and search.
+- A note saves when its sheet closes and when the app goes to the background; there is no
+  Save to forget. Emptying it deletes it, with Undo.
 - Plain text; line breaks, emoji and Devanagari work normally.
 
 ---

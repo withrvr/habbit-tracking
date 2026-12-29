@@ -25,6 +25,10 @@ export async function openDemo(page: Page, change?: (data: DemoData) => void) {
 export const row = (page: Page, name: string) =>
   page.locator(".habit-row").and(page.getByRole("button", { name: new RegExp(`^${name},`) }));
 
+/** A page's chip above the list. */
+export const chip = (page: Page, name: string) =>
+  page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: new RegExp(name) });
+
 const isTouch = (page: Page) => page.evaluate(() => matchMedia("(pointer: coarse)").matches);
 
 /** The header of a section, by its name. */

@@ -1,7 +1,7 @@
-import type { Entry, Habit, ISODate, Note, Page, Section, Settings } from "./types";
+import type { Entry, Habit, ISODate, Note, Page, Section, Settings, Todo } from "./types";
 
 export const APP_ID = "habit-tracker";
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export interface Backup {
   app: typeof APP_ID;
@@ -15,6 +15,7 @@ export interface Backup {
   habits: Habit[];
   entries: Entry[];
   notes: Note[];
+  todos: Todo[];
 }
 
 export function buildBackup(

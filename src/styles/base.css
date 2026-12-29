@@ -20,6 +20,7 @@ body {
 }
 
 button,
+textarea,
 input,
 select {
   font: inherit;
@@ -98,8 +99,7 @@ small {
   position: fixed;
   inset: auto 0 0;
   display: flex;
-  justify-content: center;
-  gap: var(--s6);
+  justify-content: space-evenly;
   height: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   padding-bottom: env(safe-area-inset-bottom);
   background: color-mix(in srgb, var(--card) 92%, transparent);
@@ -114,7 +114,7 @@ small {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 88px;
+  flex: 1;
   color: var(--muted);
   text-decoration: none;
   font-size: 0.75rem;
@@ -125,17 +125,581 @@ small {
   color: var(--accent-text);
 }
 
+.side-pages {
+  display: none;
+}
+
+.extras {
+  margin-top: var(--s3);
+  padding: var(--s2) 0;
+}
+
+.extras .section-head {
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--s4);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.extras a.section-name {
+  color: var(--accent-text);
+  text-decoration: none;
+}
+
+.add-note {
+  margin-left: auto;
+}
+
+.todo-list,
+.note-list,
+.side-pages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.todo {
+  display: flex;
+  align-items: center;
+}
+
+.todo .more-btn {
+  display: grid;
+  margin-right: var(--s2);
+  color: var(--muted);
+}
+
+.todo-tick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  min-height: 48px;
+  padding: var(--s1) var(--s4);
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.todo-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--muted);
+  border-radius: 8px;
+}
+
+.todo.is-done .todo-tick {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.todo.is-done .todo-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--card);
+}
+
+.todo-add {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: 0 var(--s4) 0 19px;
+  color: var(--muted);
+}
+
+.todo-add input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline-offset: -6px;
+  background: none;
+}
+
+.old-todos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin: 0 var(--s4) var(--s2);
+}
+
+.note {
+  display: block;
+  width: 100%;
+  padding: var(--s2) var(--s4) var(--s3);
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.note-text {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-input,
+.search {
+  width: 100%;
+  padding: var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  line-height: 1.5;
+}
+
+.note-input {
+  resize: vertical;
+}
+
+.search {
+  height: 48px;
+  background: var(--card);
+}
+
+.note-filter {
+  margin: var(--s3) 0;
+  padding: 0;
+  border: 0;
+}
+
+.notes-view .sub-head {
+  justify-content: space-between;
+}
+
+/* ---- calendar ---------------------------------------------------------------------- */
+
+.cal-jump,
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.cal-jump .btn {
+  padding-inline: var(--s2);
+  white-space: nowrap;
+  flex: 1;
+}
+
+.cal-head {
+  justify-content: center;
+  margin-top: var(--s3);
+}
+
+.cal-head select {
+  height: 44px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  font-weight: 700;
+}
+
+.cal {
+  width: 100%;
+  margin-bottom: var(--s3);
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: center;
+  font-size: 0.8rem;
+}
+
+.cal th {
+  height: 28px;
+  padding: 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.cal td {
+  padding: 1px;
+}
+
+.cal button {
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.cal-week {
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.cal-week.is-on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* The ring around a day fills with its score. */
+.cal-day {
+  display: grid;
+  place-items: center;
+}
+
+.cal-day span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  background:
+    linear-gradient(var(--card), var(--card)) padding-box,
+    conic-gradient(var(--accent) var(--p), var(--box) 0) border-box;
+  font-size: 0.9rem;
+}
+
+.cal-day.is-other {
+  opacity: 0.4;
+}
+
+.cal-day.is-today span {
+  color: var(--accent-text);
+  font-weight: 800;
+}
+
+.cal-day.is-on span {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.cal-day.has-note span::after,
+.has-note > span::after {
+  content: "";
+  position: absolute;
+  bottom: 2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---- week and month grid --------------------------------------------------------------- */
+
+.grid-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid th,
+.grid td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: center;
+}
+
+/* Names stay in view while the days scroll. */
+.grid tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--card);
+  text-align: left;
+}
+
+.grid {
+  --names: 136px;
+}
+
+.is-month .grid tbody th[scope="row"] {
+  min-width: var(--names);
+  max-width: var(--names);
+}
+
+/* A square reached with the keyboard must not hide behind the names. */
+.cell > button {
+  scroll-margin-left: var(--names);
+}
+
+.is-week .grid tbody th[scope="row"] {
+  width: 99%;
+}
+
+.grid thead th {
+  padding-top: var(--s2);
+}
+
+.grid-day a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 34px;
+  height: 52px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.grid-day a > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.grid-day.is-today a > span {
+  background: var(--accent);
+  color: var(--card);
+}
+
+.grid-name {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.grid-section .grid-name {
+  position: sticky;
+  left: 0;
+  width: min(100%, 320px);
+  padding-left: var(--s3);
+  /* A long name wraps; it must not widen the days out of view. */
+  contain: inline-size;
+}
+
+.grid-page span {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  padding: var(--s3) var(--s3) 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.grid-habit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 2px var(--s1) 2px var(--s3);
+  border: 0;
+  background: none;
+  font-size: 0.9rem;
+  text-align: left;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Names wrap to two lines instead of being cut to a letter. */
+.grid-habit .habit-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.grid-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+@media (min-width: 700px) {
+  .grid-sub {
+    display: none;
+  }
+
+  .grid {
+    --names: 230px;
+  }
+}
+
+@media (max-width: 699px) {
+  .grid .grid-total {
+    display: none;
+  }
+}
+
+.grid-empty {
+  padding: var(--s3) var(--s4);
+}
+
+.cell-box {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: var(--box);
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* The whole square of the table is the target, not only the box drawn in it. */
+.cell {
+  position: relative;
+}
+
+button.cell-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cell.is-today {
+  background: var(--accent-soft);
+}
+
+.is-done > .cell-box {
+  background: var(--hc);
+}
+
+.is-extra > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--hc);
+  color: var(--hc);
+}
+
+.is-part > .cell-box {
+  background: linear-gradient(90deg, var(--hc) 50%, var(--box) 50%);
+}
+
+.is-skipped > .cell-box {
+  background: repeating-linear-gradient(-45deg, var(--muted) 0 2px, var(--box) 2px 7px);
+}
+
+.is-rest > .cell-box {
+  background: radial-gradient(var(--line) 0 3px, transparent 4px);
+}
+
+.is-future > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.is-none > .cell-box {
+  visibility: hidden;
+}
+
+.grid .grid-total {
+  padding: 0 var(--s3);
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.grid tfoot th,
+.grid tfoot td {
+  height: 36px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.grid tfoot th {
+  padding-left: var(--s3);
+}
+
+.grid-hint {
+  text-align: center;
+}
+
 @media (min-width: 900px) {
+  .main:has(.grid-view.is-month) {
+    max-width: 1320px;
+  }
+
+  .side-pages {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin-top: var(--s3);
+    padding-top: var(--s3);
+    border-top: 1px solid var(--line);
+  }
+
+  .side-pages button {
+    display: flex;
+    gap: var(--s2);
+    width: 100%;
+    min-height: 40px;
+    align-items: center;
+    padding: 0 var(--s3);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .side-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .side-pages button.is-on {
+    background: var(--box);
+    font-weight: 700;
+  }
+
   .tabbar {
     inset: 0 auto 0 0;
     flex-direction: column;
     justify-content: flex-start;
     gap: var(--s2);
-    width: 96px;
+    align-items: stretch;
+    width: 200px;
     height: 100vh;
-    padding: var(--s5) 0;
+    padding: var(--s5) var(--s3);
+    overflow-y: auto;
     border-top: 0;
     border-right: 1px solid var(--line);
+  }
+  .tabbar a {
+    flex: none;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: var(--s3);
+    min-height: 44px;
+    padding: 0 var(--s3);
+    border-radius: var(--r-sm);
+    font-size: 0.95rem;
+  }
+  .tabbar a.is-on {
+    background: var(--accent-soft);
+  }
+  body {
+    padding-left: 200px;
   }
   .main {
     padding-bottom: var(--s6);
@@ -862,6 +1426,21 @@ small {
   background: var(--box);
 }
 
+.segmented a {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.scope-switch.segmented {
+  display: flex;
+  max-width: 300px;
+  margin: 0 auto var(--s3);
+}
+
+.segmented a,
 .segmented button {
   min-height: 38px;
   padding: 0 var(--s4);
@@ -871,7 +1450,7 @@ small {
   font-weight: 600;
 }
 
-.segmented button.is-on {
+.segmented .is-on {
   background: var(--card);
   box-shadow: var(--shadow);
 }

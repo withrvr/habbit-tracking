@@ -1,15 +1,22 @@
 import { signal } from "@preact/signals";
-import { isISODate } from "../domain/dates";
+import { isISODate, isPeriodKey, type Scope } from "../domain/dates";
 import type { ISODate } from "../domain/types";
+
+export type GridScope = "week" | "month";
 
 export type Route =
   | { name: "day"; date: ISODate | null } // null = today
   | { name: "new" } // app shortcut: Today with the add-habit sheet open
+  | { name: "grid"; scope: GridScope; key: string | null } // null = the current one
+  | { name: "notes" }
   | { name: "menu" }
   | { name: "pages" }
   | { name: "templates" };
 
-/** Hash routes (ADR-003): #/today, #/day/2026-12-07, #/new, #/menu, #/pages, #/templates. */
+/**
+ * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
+ * #/new, #/menu, #/pages, #/templates.
+ */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/");
   switch (parts[0]) {
@@ -17,6 +24,13 @@ export function parseRoute(hash: string): Route {
       return parts[1] && isISODate(parts[1])
         ? { name: "day", date: parts[1] }
         : { name: "day", date: null };
+    case "week":
+    case "month": {
+      const key = parts[1] && isPeriodKey(parts[0], parts[1]) ? parts[1] : null;
+      return { name: "grid", scope: parts[0], key };
+    }
+    case "notes":
+      return { name: "notes" };
     case "new":
       return { name: "new" };
     case "menu":
@@ -74,3 +88,7 @@ export function back(fallback: string): void {
 
 export const dayHash = (date: ISODate, today: ISODate) =>
   date === today ? "#/today" : `#/day/${date}`;
+
+/** The screen for a day, week or month. */
+export const periodHash = (scope: Scope, key: string, today: ISODate) =>
+  scope === "day" ? dayHash(key, today) : `#/${scope}/${key}`;

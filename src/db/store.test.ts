@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import { openDB } from "idb";
 import { describe, expect, it } from "vitest";
 import { newHabit, newPage, newSection } from "../domain/factory";
 import { openStore } from "./store";
@@ -57,7 +58,7 @@ describe("IndexedDB store", () => {
     const snap = await store.load();
     expect(snap.pages).toEqual([]);
     expect(snap.habits).toEqual([]);
-    expect(snap.settings).toBeUndefined();
+    expect(snap.settings).toEqual({});
     store.close();
   });
 
@@ -82,5 +83,31 @@ describe("IndexedDB store", () => {
     expect(await b.installId()).toBe(first);
     a.close();
     b.close();
+  });
+
+  it("upgrades a 0.2.0 database and keeps everything in it", async () => {
+    const name = "test-upgrade";
+    const old = await openDB(name, 1, {
+      upgrade(db) {
+        for (const store of ["pages", "sections", "habits", "notes"])
+          db.createObjectStore(store, { keyPath: "id" });
+        db.createObjectStore("entries", { keyPath: ["habitId", "date"] });
+        db.createObjectStore("kv");
+      },
+    });
+    const page = newPage({ name: "Daily", emoji: "📄", color: "green", order: 0 }, NOW);
+    await old.put("pages", page);
+    await old.put("kv", { theme: "dark" }, "settings");
+    await old.put("kv", { persistAsked: true, backupInstallId: "0123abcd" }, "meta");
+    old.close();
+    const store = await openStore(name);
+    expect(await store.load()).toMatchObject({
+      pages: [page],
+      todos: [],
+      settings: { theme: "dark" },
+      meta: { persistAsked: true, backupInstallId: "0123abcd" },
+    });
+    expect(await store.installId()).toBe("0123abcd");
+    store.close();
   });
 });

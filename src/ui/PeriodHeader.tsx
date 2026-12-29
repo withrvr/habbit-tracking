@@ -1,0 +1,62 @@
+import { go, periodHash } from "../app/router";
+import { effectiveTheme } from "../app/theme";
+import { periodLabel, periodOf, relativePeriod, type Scope, shiftPeriod } from "../domain/dates";
+import { setTheme, today } from "../state/app";
+import { openSheet } from "../state/sheet";
+import { Icon } from "./Icon";
+
+/** ‹ This week › with the calendar behind its title. The same on every day, week and month. */
+export function PeriodHeader({ scope, periodKey }: { scope: Scope; periodKey: string }) {
+  const now = periodOf(scope, today.value);
+  const label = periodLabel(scope, periodKey);
+  const relative = relativePeriod(scope, periodKey, today.value);
+  const dark = effectiveTheme.value === "dark";
+  const to = (key: string) => go(periodHash(scope, key, today.value));
+  const back = scope === "day" ? "Back to today" : `Back to this ${scope}`;
+  return (
+    <header class="day-head">
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label={`Previous ${scope}`}
+        onClick={() => to(shiftPeriod(scope, periodKey, -1))}
+      >
+        <Icon name="left" />
+      </button>
+      <button
+        type="button"
+        class="day-title"
+        aria-label={`Choose a date. Showing ${label}`}
+        onClick={() => openSheet({ kind: "calendar", scope, key: periodKey })}
+      >
+        <strong>{relative ?? (scope === "day" ? label.split(",")[0] : label)}</strong>
+        <small>{relative || scope === "day" ? label : scope}</small>
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label={`Next ${scope}`}
+        onClick={() => to(shiftPeriod(scope, periodKey, 1))}
+      >
+        <Icon name="right" />
+      </button>
+      <button
+        type="button"
+        class={`icon-btn back-today ${periodKey === now ? "is-hidden" : ""}`}
+        aria-label={back}
+        title={back}
+        onClick={() => to(now)}
+      >
+        <Icon name="today" />
+      </button>
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label={dark ? "Use light theme" : "Use dark theme"}
+        onClick={() => void setTheme(dark ? "light" : "dark")}
+      >
+        <Icon name={dark ? "sun" : "moon"} />
+      </button>
+    </header>
+  );
+}

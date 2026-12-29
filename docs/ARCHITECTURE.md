@@ -121,14 +121,15 @@ interface Entry {                   // stored only when not empty
 }
 
 interface Note { id: string; scope: 'day' | 'week' | 'month'; key: string; text: string; createdAt: string; updatedAt: string }
+interface Todo { id: string; date: ISODate; text: string; done: boolean; order: number; createdAt: string; updatedAt: string }
 interface DayPart { id: string; name: string; emoji: string; start: HHMM; end: HHMM }
 ```
 
 **IndexedDB stores:** `pages`, `sections` (index `pageId`), `habits` (indexes `pageId`
 and `sectionId`), `entries` (key
-`[habitId, date]`, indexes `date` and `habitId`), `notes` (index `[scope, key]`),
-`settings` (one record), `meta` (`schemaVersion`, `lastBackupAt`, `notificationLog`,
-the Windows backup folder handle).
+`[habitId, date]`, indexes `date` and `habitId`), `notes` (index `[scope, key]`), `todos` (from schema 2),
+`kv` (keys like `settings.theme` and `meta.lastBackupAt`: one record per field, so a change
+is committed at once, without reading first, and survives closing the app that instant).
 
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB
@@ -246,7 +247,8 @@ habbit-tracking/
 │  ├─ app/                    # shell, router, tab bar, toasts
 │  ├─ db/                     # Store interface, IndexedDB, migrations
 │  ├─ domain/                 # pure logic + *.test.ts
-│  │  ├─ dates.ts times.ts    #   dates, weeks, day boundary; HH:MM, windows, day parts
+│  │  ├─ dates.ts times.ts    #   dates, weeks, months; HH:MM, windows, day parts
+│  │  ├─ cells.ts notes.ts    #   what a grid cell shows; finding notes
 │  │  ├─ plan.ts              #   plan versions, planned-on, day value
 │  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
 │  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel

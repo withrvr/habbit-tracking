@@ -1,31 +1,32 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { dayHash, go } from "../app/router";
-import { effectiveTheme } from "../app/theme";
-import { addDays, formatLong, relativeDay } from "../domain/dates";
+import { addDays } from "../domain/dates";
 import { isActiveOn } from "../domain/plan";
 import { dayScore } from "../domain/stats";
 import type { ISODate } from "../domain/types";
-import { moveHabit, moveSection } from "../state/actions";
+import { drop } from "../state/actions";
 import {
   activePages,
   currentPageId,
   getEntry,
   habits,
   meta,
-  pages,
-  selectedPageId,
-  setTheme,
+  pagesFrom,
   today,
+  todos,
   updateMeta,
 } from "../state/app";
 import { openMenu, openSheet, sheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
-import { Icon } from "../ui/Icon";
+import { PeriodHeader } from "../ui/PeriodHeader";
 import { ProgressRing } from "../ui/ProgressRing";
 import { dragging, useSortable } from "../ui/sortable";
 import { BackupBanner } from "./BackupBanner";
 import { DayPage } from "./DayPage";
+import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
+import { PageChips } from "./PageChips";
+import { TodoCard } from "./TodoCard";
 
 export function Today({ date: routeDate, openAdd }: { date: ISODate | null; openAdd: boolean }) {
   const date = routeDate ?? today.value;
@@ -37,8 +38,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
     },
     onDrop: (item, to) => {
       seenHoldTip();
-      if (item.kind === "habit") void moveHabit(item.id, to.parentId, to.beforeId);
-      else if (item.kind === "section") void moveSection(item.id, to.parentId, to.beforeId);
+      drop(item, to);
     },
   });
 
@@ -56,17 +56,14 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
   if (activePages.value.length === 0) return <Onboarding />;
 
   const pageId = currentPageId.value;
-  // A page archived later still shows on the days it was in use.
-  const shown = pages.value
-    .filter((p) => (pageId === "all" ? !p.archivedAt || date < p.archivedAt : p.id === pageId))
-    .sort((a, b) => a.order - b.order);
   const isFuture = date > today.value;
   const score = dayScore(habits.value, date, getEntry);
+  const todosLeft = todos.value.filter((t) => t.date === date && !t.done).length;
   const goTo = (d: ISODate) => go(dayHash(d, today.value));
 
   return (
     <div class="today">
-      <DayHeader date={date} goTo={goTo} />
+      <PeriodHeader scope="day" periodKey={date} />
 
       <section class="card summary" aria-label="Progress">
         <ProgressRing percent={score.percent} />
@@ -78,11 +75,12 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
             Whole day
             {score.bonus > 0 && ` · +${score.bonus} extra`}
             {isFuture && " · in the future"}
+            {todosLeft > 0 && ` · ${todosLeft} to-do${todosLeft === 1 ? "" : "s"} left`}
           </small>
         </div>
       </section>
 
-      <PageChips date={date} />
+      <PageChips dates={[date]} addTo={date} />
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
       {isFuture && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
 
@@ -103,7 +101,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
             goTo(addDays(date, dx < 0 ? 1 : -1));
         }}
       >
-        {shown.map((page) => (
+        {pagesFrom(date).map((page) => (
           <DayPage
             key={page.id}
             page={page}
@@ -118,6 +116,8 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
         )}
       </div>
       <DropLine />
+      <TodoCard date={date} />
+      <NotesCard scope="day" periodKey={date} />
     </div>
   );
 }
@@ -126,132 +126,3 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
 const seenHoldTip = () => {
   if (!meta.value.holdTipSeen) void updateMeta({ holdTipSeen: true });
 };
-
-function DayHeader({ date, goTo }: { date: ISODate; goTo: (d: ISODate) => void }) {
-  const dateInput = useRef<HTMLInputElement>(null);
-  const dark = effectiveTheme.value === "dark";
-  return (
-    <header class="day-head">
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Previous day"
-        onClick={() => goTo(addDays(date, -1))}
-      >
-        <Icon name="left" />
-      </button>
-      <button
-        type="button"
-        class="day-title"
-        aria-label={`Choose a date. Showing ${formatLong(date)}`}
-        onClick={() => {
-          const el = dateInput.current;
-          if (!el) return;
-          try {
-            el.showPicker();
-          } catch {
-            el.focus();
-          }
-        }}
-      >
-        <strong>{relativeDay(date, today.value) ?? formatLong(date).split(",")[0]}</strong>
-        <small>{formatLong(date)}</small>
-      </button>
-      <input
-        ref={dateInput}
-        class="visually-hidden"
-        type="date"
-        tabIndex={-1}
-        aria-hidden="true"
-        value={date}
-        onChange={(e) => e.currentTarget.value && goTo(e.currentTarget.value)}
-      />
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label="Next day"
-        onClick={() => goTo(addDays(date, 1))}
-      >
-        <Icon name="right" />
-      </button>
-      <button
-        type="button"
-        class={`icon-btn back-today ${date === today.value ? "is-hidden" : ""}`}
-        aria-label="Back to today"
-        title="Back to today"
-        onClick={() => go("#/today")}
-      >
-        <Icon name="today" />
-      </button>
-      <button
-        type="button"
-        class="icon-btn"
-        aria-label={dark ? "Use light theme" : "Use dark theme"}
-        onClick={() => void setTheme(dark ? "light" : "dark")}
-      >
-        <Icon name={dark ? "sun" : "moon"} />
-      </button>
-    </header>
-  );
-}
-
-/** Page switcher. Long-press or right-click a page for its actions. */
-function PageChips({ date }: { date: ISODate }) {
-  const current = currentPageId.value;
-  const hold = useSortable({
-    onMenu: (item) => openSheet({ kind: "page", id: item.id }),
-    onDrop: () => undefined,
-  });
-  return (
-    <div class="chip-row">
-      <nav class="chips" aria-label="Pages">
-        <div class="chips-inner" ref={hold.ref}>
-          {activePages.value.map((p) => {
-            const s = dayScore(
-              habits.value.filter((h) => h.pageId === p.id),
-              date,
-              getEntry,
-            );
-            return (
-              <button
-                key={p.id}
-                type="button"
-                data-sort-source
-                class={`chip ${current === p.id ? "is-on" : ""}`}
-                aria-pressed={current === p.id}
-                {...hold.press({ kind: "page", id: p.id }, () => {
-                  selectedPageId.value = p.id;
-                })}
-              >
-                {p.emoji} {p.name}{" "}
-                <span class="chip-count">
-                  {s.done}/{s.planned}
-                </span>
-              </button>
-            );
-          })}
-          {activePages.value.length > 1 && (
-            <button
-              type="button"
-              class={`chip ${current === "all" ? "is-on" : ""}`}
-              aria-pressed={current === "all"}
-              onClick={() => {
-                selectedPageId.value = "all";
-              }}
-            >
-              All
-            </button>
-          )}
-        </div>
-      </nav>
-      <button
-        type="button"
-        class="icon-btn add-btn"
-        aria-label="Add a habit, section or page"
-        onClick={() => openSheet({ kind: "add", date })}
-      >
-        <Icon name="plus" />
-      </button>
-    </div>
-  );
-}

@@ -1,5 +1,6 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
+import type { ISODate } from "../domain/types";
 
 /**
  * Hold, then drag (PRODUCT §8), for any list that marks its elements:
@@ -12,8 +13,14 @@ import { useEffect, useRef } from "preact/hooks";
  * it will land. Positions are read from the page itself, so scrolling needs no bookkeeping.
  */
 
-/** A `fixed` item has a menu but cannot be dragged. */
-export type SortItem = { kind: "habit" | "section" | "page"; id: string; fixed?: boolean };
+/** A `fixed` item, and a grid `cell`, has a menu but cannot be dragged. */
+export interface SortItem {
+  kind: "habit" | "section" | "page" | "cell";
+  id: string;
+  /** The day a cell is for. */
+  date?: ISODate;
+  fixed?: boolean;
+}
 
 export interface DropTarget {
   /** The section a habit lands in, or the page a section lands in. */
@@ -78,7 +85,7 @@ function pageSlots(root: HTMLElement): Slot[] {
   return last ? [...slots, { ...last, beforeId: null, y: last.box.bottom }] : [];
 }
 
-const SLOTS = { habit: habitSlots, section: sectionSlots, page: pageSlots };
+const SLOTS = { habit: habitSlots, section: sectionSlots, page: pageSlots, cell: () => [] };
 
 const holds = (el: Element | null, y: number) => {
   const box = el?.getBoundingClientRect();
@@ -95,7 +102,7 @@ function findTarget(
   item: SortItem,
   y: number,
 ): DropTarget | null {
-  const own = item.kind === "section" ? source.querySelector(".section-head") : source;
+  const own = (item.kind === "section" && source.querySelector(".section-head")) || source;
   if (holds(own, y) || all(root, "[data-sort-none]").some((el) => holds(el, y))) return null;
   let best: Slot | null = null;
   for (const slot of SLOTS[item.kind](root)) {
@@ -136,7 +143,8 @@ const SLOP_PX = 8;
 interface Options {
   /** Held and released without moving, or a right-click. */
   onMenu: (item: SortItem) => void;
-  onDrop: (item: SortItem, target: DropTarget) => void;
+  /** Leave out for things that have a menu but cannot be moved. */
+  onDrop?: (item: SortItem, target: DropTarget) => void;
 }
 
 type Phase = "waiting" | "lifted" | "dragging";
@@ -159,7 +167,9 @@ export function useSortable(options: Options) {
     if (e.button !== 0 || !e.isPrimary || cancel.current) return;
     const root = ref.current;
     const source = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-sort-source]");
-    if (!root || !source) return;
+    if (!source || (!root && latest.current.onDrop)) return;
+    const target = (y: number) =>
+      root && latest.current.onDrop ? findTarget(root, source, item, y) : null;
     const start = { x: e.clientX, y: e.clientY };
     const id = e.pointerId;
     let phase: Phase = immediate ? "lifted" : "waiting";
@@ -212,7 +222,7 @@ export function useSortable(options: Options) {
       const by = edgeScroll(pointerY, window.innerHeight);
       if (by) window.scrollBy(0, by);
       if (copy) copy.style.transform = `translateY(${pointerY - start.y}px)`;
-      dragging.value = { item, target: findTarget(root, source, item, pointerY) };
+      dragging.value = { item, target: target(pointerY) };
       frame = requestAnimationFrame(tick);
     };
 
@@ -229,11 +239,11 @@ export function useSortable(options: Options) {
       document.removeEventListener("touchmove", hold);
       cancel.current = null;
       if (outcome === "cancel") noTap.disarm();
-      const target = phase === "dragging" ? findTarget(root, source, item, pointerY) : null;
+      const to = phase === "dragging" ? target(pointerY) : null;
       document.body.style.paddingBottom = "";
       dragging.value = null;
       if (outcome === "cancel") return;
-      if (target) latest.current.onDrop(item, target);
+      if (to) latest.current.onDrop?.(item, to);
       else if (phase === "lifted" && !immediate) latest.current.onMenu(item);
     };
 
@@ -242,9 +252,10 @@ export function useSortable(options: Options) {
       pointerY = m.clientY;
       if (phase === "dragging") return;
       const moved = Math.hypot(m.clientX - start.x, m.clientY - start.y) > SLOP_PX;
-      if (!moved || (phase === "lifted" && item.fixed)) return;
-      if (phase === "lifted") startDrag();
-      else {
+      if (!moved) return;
+      if (phase === "lifted") {
+        if (latest.current.onDrop && !item.fixed) startDrag();
+      } else {
         // Moving before the hold is over is a scroll or a swipe, not a tap.
         swallowClick.current = true;
         finish("cancel");
