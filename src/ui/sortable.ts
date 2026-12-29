@@ -196,7 +196,13 @@ export function useSortable(options: Options) {
       dragging.value = { item, target: null };
       frame = requestAnimationFrame(() => {
         // Places to drop may have appeared above: keep the row under the finger.
-        window.scrollBy(0, source.getBoundingClientRect().top - box.top);
+        const shift = () => source.getBoundingClientRect().top - box.top;
+        window.scrollBy(0, shift());
+        if (shift() > 1) {
+          // Too short to scroll that far: make room until the row is let go.
+          document.body.style.paddingBottom = `${window.innerHeight}px`;
+          window.scrollBy(0, shift());
+        }
         tick();
       });
     };
@@ -223,6 +229,7 @@ export function useSortable(options: Options) {
       cancel.current = null;
       if (outcome === "cancel") noTap.disarm();
       const target = phase === "dragging" ? findTarget(root, source, item, pointerY) : null;
+      document.body.style.paddingBottom = "";
       dragging.value = null;
       if (outcome === "cancel") return;
       if (target) latest.current.onDrop(item, target);

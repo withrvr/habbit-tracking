@@ -363,28 +363,33 @@ test("a section that only rests today comes out while a habit is dragged", async
   expect(await layout(page)).toContain("Before office: Wake");
 });
 
-test("a row stays under the finger when places to drop appear above it", async ({ page }) => {
-  await openDemo(page, (data) => {
-    const morning = data.habits.filter((h) => h.sectionId === "morning");
-    for (const h of morning) h.plan = h.plan.map((v) => ({ ...v, days: [0] }));
+for (const height of [700, 1600]) {
+  test(`a row stays under the finger when places to drop appear above it, screen ${height} high`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 400, height });
+    await openDemo(page, (data) => {
+      const morning = data.habits.filter((h) => h.sectionId === "morning");
+      for (const h of morning) h.plan = h.plan.map((v) => ({ ...v, days: [0] }));
+    });
+    const sleep = row(page, "Sleep");
+    await sleep.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    const box = await sleep.boundingBox();
+    if (!box) throw new Error("not visible");
+    const before = await layout(page);
+    const p = await pointer(page);
+    await p.down({ x: box.x + 60, y: box.y + 20 });
+    await page.waitForTimeout(600);
+    await p.move({ x: box.x + 60, y: box.y + 32 });
+    await expect(section(page, "Morning")).toHaveCount(1);
+    await page.waitForTimeout(60);
+    const now = await page.locator(".habit-list .is-lifted").first().boundingBox();
+    expect(Math.abs((now?.y ?? 0) - box.y)).toBeLessThan(3);
+    await p.up();
+    await expect(section(page, "Morning")).toHaveCount(0);
+    expect(await layout(page)).toEqual(before);
   });
-  const sleep = row(page, "Sleep");
-  await sleep.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
-  const box = await sleep.boundingBox();
-  if (!box) throw new Error("not visible");
-  const before = await layout(page);
-  const p = await pointer(page);
-  await p.down({ x: box.x + 60, y: box.y + 20 });
-  await page.waitForTimeout(600);
-  await p.move({ x: box.x + 60, y: box.y + 32 });
-  await expect(section(page, "Morning")).toHaveCount(1);
-  await page.waitForTimeout(60);
-  const now = await page.locator(".habit-list .is-lifted").first().boundingBox();
-  expect(Math.abs((now?.y ?? 0) - box.y)).toBeLessThan(3);
-  await p.up();
-  await expect(section(page, "Morning")).toHaveCount(0);
-  expect(await layout(page)).toEqual(before);
-});
+}
 
 test("a tall section shows where it goes as soon as it moves", async ({ page }) => {
   await openDemo(page);
