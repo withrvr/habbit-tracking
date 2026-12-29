@@ -45,11 +45,11 @@ test("a skipped day leaves the score and can be taken back", async ({ page }) =>
   await openDemo(page);
   await page.goto("./#/week");
   const target = cell(page, "Wake", "Mon, 7 Dec");
-  await expect(summary(page)).toContainText("/29 done");
+  await expect(summary(page)).toContainText("/27 done");
   await hold(page, target);
   await page.getByRole("button", { name: "Skip this day" }).click();
   await expect(target).toHaveAccessibleName(/skipped/);
-  await expect(summary(page)).toContainText("/28 done");
+  await expect(summary(page)).toContainText("/26 done");
   await page.goto("./#/day/2026-12-07");
   await expect(row(page, "Wake")).toHaveAccessibleName(/skipped/);
   await hold(page, row(page, "Wake"));
