@@ -28,4 +28,8 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Import | Backup and data → Choose a file | `settings.spec.ts` | Preview, then the file's habits; Undo brings the old ones back |
 | Erase and restore | Backup and data → Erase…; first screen → I have a backup file | `settings.spec.ts` | An export after the import equals the one before |
 | Your templates | Page menu → Save as a template; `#/templates` | `settings.spec.ts` | Under "Your templates" |
+| Stats | Stats tab; `#/stats?range=week` | `stats.spec.ts` | Numbers match the ones worked out in the test; the address keeps the filter |
+| Plan line | Stats → Plan switch | `stats.spec.ts` | No green line on any chart after a reload |
+| Habit page | Habit menu → Stats; `#/stats/habit/ID` | `stats.spec.ts` | A tick mended there changes the streak |
+| Compare | Stats → Compare; `#/compare/week/week-1` | `stats.spec.ts` | ▲/▼ with points and percent; ☆ keeps it |
 | Backup reminder | Today, 14 days after the last backup, automatic backup off | `settings.spec.ts` | "Last backup: 14 days ago." |

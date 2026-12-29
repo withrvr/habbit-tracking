@@ -5,6 +5,23 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.6.0 - 2026-12-29
+
+### Added
+
+- **Stats**: today, this week, this month, good days in a row, perfect days and on time, each
+  with its change. Any range, for the whole day or only some pages and sections.
+- **Plan and done**: a chart of what was planned against what you did, in %, points a day or a
+  running total with where it ends at this pace. The green plan line can be switched off
+  everywhere. It is also below the week and month grid.
+- A table from page to section to habit, sorted by any column; weeks, months, weekdays and
+  pages side by side; and the whole year as squares.
+- **A page for each habit**: streaks, how often the goal was reached, the same charts, and a
+  list of its ticks to mend.
+- **Compare** any two weeks, months, years or stretches of days: change in percentage points
+  and percent, down to each habit. Swap the sides, keep a comparison with ☆.
+- Every chart can be read with the keyboard and as a table.
+
 ## 0.5.0 - 2026-12-29
 
 ### Added

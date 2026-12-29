@@ -75,6 +75,9 @@ const SCENES = [
     "#/week",
     (p) => button(p, /^Wake, Mon, 7 Dec/).click({ button: "right" }),
   ],
+  ["Stats", "#/stats"],
+  ["Habit page", "#/stats/habit/coffee"],
+  ["Compare", "#/compare/week/week-1"],
   ["Notes", "#/notes"],
   [
     "Write a note",
