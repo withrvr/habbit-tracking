@@ -1,6 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { SCHEMA_VERSION } from "../domain/backup";
-import type { Entry, Habit, Note, Page, Section, Settings } from "../domain/types";
+import type { Entry, Habit, Note, Page, Section, Settings, Todo } from "../domain/types";
 
 /** Everything the app keeps (ADR-002). Loaded into memory at start. */
 export interface Snapshot {
@@ -9,6 +9,7 @@ export interface Snapshot {
   habits: Habit[];
   entries: Entry[];
   notes: Note[];
+  todos: Todo[];
   settings: Settings | undefined;
   meta: Meta;
 }
@@ -24,9 +25,11 @@ export interface Meta {
   backupNudgeDismissedAt?: string;
   /** A row was held or dragged once, so the "hold a habit" tip is no longer shown. */
   holdTipSeen?: boolean;
+  /** Open to-dos from before this day were left there on purpose. */
+  todosFrom?: string;
 }
 
-type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes";
+type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes" | "todos";
 
 export type Op =
   | { type: "put"; store: "pages"; value: Page }
@@ -34,6 +37,7 @@ export type Op =
   | { type: "put"; store: "habits"; value: Habit }
   | { type: "put"; store: "entries"; value: Entry }
   | { type: "put"; store: "notes"; value: Note }
+  | { type: "put"; store: "todos"; value: Todo }
   | { type: "delete"; store: Exclude<RecordStore, "entries">; key: string }
   | { type: "delete"; store: "entries"; key: [string, string] }
   /** Merged into the stored record, so a tab with old memory cannot undo another tab's change. */
@@ -55,10 +59,11 @@ interface HabitDB extends DBSchema {
   habits: { key: string; value: Habit; indexes: { pageId: string; sectionId: string } };
   entries: { key: [string, string]; value: Entry; indexes: { date: string; habitId: string } };
   notes: { key: string; value: Note; indexes: { scopeKey: [string, string] } };
+  todos: { key: string; value: Todo };
   kv: { key: string; value: unknown };
 }
 
-const STORES = ["pages", "sections", "habits", "entries", "notes", "kv"] as const;
+const STORES = ["pages", "sections", "habits", "entries", "notes", "todos", "kv"] as const;
 
 export const DB_NAME = "habit-tracker";
 
@@ -86,27 +91,31 @@ export async function openStore(name = DB_NAME): Promise<Store> {
         notes.createIndex("scopeKey", ["scope", "key"]);
         db.createObjectStore("kv");
       }
+      if (oldVersion < 2) db.createObjectStore("todos", { keyPath: "id" });
     },
     blocking() {
-      // A newer version of the app wants to upgrade the database: let it.
+      // A newer version of the app wants to upgrade the database: let it, then become it.
+      // Staying open would show changes that are no longer saved.
       db.close();
+      globalThis.location?.reload();
     },
   });
 
   return {
     async load() {
       const tx = db.transaction(STORES, "readonly");
-      const [pages, sections, habits, entries, notes, settings, meta] = await Promise.all([
+      const [pages, sections, habits, entries, notes, todos, settings, meta] = await Promise.all([
         tx.objectStore("pages").getAll(),
         tx.objectStore("sections").getAll(),
         tx.objectStore("habits").getAll(),
         tx.objectStore("entries").getAll(),
         tx.objectStore("notes").getAll(),
+        tx.objectStore("todos").getAll(),
         tx.objectStore("kv").get("settings") as Promise<Settings | undefined>,
         tx.objectStore("kv").get("meta") as Promise<Meta | undefined>,
       ]);
       await tx.done;
-      return { pages, sections, habits, entries, notes, settings, meta: meta ?? {} };
+      return { pages, sections, habits, entries, notes, todos, settings, meta: meta ?? {} };
     },
 
     async apply(ops) {

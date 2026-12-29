@@ -10,42 +10,33 @@ import {
   habits,
   installId,
   meta,
+  notes,
   pages,
   ready,
   sections,
   settings,
   today,
+  todos,
   updateMeta,
 } from "../state/app";
 import { showToast } from "../ui/toast";
 
+const everything = () => ({
+  settings: settings.value,
+  pages: pages.value,
+  sections: sections.value,
+  habits: habits.value,
+  entries: [...entries.value.values()],
+  notes: notes.value,
+  todos: todos.value,
+});
+
 /** Everything in one JSON text: the same format for manual and automatic backups. */
-function backupJson(): string {
-  const backup = buildBackup(
-    {
-      settings: settings.value,
-      pages: pages.value,
-      sections: sections.value,
-      habits: habits.value,
-      entries: [...entries.value.values()],
-      notes: [],
-    },
-    __APP_VERSION__,
-    new Date(),
-  );
-  return JSON.stringify(backup, null, 2);
-}
+const backupJson = () =>
+  JSON.stringify(buildBackup(everything(), __APP_VERSION__, new Date()), null, 2);
 
 /** Data only, without the export time: used to skip writes when nothing changed. */
-function dataFingerprint(): string {
-  return JSON.stringify([
-    settings.value,
-    pages.value,
-    sections.value,
-    habits.value,
-    [...entries.value.values()],
-  ]);
-}
+const dataFingerprint = () => JSON.stringify(everything());
 
 // ---- manual backup ---------------------------------------------------------------------
 
@@ -180,8 +171,9 @@ export function setupAutoBackup(): void {
     return;
   }
   effect(() => {
-    // Read every signal a backup contains, so any change schedules a write.
-    void [settings.value, pages.value, sections.value, habits.value, entries.value, today.value];
+    // Collecting what a backup holds reads every signal in it, so any change schedules a write.
+    void everything();
+    void today.value;
     const folder = meta.value.backupFolder;
     if (!ready.value) return;
     if (!folder) {
