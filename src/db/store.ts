@@ -22,6 +22,8 @@ export interface Meta {
   backupInstallId?: string;
   /** When "Not now" was tapped on the automatic backup suggestion. */
   backupNudgeDismissedAt?: string;
+  /** A row was held or dragged once, so the "hold a habit" tip is no longer shown. */
+  holdTipSeen?: boolean;
 }
 
 type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes";
