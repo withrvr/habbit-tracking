@@ -258,6 +258,29 @@ test("calendar settings change weeks, the clock, the night and the future", asyn
   await expect(button(page, /Choose a date. Showing Thu, 10 Dec/)).toBeVisible();
 });
 
+test("a day to come can be skipped from Today, and cleared once that is off again", async ({
+  page,
+}) => {
+  await openDemo(page);
+  const future = page.getByText("Allow ticking future days");
+  await page.goto("./#/settings");
+  await future.click();
+  await page.goto("./#/day/2026-12-11");
+  await row(page, "Wake").click();
+  await hold(page, row(page, "Black coffee"));
+  await button(page, "Skip this day").click();
+  await expect(row(page, "Black coffee")).toHaveAccessibleName(/skipped/);
+  await page.goto("./#/settings");
+  await future.click();
+  await page.goto("./#/day/2026-12-11");
+  await hold(page, row(page, "Wake"));
+  await button(page, "Clear the tick").click();
+  await expect(row(page, "Wake")).toHaveAttribute("aria-pressed", "false");
+  await hold(page, row(page, "Black coffee"));
+  await button(page, "Do not skip this day").click();
+  await expect(row(page, "Black coffee")).not.toHaveAccessibleName(/skipped/);
+});
+
 test("a new habit starts with the defaults from Settings", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/settings");

@@ -15,7 +15,15 @@ import {
   setSkipped,
   ticksOf,
 } from "../../state/actions";
-import { activePages, getEntry, habits, sectionsByPage, settings, today } from "../../state/app";
+import {
+  activePages,
+  canTick,
+  getEntry,
+  habits,
+  sectionsByPage,
+  settings,
+  today,
+} from "../../state/app";
 import { streak } from "../../state/scores";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
@@ -31,7 +39,9 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
   const run = streak(habit, today.value);
   const count = date ? (getEntry(id, date)?.count ?? 0) : 0;
   const skipped = date ? getEntry(id, date)?.skipped === true : false;
-  const canSkip = date !== undefined && date <= today.value && isPlannedOn(habit, date);
+  // A tick or skip on a day to come can be taken back, even when they are no longer allowed.
+  const open = date !== undefined && canTick(date);
+  const canSkip = date !== undefined && isPlannedOn(habit, date) && (open || skipped);
   const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
   const archived = habit.archivedAt !== null;
   const title = `${habit.emoji} ${habit.name}`.trim();
@@ -85,7 +95,7 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
           <Action icon="days" onClick={() => openSheet({ kind: "edit-habit", id, focus: "days" })}>
             Change days
           </Action>
-          {date && count > 0 && planOn(habit, date).doses > 1 && (
+          {date && count > 0 && (planOn(habit, date).doses > 1 || !open) && (
             <Action icon="close" onClick={() => then(clearTicks(habit, date))}>
               {count > 1 ? `Clear the ${count} ticks` : "Clear the tick"}
             </Action>
