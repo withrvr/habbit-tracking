@@ -155,7 +155,8 @@ export function useSortable(options: Options) {
   useEffect(() => () => cancel.current?.(), []);
 
   function begin(e: PointerEvent, item: SortItem, immediate: boolean) {
-    if (e.button !== 0 || cancel.current) return;
+    // A second finger, on this list or another, must not disturb a drag.
+    if (e.button !== 0 || !e.isPrimary || cancel.current) return;
     const root = ref.current;
     const source = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-sort-source]");
     if (!root || !source) return;
