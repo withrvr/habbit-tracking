@@ -1,3 +1,4 @@
+import { weekOrder } from "../domain/dates";
 import { lastGrapheme } from "../domain/factory";
 import { DAY_PRESETS } from "../domain/plan";
 import { HABIT_COLORS, type Weekday } from "../domain/types";
@@ -44,10 +45,14 @@ export function NameField(props: {
   );
 }
 
-export function ColorField(props: { value: string; onChange: (color: string) => void }) {
+export function ColorField(props: {
+  legend?: string;
+  value: string;
+  onChange: (color: string) => void;
+}) {
   return (
     <fieldset class="field">
-      <legend>Colour</legend>
+      <legend>{props.legend ?? "Colour"}</legend>
       <div class="swatches">
         {HABIT_COLORS.map((c) => (
           <button
@@ -83,16 +88,16 @@ export function WeekdayField(props: {
     <fieldset class="field">
       <legend>{props.legend}</legend>
       <div class="weekdays">
-        {DAYS.map((name, d) => (
+        {weekOrder().map((d) => (
           <button
-            key={name}
+            key={d}
             type="button"
-            class={on.has(d as Weekday) ? "is-on" : ""}
-            aria-label={name}
-            aria-pressed={on.has(d as Weekday)}
-            onClick={() => toggle(d as Weekday)}
+            class={on.has(d) ? "is-on" : ""}
+            aria-label={DAYS[d]}
+            aria-pressed={on.has(d)}
+            onClick={() => toggle(d)}
           >
-            {name[0]}
+            {DAYS[d]?.[0]}
           </button>
         ))}
       </div>

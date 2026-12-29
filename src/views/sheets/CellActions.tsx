@@ -4,7 +4,7 @@ import { formatLong } from "../../domain/dates";
 import { planOn } from "../../domain/plan";
 import type { ISODate } from "../../domain/types";
 import { clearTicks, setSkipped, toggleHabit } from "../../state/actions";
-import { getEntry, habits, today } from "../../state/app";
+import { canTick, getEntry, habits, today } from "../../state/app";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Sheet } from "../../ui/Sheet";
@@ -14,7 +14,7 @@ export function CellActions({ id, date }: { id: string; date: ISODate }) {
   const habit = habits.value.find((h) => h.id === id);
   if (!habit) return null;
   const state = cellState(habit, date, today.value, getEntry);
-  const past = date <= today.value && state !== "none";
+  const usable = canTick(date) && state !== "none";
   const { doses } = planOn(habit, date);
   const count = getEntry(id, date)?.count ?? 0;
   const then = (action: Promise<unknown>) => void action.then(closeSheet);
@@ -24,7 +24,7 @@ export function CellActions({ id, date }: { id: string; date: ISODate }) {
         {formatLong(date)}: {CELL_WORDS[state]}
       </p>
       <ActionList>
-        {past && count < doses && (
+        {usable && count < doses && (
           <Action icon="check" onClick={() => then(toggleHabit(habit, date))}>
             {doses > 1 ? `Tick ${count + 1} of ${doses}` : "Tick"}
           </Action>
@@ -34,7 +34,7 @@ export function CellActions({ id, date }: { id: string; date: ISODate }) {
             {count > 1 ? `Clear the ${count} ticks` : "Clear the tick"}
           </Action>
         )}
-        {past && state !== "rest" && state !== "extra" && (
+        {usable && state !== "rest" && state !== "extra" && (
           <Action icon="skip" onClick={() => then(setSkipped(habit, date, state !== "skipped"))}>
             {state === "skipped" ? "Do not skip this day" : "Skip this day"}
           </Action>
@@ -55,7 +55,7 @@ export function CellActions({ id, date }: { id: string; date: ISODate }) {
           Edit the habit
         </Action>
       </ActionList>
-      {past && state !== "rest" && state !== "extra" && (
+      {usable && state !== "rest" && state !== "extra" && (
         <p class="hint">A skipped day is left out of the score. It is never a miss.</p>
       )}
     </Sheet>

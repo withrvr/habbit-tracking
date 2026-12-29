@@ -20,7 +20,7 @@ export function cellState(
   if (!isActiveOn(habit, date)) return "none";
   const entry = getEntry(habit.id, date);
   const planned = isPlannedOn(habit, date);
-  if (date > today) return planned ? "future" : "rest";
+  if (date > today && !entry) return planned ? "future" : "rest";
   if (!planned) return (entry?.count ?? 0) > 0 ? "extra" : "rest";
   const value = dayValue(entry, planOn(habit, date));
   if (value === null) return "skipped";

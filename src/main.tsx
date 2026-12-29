@@ -6,6 +6,7 @@ import { applyTheme } from "./app/theme";
 import { init, watchToday } from "./state/app";
 import "./styles/tokens.css";
 import "./styles/base.css";
+import "./styles/looks.css";
 
 applyTheme();
 setupPwa();

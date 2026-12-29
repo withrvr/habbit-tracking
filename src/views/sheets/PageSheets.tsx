@@ -6,11 +6,12 @@ import {
   deletePage,
   nudgePage,
   type PageInput,
+  savePageAsTemplate,
   setPageArchived,
   ticksOf,
   updatePage,
 } from "../../state/actions";
-import { habits, pages } from "../../state/app";
+import { habits, pages, settings } from "../../state/app";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
@@ -107,7 +108,15 @@ export function PageActions({ id }: { id: string }) {
           ) : (
             <OpenPageActions page={page} />
           )}
-          <Action icon="trash" danger onClick={() => setDeleting(true)}>
+          <Action
+            icon="trash"
+            danger
+            onClick={() =>
+              settings.value.confirmDelete
+                ? setDeleting(true)
+                : void deletePage(page).then(closeSheet)
+            }
+          >
             Delete page…
           </Action>
         </ActionList>
@@ -129,6 +138,9 @@ const OpenPageActions = ({ page }: { page: Page }) => (
     </Action>
     <Action icon="down" onClick={() => void nudgePage(page.id, 1)}>
       Move later
+    </Action>
+    <Action icon="template" onClick={() => void savePageAsTemplate(page).then(closeSheet)}>
+      Save as a template
     </Action>
     <Action icon="archive" onClick={() => void setPageArchived(page, true).then(closeSheet)}>
       Archive page

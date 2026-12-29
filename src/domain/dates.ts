@@ -20,11 +20,15 @@ export function toISODate(d: Date): ISODate {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
-export function todayISO(now: Date = new Date()): ISODate {
-  return toISODate(now);
+/** Today, when a day lasts until `startHour` of the night after it. */
+export function todayISO(now: Date = new Date(), startHour = 0): ISODate {
+  const date = toISODate(now);
+  return now.getHours() < startHour ? shiftDate(date, -1) : date;
 }
 
-export const minutesNow = (now: Date = new Date()) => now.getHours() * 60 + now.getMinutes();
+/** Minutes since midnight of `todayISO`: past 1440 in the hours that still belong to it. */
+export const minutesNow = (now: Date = new Date(), startHour = 0) =>
+  now.getHours() * 60 + now.getMinutes() + (now.getHours() < startHour ? 24 * 60 : 0);
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -78,8 +82,21 @@ export type Scope = "day" | "week" | "month";
 const WEEK_RE = /^(\d{4})-W(\d{2})$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+/** Days a week starts before the ISO week of the same number: none, or 1 for Sunday, 2 for Saturday. */
+let weekShift = 0;
+
+export function setWeekStart(day: "mon" | "sat" | "sun"): void {
+  weekShift = { mon: 0, sun: 1, sat: 2 }[day];
+}
+
+/** The weekdays in the order they are shown. */
+export const weekOrder = (): Weekday[] =>
+  Array.from({ length: 7 }, (_, i) => ((i + 7 - weekShift) % 7) as Weekday);
+
+const weekKey = (date: ISODate) => isoWeek(weekShift ? addDays(date, weekShift) : date);
+
 /** The ISO week: it belongs to the year of its Thursday. */
-const weekKey = memo((date) => {
+const isoWeek = memo((date) => {
   const thursday = addDays(date, 3 - weekday(date));
   const dayOfYear = (Date.parse(thursday) - Date.parse(`${thursday.slice(0, 4)}-01-01`)) / 864e5;
   return `${thursday.slice(0, 4)}-W${pad(Math.floor(dayOfYear / 7) + 1)}`;
@@ -98,7 +115,7 @@ export function periodStart(scope: Scope, key: string): ISODate {
   const m = WEEK_RE.exec(key);
   if (!m) throw new Error(`Not a week: ${key}`);
   const inWeek1 = `${m[1]}-01-04`;
-  return addDays(inWeek1, 7 * (Number(m[2]) - 1) - weekday(inWeek1));
+  return addDays(inWeek1, 7 * (Number(m[2]) - 1) - weekday(inWeek1) - weekShift);
 }
 
 export function isPeriodKey(scope: Scope, key: string): boolean {
@@ -115,7 +132,8 @@ const datesByPeriod = memo((id): readonly ISODate[] => {
   return dates;
 });
 
-export const periodDates = (scope: Scope, key: string) => datesByPeriod(`${scope}|${key}`);
+export const periodDates = (scope: Scope, key: string) =>
+  datesByPeriod(`${scope}|${key}|${weekShift}`);
 
 /** The period `by` steps later (or earlier). */
 export function shiftPeriod(scope: Scope, key: string, by: number): string {

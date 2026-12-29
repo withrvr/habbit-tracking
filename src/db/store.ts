@@ -24,6 +24,8 @@ export interface Meta {
   backupInstallId?: string;
   /** When "Not now" was tapped on the automatic backup suggestion. */
   backupNudgeDismissedAt?: string;
+  /** When "Tomorrow" was tapped on the reminder to back up. */
+  backupReminderAt?: string;
   /** A row was held or dragged once, so the "hold a habit" tip is no longer shown. */
   holdTipSeen?: boolean;
   /** Open to-dos from before this day were left there on purpose. */
@@ -46,7 +48,9 @@ export type Op =
    * cannot undo another tab's change, and nothing has to be read before the commit.
    */
   | { type: "settings"; patch: Partial<Settings> }
-  | { type: "meta"; patch: Partial<Meta> };
+  | { type: "meta"; patch: Partial<Meta> }
+  /** Empties every store and the settings. What the app remembers about itself (meta) stays. */
+  | { type: "clear" };
 
 /** All writes of one user action go through `apply`, in one transaction. */
 export interface Store {
@@ -148,8 +152,12 @@ export async function openStore(name = DB_NAME): Promise<Store> {
       if (ops.length === 0) return;
       const tx = db.transaction(STORES, "readwrite");
       const writes: Promise<unknown>[] = [];
-      for (const op of ops) {
-        if (op.type === "settings" || op.type === "meta") {
+      const write = (op: Op) => {
+        if (op.type === "clear") {
+          for (const name of STORES) if (name !== "kv") writes.push(tx.objectStore(name).clear());
+          // "/" is the character after ".".
+          writes.push(tx.objectStore("kv").delete(IDBKeyRange.bound("settings.", "settings/")));
+        } else if (op.type === "settings" || op.type === "meta") {
           const kv = tx.objectStore("kv");
           for (const [k, v] of Object.entries(op.patch)) {
             const key = `${op.type}.${k}`;
@@ -160,6 +168,14 @@ export async function openStore(name = DB_NAME): Promise<Store> {
           writes.push(tx.objectStore(op.store as "pages").put(op.value as Page));
         } else if (op.store === "entries") writes.push(tx.objectStore("entries").delete(op.key));
         else writes.push(tx.objectStore(op.store).delete(op.key));
+      };
+      try {
+        ops.forEach(write);
+      } catch (err) {
+        // A value the database refuses throws at once. Nothing of the action may stay behind.
+        tx.abort();
+        await Promise.allSettled([...writes, tx.done]);
+        throw err;
       }
       // Asking for the commit now saves the action even if the app is closed this instant.
       tx.commit();

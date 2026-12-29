@@ -2,19 +2,21 @@ import { useEffect } from "preact/hooks";
 import { fatalError, habits, meta, ready, updateMeta } from "../state/app";
 import { sheet } from "../state/sheet";
 import { Announcer } from "../ui/announce";
-import { Icon } from "../ui/Icon";
 import { lazy } from "../ui/lazy";
+import { SubPage } from "../ui/SubPage";
 import { Toasts } from "../ui/Toasts";
 import { Menu } from "../views/Menu";
-import { TemplateList } from "../views/Templates";
 import { Today } from "../views/Today";
 import { Nav } from "./Nav";
-import { back, go, route } from "./router";
+import { go, route } from "./router";
 
 const Grid = lazy(() => import("../views/Grid"));
 const Notes = lazy(() => import("../views/Notes"));
 const Pages = lazy(() => import("../views/Pages"));
 const Parts = lazy(() => import("../views/Parts"));
+const TemplateList = lazy(() => import("../views/Templates"));
+const Settings = lazy(() => import("../views/Settings"));
+const Backup = lazy(() => import("../views/Backup"));
 const Sheets = lazy(() => import("../views/sheets"));
 
 export function App() {
@@ -50,17 +52,13 @@ export function App() {
   else if (r.name === "notes") view = <Notes />;
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "parts") view = <Parts />;
+  else if (r.name === "settings") view = <Settings />;
+  else if (r.name === "backup") view = <Backup />;
   else if (r.name === "templates")
     view = (
-      <div class="menu">
-        <header class="sub-head">
-          <button type="button" class="icon-btn" aria-label="Back" onClick={() => back("#/menu")}>
-            <Icon name="back" />
-          </button>
-          <h1 class="page-heading">Add a page from a template</h1>
-        </header>
+      <SubPage title="Add a page from a template">
         <TemplateList onApplied={() => go("#/today")} />
-      </div>
+      </SubPage>
     );
   else {
     const date = r.name === "day" ? r.date : null;

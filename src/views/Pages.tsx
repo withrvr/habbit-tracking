@@ -1,10 +1,11 @@
-import { back, go } from "../app/router";
+import { go } from "../app/router";
 import { habitsIn, sectionsIn } from "../domain/ordering";
 import { movePage, setArchived, setPageArchived } from "../state/actions";
 import { activePages, habits, pages, sections } from "../state/app";
 import { openSheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
 import { Icon } from "../ui/Icon";
+import { SubPage } from "../ui/SubPage";
 import { useSortable } from "../ui/sortable";
 
 /** Menu → Pages: order, edit, add, and everything archived. */
@@ -20,13 +21,7 @@ export default function Pages() {
   const pageName = (id: string) => pages.value.find((p) => p.id === id)?.name;
 
   return (
-    <div class="menu">
-      <header class="sub-head">
-        <button type="button" class="icon-btn" aria-label="Back" onClick={() => back("#/menu")}>
-          <Icon name="back" />
-        </button>
-        <h1 class="page-heading">Pages</h1>
-      </header>
+    <SubPage title="Pages">
       <p class="hint">
         Today opens on the first page. Drag to change the order; tap a page to edit it.
       </p>
@@ -116,6 +111,6 @@ export default function Pages() {
           ))}
         </ul>
       )}
-    </div>
+    </SubPage>
   );
 }

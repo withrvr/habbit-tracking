@@ -11,6 +11,7 @@ import type { Habit, ISODate, Page, Section } from "../domain/types";
 import { drop, nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
 import {
   activePages,
+  canTick,
   currentPageId,
   getEntry,
   habits,
@@ -106,7 +107,7 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
                 <th
                   key={d}
                   scope="col"
-                  class={`grid-day ${d === now ? "is-today" : ""}`}
+                  class={`grid-day ${d === now ? "is-today" : ""} ${weekday(d) > 4 ? "is-weekend" : ""}`}
                   data-date={d}
                 >
                   <a
@@ -286,7 +287,7 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
   const item = { kind: "habit", id: habit.id, fixed: !props.open } as const;
   const now = today.value;
   // Tab enters a row at one square; the arrow keys do the rest.
-  const usable = dates.filter((d) => d <= now && isActiveOn(habit, d));
+  const usable = dates.filter((d) => canTick(d) && isActiveOn(habit, d));
   const tabStop = usable.includes(now) ? now : usable[0];
   const upTo = dates.findLast((d) => d <= now) ?? now;
   const run = streak(habit, upTo);
@@ -306,7 +307,9 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
             )}
             {...names.press(item, () => openMenu(item))}
           >
-            <span aria-hidden="true">{habit.emoji}</span>
+            <span class="habit-emoji" aria-hidden="true">
+              {habit.emoji}
+            </span>
             <span>
               <span class="habit-name" dir="auto">
                 {habit.name}
@@ -321,8 +324,8 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
       </th>
       {dates.map((date, i) => {
         const state = cellState(habit, date, now, getEntry);
-        const className = `cell is-${state} ${date === now ? "is-today" : ""}`;
-        if (state === "none" || date > now)
+        const className = `cell is-${state} ${date === now ? "is-today" : ""} ${weekday(date) > 4 ? "is-weekend" : ""}`;
+        if (state === "none" || !canTick(date))
           return (
             <td key={date} class={className}>
               <span class="cell-box" />

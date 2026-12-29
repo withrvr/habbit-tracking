@@ -1,6 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
 import type { ISODate } from "../domain/types";
+import { settings } from "../state/app";
 
 /**
  * Hold, then drag (PRODUCT §8), for any list that marks its elements:
@@ -137,7 +138,6 @@ const noTap = {
   disarm: () => document.removeEventListener("touchend", stopTap),
 };
 
-const HOLD_MS = 450;
 const SLOP_PX = 8;
 
 interface Options {
@@ -183,9 +183,9 @@ export function useSortable(options: Options) {
       swallowClick.current = true;
       source.classList.add("is-lifted");
       noTap.arm(e);
-      navigator.vibrate?.(15);
+      if (settings.value.haptics) navigator.vibrate?.(15);
     };
-    const timer = immediate ? 0 : window.setTimeout(lift, HOLD_MS);
+    const timer = immediate ? 0 : window.setTimeout(lift, settings.value.holdMs);
 
     const startDrag = () => {
       noTap.arm(e);

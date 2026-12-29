@@ -28,6 +28,7 @@ it.each([
   ["2026-12-08", undefined, "rest"],
   ["2026-12-08", entry(1), "extra"],
   ["2026-12-11", undefined, "future"],
+  ["2026-12-11", entry(0, true), "skipped"],
   ["2026-12-12", undefined, "rest"],
 ])("%s with %o is %s", (date, e, state) => {
   expect(cellState(habit, date, TODAY, (_, d) => (d === date ? e : undefined))).toBe(state);

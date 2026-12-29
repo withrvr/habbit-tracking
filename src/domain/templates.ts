@@ -4,31 +4,7 @@
  */
 
 import type { PlanPatch } from "./plan";
-import type { HHMM, Section } from "./types";
-
-export interface TemplateHabit {
-  name: string;
-  emoji: string;
-  color: string;
-  /** Weekdays and other plan fields that differ from "every day, anytime, once". */
-  plan?: PlanPatch;
-}
-
-export interface TemplateSection {
-  name: string;
-  emoji: string;
-  defaults?: Section["defaults"];
-  habits: TemplateHabit[];
-}
-
-export interface Template {
-  id: string;
-  name: string;
-  emoji: string;
-  color: string;
-  description: string;
-  sections: TemplateSection[];
-}
+import type { HHMM, Template, TemplateHabit } from "./types";
 
 const h = (name: string, emoji: string, color: string, plan?: PlanPatch): TemplateHabit => ({
   name,
@@ -193,6 +169,130 @@ export const TEMPLATES: Template[] = [
           h("Course or certification", "🎓", "teal"),
           h("Revise notes", "📝", "amber", { days: [6] }),
           h("Build the side project", "🛠️", "orange", { days: [5, 6] }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "office",
+    name: "Office day",
+    emoji: "🏢",
+    color: "teal",
+    description: "Before, during and after work, Monday to Friday.",
+    sections: [
+      {
+        name: "Before office",
+        emoji: "🌅",
+        defaults: { ...WEEKDAYS, time: { kind: "window", start: "08:00", end: "09:30" } },
+        habits: [
+          h("Plan the day", "🗒️", "indigo", { ...WEEKDAYS, ...at("09:00") }),
+          h("Pack lunch and water", "🍱", "amber", { ...WEEKDAYS, ...at("08:30") }),
+        ],
+      },
+      {
+        name: "At office",
+        emoji: "🏢",
+        defaults: WEEKDAYS,
+        habits: [
+          h("Deep work, 2 hours", "🎯", "purple", { ...WEEKDAYS, ...between("10:00", "12:00") }),
+          h("Stand up and stretch", "🧍", "green", { ...WEEKDAYS, doses: 3 }),
+          h("Walk after lunch", "🚶", "teal", { ...WEEKDAYS, ...between("13:00", "14:30") }),
+        ],
+      },
+      {
+        name: "After office",
+        emoji: "🌇",
+        defaults: { ...WEEKDAYS, ...part("evening") },
+        habits: [
+          h("Inbox to zero", "📥", "blue", { ...WEEKDAYS, ...at("18:00") }),
+          h("No work after dinner", "🌙", "pink", { ...WEEKDAYS, ...part("night") }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "sleep",
+    name: "Better sleep",
+    emoji: "😴",
+    color: "indigo",
+    description: "A calm evening and a steady bedtime.",
+    sections: [
+      {
+        name: "Before sleep",
+        emoji: "🌙",
+        defaults: { ...part("night") },
+        habits: [
+          h("No coffee after 4 pm", "☕", "amber", at("16:00")),
+          h("Screens off", "📵", "red", at("22:00")),
+          h("Read a few pages", "📖", "purple", between("22:00", "22:30")),
+          h("In bed", "🛏️", "indigo", at("22:45")),
+        ],
+      },
+    ],
+  },
+  {
+    id: "home",
+    name: "Home and chores",
+    emoji: "🧹",
+    color: "orange",
+    description: "Small daily things, and the weekly ones.",
+    sections: [
+      {
+        name: "Every day",
+        emoji: "🏠",
+        habits: [
+          h("Make the bed", "🛏️", "blue", { ...part("morning") }),
+          h("Dishes", "🍽️", "teal", { ...part("evening") }),
+          h("Ten-minute tidy", "🧺", "amber", { ...part("evening") }),
+        ],
+      },
+      {
+        name: "Every week",
+        emoji: "📅",
+        habits: [
+          h("Laundry", "👕", "purple", { days: [5] }),
+          h("Clean the floor", "🧹", "green", { goal: { period: "week", target: 2 } }),
+          h("Water the plants", "🪴", "green", { days: [2, 6] }),
+          h("Groceries", "🛒", "orange", { days: [6] }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "mind",
+    name: "Calm mind",
+    emoji: "🧘",
+    color: "purple",
+    description: "Meditation, gratitude, time outside and time with people.",
+    sections: [
+      {
+        name: "General",
+        emoji: "",
+        habits: [
+          h("Meditate 10 minutes", "🧘", "purple", { ...part("morning") }),
+          h("Three good things", "🙏", "amber", { ...part("night") }),
+          h("Time outside", "🌳", "green"),
+          h("Journal", "✍️", "indigo", { goal: { period: "week", target: 3 } }),
+          h("Call family or a friend", "📞", "pink", { goal: { period: "week", target: 2 } }),
+        ],
+      },
+    ],
+  },
+  {
+    id: "money",
+    name: "Money",
+    emoji: "💰",
+    color: "green",
+    description: "Know where it goes: a minute a day, a check a month.",
+    sections: [
+      {
+        name: "General",
+        emoji: "",
+        habits: [
+          h("Write down spending", "🧾", "amber", { ...part("night") }),
+          h("No impulse buys", "🛑", "red"),
+          h("Weekly budget check", "📊", "blue", { days: [6] }),
+          h("Move money to savings", "🏦", "green", { goal: { period: "month", target: 1 } }),
         ],
       },
     ],

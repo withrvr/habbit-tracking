@@ -1,7 +1,7 @@
 import { go, periodHash } from "../app/router";
 import { effectiveTheme } from "../app/theme";
 import { periodLabel, periodOf, relativePeriod, type Scope, shiftPeriod } from "../domain/dates";
-import { setTheme, today } from "../state/app";
+import { saveSettings, today } from "../state/app";
 import { openSheet } from "../state/sheet";
 import { Icon } from "./Icon";
 
@@ -13,6 +13,8 @@ export function PeriodHeader({ scope, periodKey }: { scope: Scope; periodKey: st
   const dark = effectiveTheme.value === "dark";
   const to = (key: string) => go(periodHash(scope, key, today.value));
   const back = scope === "day" ? "Back to today" : `Back to this ${scope}`;
+  // "Wed" over "2 Dec 2026"; a week or month is one piece.
+  const [main, rest] = label.split(", ");
   return (
     <header class="day-head">
       <button
@@ -29,8 +31,8 @@ export function PeriodHeader({ scope, periodKey }: { scope: Scope; periodKey: st
         aria-label={`Choose a date. Showing ${label}`}
         onClick={() => openSheet({ kind: "calendar", scope, key: periodKey })}
       >
-        <strong>{relative ?? (scope === "day" ? label.split(",")[0] : label)}</strong>
-        <small>{relative || scope === "day" ? label : scope}</small>
+        <strong>{relative ?? main}</strong>
+        <small>{relative ? label : (rest ?? scope)}</small>
       </button>
       <button
         type="button"
@@ -53,7 +55,7 @@ export function PeriodHeader({ scope, periodKey }: { scope: Scope; periodKey: st
         type="button"
         class="icon-btn"
         aria-label={dark ? "Use light theme" : "Use dark theme"}
-        onClick={() => void setTheme(dark ? "light" : "dark")}
+        onClick={() => void saveSettings({ theme: dark ? "light" : "dark" })}
       >
         <Icon name={dark ? "sun" : "moon"} />
       </button>

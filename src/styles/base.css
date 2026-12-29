@@ -51,6 +51,9 @@ h3 {
   position: absolute;
   width: 1px;
   height: 1px;
+  /* Without this its words would widen whatever scrolls around it. */
+  overflow: hidden;
+  white-space: nowrap;
   opacity: 0;
   pointer-events: none;
 }
@@ -757,11 +760,7 @@ button.cell-box::after {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-
-[data-theme="dark"] .btn-primary {
-  color: #0b0b0f;
+  color: var(--on-accent);
 }
 
 .btn-danger {
@@ -894,15 +893,11 @@ button.cell-box::after {
   height: 40px;
   margin-top: 2px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .add-btn:hover {
   background: var(--accent-text);
-}
-
-[data-theme="dark"] .add-btn {
-  color: #0b0b0f;
 }
 
 .chip-small {
@@ -931,11 +926,7 @@ button.cell-box::after {
 .chip.is-on {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
-}
-
-[data-theme="dark"] .chip.is-on {
-  color: #0b0b0f;
+  color: var(--on-accent);
 }
 
 .chip-count {
@@ -1652,11 +1643,7 @@ button.cell-box::after {
 .weekdays button.is-on {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
-}
-
-[data-theme="dark"] .weekdays button.is-on {
-  color: #0b0b0f;
+  color: var(--on-accent);
 }
 
 .sheet-sub {
@@ -1955,4 +1942,68 @@ button.cell-box::after {
   border-radius: 2px;
   background: var(--accent);
   pointer-events: none;
+}
+
+/* ---- settings and import --------------------------------------------------------------------- */
+
+.settings > .field {
+  margin: var(--s4) 0;
+}
+
+.switch-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 52px;
+}
+
+.switch-line .hint {
+  display: block;
+  margin: 0;
+}
+
+.switch-line select {
+  flex: none;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+}
+
+[role="switch"] {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: radial-gradient(circle at 14px, #fff 10px, transparent 10.5px) var(--muted);
+  appearance: none;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+[role="switch"]:checked {
+  background: radial-gradient(circle at 34px, #fff 10px, transparent 10.5px) var(--a);
+}
+
+.import-facts {
+  font-weight: 600;
+}
+
+.import-problems ul {
+  margin: var(--s1) 0 0;
+  padding-left: var(--s5);
+}
+
+.import-choice {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.settings > .action {
+  margin: 0 calc(-1 * var(--s4));
+  width: calc(100% + 2 * var(--s4));
 }

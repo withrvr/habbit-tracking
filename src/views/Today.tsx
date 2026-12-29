@@ -6,18 +6,19 @@ import type { ISODate } from "../domain/types";
 import { drop, updateSection } from "../state/actions";
 import {
   activePages,
+  canTick,
   currentPageId,
   habits,
   meta,
   pagesFrom,
   sections,
   selectedPageId,
+  settings,
   today,
   todos,
   updateMeta,
 } from "../state/app";
-import type { Waiting } from "../state/live";
-import { waiting } from "../state/live";
+import { type Waiting, waiting } from "../state/live";
 import { goodDays, score } from "../state/scores";
 import { openMenu, openSheet, sheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
@@ -61,6 +62,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
 
   const pageId = currentPageId.value;
   const isFuture = date > today.value;
+  const locked = !canTick(date);
   const total = score(habits.value, [date]);
   const todosLeft = todos.value.filter((t) => t.date === date && !t.done).length;
   const streak = goodDays(date);
@@ -90,13 +92,16 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
         {date === today.value && <NowChip />}
       </PageChips>
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
-      {isFuture && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
+      {locked && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
 
       <div
         class="day-list"
         ref={sortable.ref}
         onPointerDown={(e) => {
-          swipe.current = e.pointerType === "touch" ? { x: e.clientX, y: e.clientY } : null;
+          swipe.current =
+            settings.value.swipe && e.pointerType === "touch"
+              ? { x: e.clientX, y: e.clientY }
+              : null;
         }}
         onPointerUp={(e) => {
           const s = swipe.current;
@@ -114,7 +119,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
             key={page.id}
             page={page}
             date={date}
-            disabled={isFuture}
+            disabled={locked}
             showTitle={pageId === "all"}
             sortable={sortable}
           />

@@ -1,17 +1,22 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import {
   addDays,
   formatLong,
   isISODate,
   isPeriodKey,
+  minutesNow,
   parseISODate,
   periodDates,
   periodLabel,
   periodOf,
+  periodStart,
   relativePeriod,
+  setWeekStart,
   shiftPeriod,
+  todayISO,
   toISODate,
   weekday,
+  weekOrder,
 } from "./dates";
 
 describe("dates", () => {
@@ -106,5 +111,43 @@ describe("weeks and months", () => {
     expect(relativePeriod("week", "2026-W50", "2026-12-07")).toBe("This week");
     expect(relativePeriod("month", "2027-01", "2026-12-07")).toBe("Next month");
     expect(relativePeriod("day", "2026-12-01", "2026-12-07")).toBeNull();
+  });
+});
+
+describe("weeks that start on another day", () => {
+  afterEach(() => setWeekStart("mon"));
+
+  it("on Sunday: the same number, one day earlier", () => {
+    setWeekStart("sun");
+    expect(periodDates("week", "2026-W50")[0]).toBe("2026-12-06");
+    expect(periodDates("week", "2026-W50").at(-1)).toBe("2026-12-12");
+    expect(periodOf("week", "2026-12-06")).toBe("2026-W50");
+    expect(periodOf("week", "2026-12-13")).toBe("2026-W51");
+    expect(weekOrder()).toEqual([6, 0, 1, 2, 3, 4, 5]);
+  });
+
+  it("on Saturday", () => {
+    setWeekStart("sat");
+    expect(periodStart("week", "2026-W50")).toBe("2026-12-05");
+    expect(weekOrder()[0]).toBe(5);
+  });
+
+  it("every day of three years is in exactly the week that lists it", () => {
+    for (const start of ["mon", "sun", "sat"] as const) {
+      setWeekStart(start);
+      for (let d = "2025-01-01"; d < "2028-01-01"; d = addDays(d, 1))
+        expect(periodDates("week", periodOf("week", d))).toContain(d);
+    }
+  });
+});
+
+describe("a day that ends at 3 in the night", () => {
+  it("keeps the evening's date and counts minutes on from its midnight", () => {
+    const night = new Date(2026, 11, 10, 1, 30);
+    expect(todayISO(night, 3)).toBe("2026-12-09");
+    expect(minutesNow(night, 3)).toBe(25 * 60 + 30);
+    const morning = new Date(2026, 11, 10, 3, 0);
+    expect(todayISO(morning, 3)).toBe("2026-12-10");
+    expect(minutesNow(morning, 3)).toBe(180);
   });
 });

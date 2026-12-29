@@ -5,6 +5,7 @@ import {
   type HabitTime,
   type HHMM,
   type PlanVersion,
+  type Settings,
 } from "./types";
 
 /** Times of day as minutes after midnight. An end after midnight is above 1440. */
@@ -22,27 +23,28 @@ export interface Span {
 }
 
 /** The settings that decide what "now" and "on time" mean. */
-export interface TimeRules {
-  dayParts: DayPart[];
-  graceMinutes: number;
-}
+export type TimeRules = Pick<Settings, "dayParts" | "graceMinutes" | "dayStartHour">;
 
-const range = (start: HHMM, end: HHMM): Span => {
-  const from = toMinutes(start);
-  const to = toMinutes(end);
-  return { start: from, end: to <= from ? to + DAY : to };
+/** A time in the hours that still belong to the day before counts from that day's midnight. */
+const onDay = (time: HHMM, { dayStartHour }: TimeRules) =>
+  toMinutes(time) + (toMinutes(time) < dayStartHour * 60 ? DAY : 0);
+
+const range = (start: HHMM, end: HHMM, rules: TimeRules): Span => {
+  const from = onDay(start, rules);
+  const length = (toMinutes(end) - toMinutes(start) + DAY) % DAY || DAY;
+  return { start: from, end: from + length };
 };
 
 /** When a habit is due, or null for anytime. */
 function spanOf(time: HabitTime, rules: TimeRules): Span | null {
   if (time.kind === "at") {
-    const at = toMinutes(time.time);
+    const at = onDay(time.time, rules);
     return { start: at - rules.graceMinutes, end: at + rules.graceMinutes };
   }
-  if (time.kind === "window") return range(time.start, time.end);
+  if (time.kind === "window") return range(time.start, time.end, rules);
   if (time.kind === "anytime") return null;
   const part = rules.dayParts.find((p) => p.id === time.partId);
-  return part ? range(part.start, part.end) : null;
+  return part ? range(part.start, part.end, rules) : null;
 }
 
 /** When dose `index` (0 first) is due: its own time, or the habit's. */
@@ -74,15 +76,23 @@ export function timing(
   return daysAgo === 0 ? "overdue" : "none";
 }
 
+/** "18:30" or "6:30 pm". */
+export function clockText(time: HHMM, clock: Settings["clock"]): string {
+  if (clock === "24") return time;
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return `${h % 12 || 12}:${String(m).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`;
+}
+
 /** "06:00", "18:00–20:00", "☀️ Morning", "08:00, 20:00", or "" for anytime. */
 export function timeLabel(
   plan: Pick<PlanVersion, "time" | "doseTimes">,
-  dayParts: DayPart[],
+  { dayParts, clock }: Pick<Settings, "dayParts" | "clock">,
 ): string {
-  if (plan.doseTimes?.length) return plan.doseTimes.join(", ");
+  const text = (t: HHMM) => clockText(t, clock);
+  if (plan.doseTimes?.length) return plan.doseTimes.map(text).join(", ");
   const { time } = plan;
-  if (time.kind === "at") return time.time;
-  if (time.kind === "window") return `${time.start}–${time.end}`;
+  if (time.kind === "at") return text(time.time);
+  if (time.kind === "window") return `${text(time.start)}–${text(time.end)}`;
   if (time.kind === "anytime") return "";
   const part = dayParts.find((p) => p.id === time.partId);
   return part ? `${part.emoji} ${part.name}`.trim() : "";

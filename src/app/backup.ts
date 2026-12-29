@@ -3,45 +3,41 @@ import {
   autoBackupFileName,
   autoBackupsToPrune,
   backupFileName,
-  buildBackup,
+  buildFile,
+  type FileContent,
 } from "../domain/backup";
-import {
-  allEntries,
-  habits,
-  installId,
-  meta,
-  notes,
-  pages,
-  ready,
-  sections,
-  settings,
-  today,
-  todos,
-  updateMeta,
-} from "../state/app";
+import { allData, installId, meta, ready, settings, today, updateMeta } from "../state/app";
 import { showToast } from "../ui/toast";
 
-const everything = () => ({
-  settings: settings.value,
-  pages: pages.value,
-  sections: sections.value,
-  habits: habits.value,
-  entries: allEntries(),
-  notes: notes.value,
-  todos: todos.value,
-});
+const everything = () => ({ kind: "full" as const, settings: settings.value, ...allData() });
 
 /** Everything in one JSON text: the same format for manual and automatic backups. */
-const backupJson = () =>
-  JSON.stringify(buildBackup(everything(), __APP_VERSION__, new Date()), null, 2);
+const jsonOf = (content: FileContent) =>
+  JSON.stringify(buildFile(content, __APP_VERSION__, new Date()), null, 2);
+const backupJson = () => jsonOf(everything());
 
 /** Data only, without the export time: used to skip writes when nothing changed. */
 const dataFingerprint = () => JSON.stringify(everything());
 
 // ---- manual backup ---------------------------------------------------------------------
 
-function backupFile(): File {
-  return new File([backupJson()], backupFileName(today.value), { type: "application/json" });
+const jsonFile = (json: string, name: string) =>
+  new File([json], name, { type: "application/json" });
+const backupFile = () => jsonFile(backupJson(), backupFileName(today.value));
+
+function download(file: File): void {
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Saves settings or a template in the same format as a backup. */
+export function downloadContent(content: FileContent, name: string): void {
+  download(jsonFile(jsonOf(content), name));
+  showToast({ text: `Saved ${name}.` });
 }
 
 export const canShareFiles = () =>
@@ -50,12 +46,7 @@ export const canShareFiles = () =>
 
 export async function downloadBackup(): Promise<void> {
   const file = backupFile();
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  download(file);
   await updateMeta({ lastBackupAt: new Date().toISOString() });
   showToast({ text: `Saved ${file.name}. Keep it somewhere safe (Drive, OneDrive).` });
 }

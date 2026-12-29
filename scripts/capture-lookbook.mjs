@@ -85,7 +85,11 @@ const SCENES = [
   ["Parts of the day", "#/parts"],
   ["Templates", "#/templates"],
   ["Menu", "#/menu"],
+  ["Settings", "#/settings"],
+  ["Backup and data", "#/backup"],
   ["Today, dark", "#/today", null, { dark: true }],
+  ["Today, simple look", "#/today", null, { settings: { look: "simple" } }],
+  ["Week, simple look", "#/week", null, { settings: { look: "simple", accent: "teal" } }],
 ];
 
 const server = await preview({ preview: { port: 0 }, logLevel: "error" });
@@ -93,7 +97,7 @@ const base = server.resolvedUrls.local[0];
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({ executablePath });
 
-async function open(device, { empty = false, dark = false } = {}) {
+async function open(device, { empty = false, dark = false, settings = {} } = {}) {
   const context = await browser.newContext({
     viewport: { width: device.width, height: device.height },
     hasTouch: device.touch,
@@ -106,7 +110,7 @@ async function open(device, { empty = false, dark = false } = {}) {
   await page.clock.install({ time: new Date(NOW) });
   await page.goto(base);
   await page.locator("main:not([aria-busy])").waitFor();
-  if (!empty) await page.evaluate(writeToIndexedDB, demoData(NOW.slice(0, 10)));
+  if (!empty) await page.evaluate(writeToIndexedDB, { ...demoData(NOW.slice(0, 10)), settings });
   return page;
 }
 
