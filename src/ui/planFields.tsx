@@ -6,7 +6,7 @@ import type { DayPart, Goal, HabitTime, HHMM } from "../domain/types";
 
 /** The fields that describe when and how often a habit is done. */
 
-export function Choices<T extends string>(props: {
+export function Choices<T extends string | number>(props: {
   legend: string;
   value: T;
   options: readonly (readonly [T, string])[];

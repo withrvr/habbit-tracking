@@ -62,6 +62,41 @@ describe("IndexedDB store", () => {
     store.close();
   });
 
+  it("clears everything but what the app remembers about itself", async () => {
+    const store = await openStore("test-clear");
+    const page = newPage({ name: "Daily", emoji: "", color: "green", order: 0 }, NOW);
+    await store.apply([
+      { type: "put", store: "pages", value: page },
+      { type: "settings", patch: { theme: "dark" } },
+      { type: "meta", patch: { persistAsked: true } },
+    ]);
+    const next = { ...page, id: "next" };
+    await store.apply([
+      { type: "clear" },
+      { type: "settings", patch: { holdMs: 300 } },
+      { type: "put", store: "pages", value: next },
+    ]);
+    expect(await store.load()).toMatchObject({
+      pages: [next],
+      settings: { holdMs: 300 },
+      meta: { persistAsked: true },
+    });
+    expect((await store.load()).settings).not.toHaveProperty("theme");
+    store.close();
+  });
+
+  it("keeps everything when one write of an action is refused", async () => {
+    const store = await openStore("test-refused");
+    const page = newPage({ name: "Daily", emoji: "", color: "green", order: 0 }, NOW);
+    await store.apply([{ type: "put", store: "pages", value: page }]);
+    const bad = { ...page, id: null as unknown as string };
+    await expect(
+      store.apply([{ type: "clear" }, { type: "put", store: "pages", value: bad }]),
+    ).rejects.toThrow();
+    expect((await store.load()).pages).toEqual([page]);
+    store.close();
+  });
+
   it("merges meta changes from two tabs instead of overwriting with stale memory", async () => {
     const a = await openStore("test-two-tabs");
     const b = await openStore("test-two-tabs");

@@ -14,13 +14,22 @@ export const effectiveTheme = computed<"light" | "dark">(() => {
   return t;
 });
 
-/** Apply the theme to <html> and the browser's top bar colour. */
+/** What Appearance says, as attributes on <html> for the styles, and the browser's top bar colour. */
 export function applyTheme(): void {
   effect(() => {
-    const t = effectiveTheme.value;
-    document.documentElement.dataset.theme = t;
+    const { look, accent, density, cells, showEmoji, weekendTint } = settings.value;
+    const root = document.documentElement;
+    Object.assign(root.dataset, {
+      theme: effectiveTheme.value,
+      look,
+      accent,
+      density,
+      cells,
+      emoji: showEmoji ? "on" : "off",
+      weekend: weekendTint ? "on" : "off",
+    });
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", t === "dark" ? "#0b0b0f" : "#f2f2f7");
+      ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
   });
 }

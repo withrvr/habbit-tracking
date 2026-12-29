@@ -172,7 +172,7 @@ function DaySection(
             </span>
             {section.defaults.time && (
               <span class="muted small section-time">
-                {timeLabel({ time: section.defaults.time }, settings.value.dayParts)}
+                {timeLabel({ time: section.defaults.time }, settings.value)}
               </span>
             )}
             <Score list={list} date={date} />
@@ -248,7 +248,7 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
   const isNow = (scope: Scope) => periodOf(scope, date) === periodOf(scope, today.value);
   // Read by eye below the name, and by a screen reader after it.
   const facts = [
-    timeLabel(plan, settings.value.dayParts),
+    timeLabel(plan, settings.value),
     timing === "due" && "now",
     timing === "overdue" && "overdue",
     skipped && "skipped",

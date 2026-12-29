@@ -1,6 +1,7 @@
-import { batch, computed, type Signal, signal } from "@preact/signals";
+import { batch, computed, effect, type Signal, signal } from "@preact/signals";
 import { type Meta, type Op, openStore, type Store } from "../db/store";
-import { minutesNow, todayISO } from "../domain/dates";
+import type { AppData } from "../domain/backup";
+import { minutesNow, setWeekStart, todayISO } from "../domain/dates";
 import {
   DEFAULT_SETTINGS,
   type Entry,
@@ -32,6 +33,12 @@ export const meta = signal<Meta>({});
 export const today = signal<ISODate>(todayISO());
 /** Minutes since midnight on the wall clock, for "due now". */
 export const minutes = signal(minutesNow());
+/** Days that can be ticked: up to today, unless the settings allow the future too. */
+export const canTick = (date: ISODate) => date <= today.value || settings.value.futureTicks;
+
+// Weeks are worked out all over; the whole app follows this one switch.
+effect(() => setWeekStart(settings.value.weekStart));
+
 /** The page shown in Today; "all" shows every page. Defaults to the first page. */
 export const selectedPageId = signal<string | "all" | null>(null);
 
@@ -143,7 +150,7 @@ async function reload(): Promise<void> {
     ticksBy.value = ticks;
     notes.value = snap.notes;
     todos.value = snap.todos;
-    settings.value = { ...DEFAULT_SETTINGS, ...snap.settings };
+    settings.value = withDefaults(snap.settings);
     meta.value = snap.meta;
   });
 }
@@ -155,7 +162,13 @@ function applyToMemory(ops: Op[]): void {
   batch(() => {
     const changed = new Map<string, Map<ISODate, Entry>>();
     for (const op of ops) {
-      if (op.type === "settings") settings.value = { ...settings.value, ...op.patch };
+      if (op.type === "clear") {
+        for (const list of Object.values(lists)) list.value = [];
+        ticksBy.value = new Map();
+        changed.clear();
+        settings.value = DEFAULT_SETTINGS;
+      } else if (op.type === "settings")
+        settings.value = withDefaults({ ...settings.value, ...op.patch });
       else if (op.type === "meta") meta.value = { ...meta.value, ...op.patch };
       else if (op.store === "entries") {
         const [id, date] = op.type === "put" ? [op.value.habitId, op.value.date] : op.key;
@@ -176,9 +189,43 @@ function applyToMemory(ops: Op[]): void {
   });
 }
 
+/** A setting that was reset is undefined in a patch, and missing in the database. */
+const withDefaults = (own: Partial<Settings>): Settings =>
+  ({
+    ...DEFAULT_SETTINGS,
+    ...Object.fromEntries(Object.entries(own).filter(([, v]) => v !== undefined)),
+  }) as Settings;
+
+/** The settings that differ from the defaults, so that the others follow a later version's. */
+export const ownSettings = (all: Partial<Settings>): Partial<Settings> =>
+  Object.fromEntries(
+    Object.entries(all).filter(
+      ([k, v]) => JSON.stringify(v) !== JSON.stringify(DEFAULT_SETTINGS[k as keyof Settings]),
+    ),
+  );
+
+/** Everything the user has entered. */
+export const allData = (): AppData => ({
+  pages: pages.value,
+  sections: sections.value,
+  habits: habits.value,
+  entries: allEntries(),
+  notes: notes.value,
+  todos: todos.value,
+});
+
+/** The operations that write all of `data`. */
+export const puts = (data: AppData & { settings?: Partial<Settings> }): Op[] => [
+  ...(data.settings ? [{ type: "settings", patch: data.settings } as const] : []),
+  ...(["pages", "sections", "habits", "entries", "notes", "todos"] as const).flatMap((store) =>
+    data[store].map((value) => ({ type: "put", store, value }) as Op),
+  ),
+];
+
 /** The operations that put back what `ops` is about to change. Call before applying them. */
 function inverse(ops: Op[]): Op[] {
   const back = ops.flatMap((op): Op[] => {
+    if (op.type === "clear") return puts({ ...allData(), settings: ownSettings(settings.value) });
     if (op.type === "settings" || op.type === "meta") {
       const old: Record<string, unknown> =
         op.type === "settings" ? { ...settings.value } : { ...meta.value };
@@ -234,8 +281,6 @@ const saved = async (ops: Op[]) => (await commit(ops)) !== null;
 
 export const saveSettings = (patch: Partial<Settings>) => saved([{ type: "settings", patch }]);
 
-export const setTheme = (theme: Settings["theme"]) => saveSettings({ theme });
-
 export const updateMeta = (patch: Partial<Meta>) => saved([{ type: "meta", patch }]);
 
 export function installId(): Promise<string> {
@@ -246,12 +291,13 @@ export function installId(): Promise<string> {
 /** Keep `today` and the clock right when the app stays open past midnight or comes back later. */
 export function watchToday(): void {
   const refresh = () => {
-    const t = todayISO();
+    const { dayStartHour } = settings.value;
     batch(() => {
-      today.value = t;
-      minutes.value = minutesNow();
+      today.value = todayISO(new Date(), dayStartHour);
+      minutes.value = minutesNow(new Date(), dayStartHour);
     });
   };
+  effect(refresh);
   document.addEventListener("visibilitychange", refresh);
   setInterval(refresh, 10_000);
 }

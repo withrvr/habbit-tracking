@@ -1,0 +1,211 @@
+/* What Settings → Appearance changes, as attributes on <html> (app/theme.ts). */
+
+/* ---- accent colour: a shade of the habit colour that white text can sit on ------------------ */
+
+:root {
+  --a: #4f46e5;
+  --accent: var(--a);
+  --accent-text: color-mix(in oklab, var(--a) 92%, black);
+  --accent-soft: color-mix(in srgb, var(--a) 13%, var(--card));
+  --on-accent: #fff;
+}
+
+[data-theme="dark"] {
+  --accent: color-mix(in oklab, var(--a) 58%, white);
+  --accent-text: color-mix(in oklab, var(--a) 45%, white);
+  --accent-soft: color-mix(in srgb, var(--a) 26%, var(--card));
+  --on-accent: #0b0b0f;
+}
+
+[data-accent="green"] {
+  --a: #047857;
+}
+[data-accent="blue"] {
+  --a: #2563eb;
+}
+[data-accent="purple"] {
+  --a: #7c3aed;
+}
+[data-accent="pink"] {
+  --a: #be185d;
+}
+[data-accent="teal"] {
+  --a: #0f766e;
+}
+[data-accent="orange"] {
+  --a: #c2410c;
+}
+[data-accent="red"] {
+  --a: #b91c1c;
+}
+[data-accent="amber"] {
+  --a: #92400e;
+}
+[data-accent="cyan"] {
+  --a: #0e7490;
+}
+
+/* ---- rows, tick boxes, emoji, weekends ------------------------------------------------------ */
+
+[data-density="compact"] .habit-row {
+  min-height: 46px;
+  padding-block: var(--s1);
+}
+
+[data-density="compact"] .tick {
+  width: 34px;
+  height: 34px;
+}
+
+[data-density="compact"] .grid tbody td {
+  height: 38px;
+}
+
+/* A name of two lines still makes its row taller. */
+[data-density="compact"] .grid-habit {
+  min-height: 38px;
+}
+
+html[data-cells="round"] :is(.tick, .cell-box) {
+  border-radius: 50%;
+}
+
+[data-emoji="off"] .habit-emoji {
+  display: none;
+}
+
+[data-weekend="on"] :is(.cell, .grid-day).is-weekend:not(.is-today) {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+
+/* ---- the simple look (#15): flat, quiet, one accent ------------------------------------------ */
+
+[data-look="simple"] {
+  --bg: #f7f7f8;
+  --shadow: none;
+  --r: 10px;
+  --r-lg: 12px;
+}
+
+[data-look="simple"][data-theme="dark"] {
+  --bg: #101012;
+  --card: #18181b;
+}
+
+[data-look="simple"] {
+  .card {
+    border: 1px solid var(--line);
+  }
+
+  .tabbar {
+    background: var(--card);
+    backdrop-filter: none;
+  }
+
+  /* The date is a small pill between its arrows, at the left. */
+  .day-head {
+    gap: 0;
+  }
+
+  .day-title {
+    flex: 0 1 auto;
+    min-width: 0;
+    flex-direction: row;
+    gap: var(--s2);
+    align-items: baseline;
+    padding: var(--s2) var(--s3);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+  }
+
+  .day-title strong {
+    flex: none;
+    font-size: 0.95rem;
+  }
+
+  .day-title small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Everything after the arrows sits at the right. */
+  .day-title + button {
+    margin-right: auto;
+  }
+
+  .back-today.is-hidden {
+    display: none;
+  }
+
+  /* Progress is a quiet line, not a card. */
+  .summary {
+    gap: var(--s3);
+    padding: 0 var(--s2);
+    border: 0;
+    background: none;
+  }
+
+  .summary-big {
+    display: inline;
+    margin-right: var(--s2);
+    font-size: 0.95rem;
+  }
+
+  .ring {
+    width: 40px;
+    height: 40px;
+  }
+
+  .chip {
+    min-height: 36px;
+    border-color: transparent;
+    border-radius: var(--r);
+    background: none;
+  }
+
+  .chip.is-on {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .add-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r);
+    background: none;
+    color: var(--accent-text);
+  }
+
+  .notice {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+  }
+
+  .section-toggle {
+    font-size: 0.85rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tick {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  .cell-box {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+  }
+
+  .btn {
+    border-radius: var(--r);
+  }
+
+  .add-row {
+    border-color: transparent;
+  }
+}

@@ -7,9 +7,9 @@ import {
   periodStart,
   type Scope,
   shiftPeriod,
-  weekday,
+  weekOrder,
 } from "../../domain/dates";
-import { habits, notes, today } from "../../state/app";
+import { canTick, habits, notes, settings, today } from "../../state/app";
 import { score } from "../../state/scores";
 import { closeSheet } from "../../state/sheet";
 import { Icon } from "../../ui/Icon";
@@ -24,10 +24,11 @@ const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: string }) {
   const [month, setMonth] = useState(periodOf("month", periodStart(scope, periodKey)));
   const now = today.value;
+  const { weekNumbers } = settings.value;
   const first = periodStart("month", month);
-  const start = addDays(first, -weekday(first));
+  const start = periodStart("week", periodOf("week", first));
   const weeks = Array.from({ length: 6 }, (_, i) => addDays(start, 7 * i)).filter(
-    (monday) => periodOf("month", monday) <= month,
+    (day1) => periodOf("month", day1) <= month,
   );
   const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
   const open = (to: Scope, key: string) => {
@@ -101,34 +102,38 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
       <table class="cal">
         <thead>
           <tr>
-            <th scope="col">
-              <span class="visually-hidden">Week</span>
-            </th>
-            {DAYS.map((d) => (
+            {weekNumbers && (
+              <th scope="col">
+                <span class="visually-hidden">Week</span>
+              </th>
+            )}
+            {weekOrder().map((d) => (
               <th key={d} scope="col">
-                {d}
+                {DAYS[d]}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {weeks.map((monday) => {
-            const week = periodOf("week", monday);
+          {weeks.map((day1) => {
+            const week = periodOf("week", day1);
             return (
-              <tr key={monday}>
-                <th scope="row">
-                  <button
-                    type="button"
-                    class={`cal-week ${week === periodKey ? "is-on" : ""}`}
-                    aria-label={`Open week ${Number(week.slice(-2))}`}
-                    onClick={() => open("week", week)}
-                  >
-                    {week.slice(-3)}
-                  </button>
-                </th>
+              <tr key={day1}>
+                {weekNumbers && (
+                  <th scope="row">
+                    <button
+                      type="button"
+                      class={`cal-week ${week === periodKey ? "is-on" : ""}`}
+                      aria-label={`Open week ${Number(week.slice(-2))}`}
+                      onClick={() => open("week", week)}
+                    >
+                      {week.slice(-3)}
+                    </button>
+                  </th>
+                )}
                 {DAYS.map((_, i) => {
-                  const d = addDays(monday, i);
-                  const { percent } = d <= now ? score(habits.value, [d]) : { percent: null };
+                  const d = addDays(day1, i);
+                  const { percent } = canTick(d) ? score(habits.value, [d]) : { percent: null };
                   const status = [
                     percent !== null && `${percent}% done`,
                     noted.has(d) && "has a note",

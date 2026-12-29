@@ -63,7 +63,7 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
       <p class="muted sheet-sub">
         {[
           daysLabel(plan.days),
-          timeLabel(plan, settings.value.dayParts),
+          timeLabel(plan, settings.value),
           plan.goal.period !== "day" && `${plan.goal.target} a ${plan.goal.period}`,
           run.best > 0 && `🔥 ${streakWords(run.current, run.unit)}, best ${run.best}`,
         ]
@@ -126,7 +126,13 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
           >
             {archived ? "Restore from the archive" : "Archive"}
           </Action>
-          <Action icon="trash" danger onClick={() => setStep("delete")}>
+          <Action
+            icon="trash"
+            danger
+            onClick={() =>
+              settings.value.confirmDelete ? setStep("delete") : then(deleteHabit(habit))
+            }
+          >
             Delete…
           </Action>
         </ActionList>

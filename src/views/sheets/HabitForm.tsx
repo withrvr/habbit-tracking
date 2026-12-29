@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { cleanName, defaultPlan, GENERAL_SECTION } from "../../domain/factory";
+import { cleanName, GENERAL_SECTION } from "../../domain/factory";
 import { type PlanPatch, planDiff, planOn, tidyTerms } from "../../domain/plan";
 import { HABIT_COLORS, type Habit, type ISODate, type PlanVersion } from "../../domain/types";
 import { addHabit, updateHabit } from "../../state/actions";
@@ -32,14 +32,16 @@ const nextColor = (color: string) =>
 /** What a new habit starts with in this section. */
 const startingPlan = (sectionId: string | null): Draft["plan"] => {
   const defaults = sections.value.find((s) => s.id === sectionId)?.defaults;
-  const { from: _, ...plan } = defaultPlan(today.value);
-  return { ...plan, ...defaults };
+  const { doseTimes, ...plan } = settings.value.newHabit.plan;
+  // A section's own time goes before the usual times of the doses.
+  return { ...plan, ...(doseTimes && !defaults?.time && { doseTimes }), ...defaults };
 };
 
 export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
   const [draft, setDraft] = useState<Draft>(() => {
     const sectionId = props.sectionId ?? defaultSectionId();
-    return { name: "", emoji: "", color: "green", sectionId, plan: startingPlan(sectionId) };
+    const { emoji, color } = settings.value.newHabit;
+    return { name: "", emoji, color, sectionId, plan: startingPlan(sectionId) };
   });
   /** Set once the plan is changed by hand, so changing section stops replacing them. */
   const chosen = useRef(false);
@@ -62,7 +64,7 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
     chosen.current = false;
     setDraft({
       name: "",
-      emoji: "",
+      emoji: settings.value.newHabit.emoji,
       color: nextColor(draft.color),
       sectionId: habit.sectionId,
       plan: startingPlan(habit.sectionId),

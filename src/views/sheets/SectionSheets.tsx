@@ -208,7 +208,15 @@ export function SectionActions({ id, date }: { id: string; date?: ISODate }) {
             Move down
           </Action>
           {!onlyOne && (
-            <Action icon="trash" danger onClick={() => setDeleting(true)}>
+            <Action
+              icon="trash"
+              danger
+              onClick={() =>
+                inside.length > 0 || settings.value.confirmDelete
+                  ? setDeleting(true)
+                  : remove(false)
+              }
+            >
               Delete section…
             </Action>
           )}

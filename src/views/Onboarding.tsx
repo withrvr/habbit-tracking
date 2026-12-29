@@ -1,6 +1,9 @@
+import { go } from "../app/router";
 import { today } from "../state/app";
 import { openSheet } from "../state/sheet";
-import { TemplateList } from "./Templates";
+import { lazy } from "../ui/lazy";
+
+const TemplateList = lazy(() => import("./Templates"));
 
 /** First launch: no default habits. Add your own, or pick a template (PRODUCT §4). */
 export function Onboarding() {
@@ -22,6 +25,9 @@ export function Onboarding() {
         onClick={() => openSheet({ kind: "new-habit", date: today.value, sectionId: null })}
       >
         + Add my first habit
+      </button>
+      <button type="button" class="btn btn-block" onClick={() => go("#/backup")}>
+        I have a backup file
       </button>
       <h2 class="list-title">or start from a template</h2>
       <TemplateList onApplied={() => undefined} />

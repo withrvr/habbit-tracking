@@ -1,6 +1,6 @@
 import { type Score, type Share, type ShareOn, scoreOf, shareOf } from "../domain/stats";
 import { overallStreak, type Streak, streakOf } from "../domain/streaks";
-import type { Entry, Habit, ISODate } from "../domain/types";
+import type { Entry, Habit, ISODate, Settings } from "../domain/types";
 import { getEntry, habits, settings, ticksBy, today } from "./app";
 
 /**
@@ -10,6 +10,8 @@ import { getEntry, habits, settings, ticksBy, today } from "./app";
 
 interface Known {
   ticks: ReadonlyMap<ISODate, Entry> | undefined;
+  /** Weekly goals depend on it. */
+  weekStart: Settings["weekStart"];
   shares: Map<ISODate, Share>;
   /** By last day and today: what is open today is missed tomorrow. */
   streaks: Map<string, Streak>;
@@ -20,9 +22,10 @@ const known = new WeakMap<Habit, Known>();
 
 function knownOf(habit: Habit): Known {
   const ticks = ticksBy.value.get(habit.id);
+  const { weekStart } = settings.value;
   let k = known.get(habit);
-  if (!k || k.ticks !== ticks) {
-    k = { ticks, shares: new Map(), streaks: new Map() };
+  if (k?.ticks !== ticks || k?.weekStart !== weekStart) {
+    k = { ticks, weekStart, shares: new Map(), streaks: new Map() };
     known.set(habit, k);
   }
   return k;

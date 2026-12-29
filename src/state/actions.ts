@@ -22,9 +22,9 @@ import {
   stepPage,
   stepSection,
 } from "../domain/ordering";
+import { toTemplate } from "../domain/pageTemplate";
 import { archiveHabit, editPlan, type PlanPatch, planOn, restoreHabit } from "../domain/plan";
 import { MILESTONES, streakWords } from "../domain/streaks";
-import type { Template } from "../domain/templates";
 import { withKnownPart } from "../domain/times";
 import type {
   DayPart,
@@ -35,6 +35,7 @@ import type {
   Note,
   Page,
   Section,
+  Template,
   Todo,
 } from "../domain/types";
 import type { DropTarget, SortItem } from "../ui/sortable";
@@ -49,6 +50,7 @@ import {
   nowISO,
   pages,
   sections,
+  sectionsByPage,
   selectedPageId,
   settings,
   ticksBy,
@@ -451,17 +453,16 @@ export function deletePage(page: Page): Promise<boolean> {
 
 /**
  * Create a page from a template with only the habits the user kept
- * (keys "sectionIndex:habitIndex"). Sections left empty are kept only when the
- * template has no habits at all (e.g. Medicine).
+ * (keys "sectionIndex:habitIndex"). A section goes when all its habits were taken out, not
+ * when the template has it empty.
  */
 export async function applyTemplate(template: Template, keep: Set<string>): Promise<Page | null> {
   const now = nowISO();
   const { name, emoji, color } = template;
   const page = newPage({ name, emoji, color, order: nextOrder(pages.value) }, now);
-  const isEmpty = template.sections.every((s) => s.habits.length === 0);
   const kept = template.sections
     .map((ts, si) => ({ ts, habits: ts.habits.filter((_, hi) => keep.has(`${si}:${hi}`)) }))
-    .filter((k) => k.habits.length > 0 || isEmpty);
+    .filter((k) => k.habits.length > 0 || k.ts.habits.length === 0);
   if (kept.length === 0)
     kept.push({ ts: { name: GENERAL_SECTION, emoji: "", habits: [] }, habits: [] });
   const { dayParts } = settings.value;
@@ -483,9 +484,37 @@ export async function applyTemplate(template: Template, keep: Set<string>): Prom
   return page;
 }
 
+/** Keeps a page's sections and habits as a template, listed under Templates. */
+export function savePageAsTemplate(page: Page): Promise<boolean> {
+  const { templates, dayParts } = settings.value;
+  const template = toTemplate(
+    page,
+    sectionsByPage.value.get(page.id) ?? [],
+    [...habits.value].sort((a, b) => a.order - b.order),
+    (h) => planOn(h, today.value),
+    dayParts,
+  );
+  return commitWithUndo(
+    [{ type: "settings", patch: { templates: [...templates, template] } }],
+    `Saved “${page.name}” under Templates.`,
+  );
+}
+
+export const deleteTemplate = (template: Template): Promise<boolean> =>
+  commitWithUndo(
+    [
+      {
+        type: "settings",
+        patch: { templates: settings.value.templates.filter((t) => t.id !== template.id) },
+      },
+    ],
+    `Deleted the “${template.name}” template.`,
+  );
+
 /** Delete a part of the day. Habits planned in it keep its hours. */
 export function deletePart(part: DayPart): Promise<boolean> {
   const uses = (time?: HabitTime) => time?.kind === "part" && time.partId === part.id;
+  const { newHabit } = settings.value;
   const hours: HabitTime = { kind: "window", start: part.start, end: part.end };
   const updatedAt = nowISO();
   return commitWithUndo(
@@ -504,7 +533,12 @@ export function deletePart(part: DayPart): Promise<boolean> {
         .map((s) => put.section({ ...s, defaults: { ...s.defaults, time: hours }, updatedAt })),
       {
         type: "settings",
-        patch: { dayParts: settings.value.dayParts.filter((p) => p.id !== part.id) },
+        patch: {
+          dayParts: settings.value.dayParts.filter((p) => p.id !== part.id),
+          ...(uses(newHabit.plan.time) && {
+            newHabit: { ...newHabit, plan: { ...newHabit.plan, time: hours } },
+          }),
+        },
       },
     ],
     `Deleted “${part.name}”.`,

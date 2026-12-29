@@ -1,5 +1,4 @@
 import { useState } from "preact/hooks";
-import { back } from "../app/router";
 import { cleanName, newId } from "../domain/factory";
 import type { DayPart } from "../domain/types";
 import { deletePart } from "../state/actions";
@@ -7,6 +6,7 @@ import { saveSettings, settings } from "../state/app";
 import { EmojiField, NameField } from "../ui/fields";
 import { Icon } from "../ui/Icon";
 import { TimeInput } from "../ui/planFields";
+import { SubPage } from "../ui/SubPage";
 
 /** The parts of the day a habit can be planned in (PRODUCT §11). Every change saves itself. */
 export default function Parts() {
@@ -15,13 +15,7 @@ export default function Parts() {
   const change = (id: string, patch: Partial<DayPart>) =>
     save(parts.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   return (
-    <div class="menu">
-      <header class="sub-head">
-        <button type="button" class="icon-btn" aria-label="Back" onClick={() => back("#/menu")}>
-          <Icon name="back" />
-        </button>
-        <h1 class="page-heading">Parts of the day</h1>
-      </header>
+    <SubPage title="Parts of the day">
       <p class="muted">
         A habit planned for a part is due while that part lasts. Changes here move those habits too.
       </p>
@@ -57,7 +51,7 @@ export default function Parts() {
       >
         <Icon name="plus" size={18} /> Add a part
       </button>
-    </div>
+    </SubPage>
   );
 }
 
