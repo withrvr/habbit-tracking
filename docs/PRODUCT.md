@@ -382,8 +382,9 @@ ticks (editable).
 - **Settings only** and **Template** (a page with its sections and habits, no ticks)
   use the same format.
 - **Automatic backup (ADR-011):** choose a folder once (on Windows, for example inside
-  OneDrive). After every change the app writes `habits-auto-backup-YYYY-MM-DD.json`
-  there by itself and keeps the last 30 days. If the browser needs permission again
+  OneDrive). After every change the app writes
+  `habits-auto-backup-YYYY-MM-DD-<id>.json` there by itself and keeps the last 30
+  days. The id is per install, so a new install never overwrites older backups. If the browser needs permission again
   after a restart, Today shows **Resume**. Today suggests turning it on until it is on
   or "Not now" is tapped (asked again after 14 days).
 - **Saving is automatic:** every tick and edit is stored on the device at once; there

@@ -18,6 +18,8 @@ export interface Meta {
   persistAsked?: boolean;
   /** The folder chosen for automatic backups. Never part of a backup file. */
   backupFolder?: FileSystemDirectoryHandle;
+  /** Random id in this install's automatic backup file names. */
+  backupInstallId?: string;
   /** When "Not now" was tapped on the automatic backup suggestion. */
   backupNudgeDismissedAt?: string;
 }

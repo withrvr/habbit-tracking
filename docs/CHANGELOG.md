@@ -15,6 +15,11 @@ builds.
   skips the HTTP cache.
 - A release that changes only `index.html`, the manifest or an icon now reaches
   installed apps. Before, `sw.js` stayed identical, so browsers saw no update.
+- Automatic backup no longer overwrites another install's file for the same day. File
+  names now end in an id for the install, so a backup made before the browser's data
+  was cleared, or by another browser using the same folder, is kept.
+- A failure while removing old automatic backups no longer reports the backup itself
+  as failed.
 - GitHub Pages was publishing the repository root, so the live site loaded
   `/src/main.tsx`, got a 404, and stayed blank. The deploy workflow now has
   permission to configure Pages and refuses to publish anything except the Vite

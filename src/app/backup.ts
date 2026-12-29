@@ -109,6 +109,27 @@ async function permission(folder: FileSystemDirectoryHandle, ask: boolean) {
   return folder.queryPermission ? folder.queryPermission(desc) : "granted";
 }
 
+async function installId(): Promise<string> {
+  const known = meta.value.backupInstallId;
+  if (known) return known;
+  const id = crypto.randomUUID().slice(0, 8);
+  await updateMeta({ backupInstallId: id });
+  return id;
+}
+
+/** Housekeeping only: the backup is already saved, so a failure here is not a failed backup. */
+async function prune(folder: FileSystemDirectoryHandle, id: string): Promise<void> {
+  try {
+    const names: string[] = [];
+    for await (const name of (folder as unknown as { keys(): AsyncIterable<string> }).keys()) {
+      names.push(name);
+    }
+    for (const old of autoBackupsToPrune(names, id)) await folder.removeEntry(old);
+  } catch (err) {
+    console.warn("Old automatic backups were not removed", err);
+  }
+}
+
 /** Writes today's file and prunes old ones. Only data changes cause a write. */
 async function writeNow(): Promise<void> {
   const folder = meta.value.backupFolder;
@@ -120,17 +141,16 @@ async function writeNow(): Promise<void> {
     }
     const fingerprint = dataFingerprint();
     if (fingerprint !== written) {
-      const file = await folder.getFileHandle(autoBackupFileName(today.value), { create: true });
+      const id = await installId();
+      const file = await folder.getFileHandle(autoBackupFileName(today.value, id), {
+        create: true,
+      });
       const out = await file.createWritable();
       await out.write(backupJson());
       await out.close();
       written = fingerprint;
       localStorage.setItem(LAST_KEY, new Date().toISOString());
-      const names: string[] = [];
-      for await (const name of (folder as unknown as { keys(): AsyncIterable<string> }).keys()) {
-        names.push(name);
-      }
-      for (const old of autoBackupsToPrune(names)) await folder.removeEntry(old);
+      await prune(folder, id);
     }
     autoBackup.value = { state: "on", folder: folder.name, lastAt: localStorage.getItem(LAST_KEY) };
   } catch (err) {

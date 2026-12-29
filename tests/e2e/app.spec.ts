@@ -193,9 +193,59 @@ test("automatic backup writes a file to the chosen folder after a tick", async (
     .poll(async () => (await read())?.data.entries.length ?? 0, { timeout: 8000 })
     .toBe(1);
   const saved = await read();
-  expect(saved?.name).toMatch(/^habits-auto-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  expect(saved?.name).toMatch(/^habits-auto-backup-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.json$/);
   expect(saved?.data.habits[0].name).toBe("Walk");
 
   await page.getByRole("link", { name: "Menu" }).click();
   await expect(page.getByRole("heading", { name: "Automatic backup: on" })).toBeVisible();
+});
+
+test("a fresh install never overwrites the backup an earlier one left in the folder", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    (
+      window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }
+    ).showDirectoryPicker = async () => {
+      const root = await navigator.storage.getDirectory();
+      return root.getDirectoryHandle("picked", { create: true });
+    };
+  });
+  const addAndBackUp = async (name: string) => {
+    await page.goto("./");
+    await page.getByRole("button", { name: /Add my first habit/ }).click();
+    await page.getByLabel("Name").fill(name);
+    await page.getByRole("button", { name: "Add", exact: true }).click();
+    await page.getByRole("button", { name: "Turn on", exact: true }).click();
+    await expect(page.getByText(/Automatic backup is on/)).toBeVisible();
+  };
+  await addAndBackUp("Before the wipe");
+
+  // The browser's data is cleared: the case backups exist for. The folder survives.
+  await page.goto("./icons/icon.svg");
+  await page.evaluate(async () => {
+    localStorage.clear();
+    for (const { name } of await indexedDB.databases()) {
+      if (!name) continue;
+      await new Promise((done, fail) => {
+        const req = indexedDB.deleteDatabase(name);
+        req.onsuccess = done;
+        req.onerror = fail;
+      });
+    }
+  });
+  await addAndBackUp("After the wipe");
+
+  const saved = await page.evaluate(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("picked");
+    const names: string[] = [];
+    for await (const file of (
+      dir as unknown as { values(): AsyncIterable<FileSystemFileHandle> }
+    ).values()) {
+      const backup = JSON.parse(await (await file.getFile()).text());
+      names.push(...backup.habits.map((h: { name: string }) => h.name));
+    }
+    return names.sort();
+  });
+  expect(saved).toEqual(["After the wipe", "Before the wipe"]);
 });
