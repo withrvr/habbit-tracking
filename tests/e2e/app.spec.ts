@@ -100,8 +100,18 @@ test("closing the new-habit shortcut returns to today", async ({ page }) => {
 
 test("template back stays in the app when templates was opened directly", async ({ page }) => {
   await page.goto("./#/templates");
-  await page.getByRole("button", { name: "Back" }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
+});
+
+test("browser back after leaving templates does not reopen templates", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("link", { name: "Menu" }).click();
+  await page.getByRole("button", { name: /Add a page from a template/ }).click();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Add a page from a template" })).toHaveCount(0);
 });
 
 test("adding from All preselects a page and section", async ({ page }) => {

@@ -31,8 +31,12 @@ export const route = signal<Route>(
   parseRoute(typeof location === "undefined" ? "" : location.hash),
 );
 
+/** True after this document has changed hash, so Back can return to the previous screen. */
+let movedInsideApp = false;
+
 if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
+    movedInsideApp = true;
     route.value = parseRoute(location.hash);
   });
 }
@@ -44,6 +48,15 @@ export function go(hash: string, replace = false): void {
   } else {
     location.hash = hash;
   }
+}
+
+/**
+ * Leave the current screen. A visit that already moved inside the app goes back
+ * in history. A screen opened as the first page replaces itself with `fallback`.
+ */
+export function back(fallback: string): void {
+  if (movedInsideApp) history.back();
+  else go(fallback, true);
 }
 
 export const dayHash = (date: ISODate, today: ISODate) =>
