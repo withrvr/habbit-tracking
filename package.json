@@ -15,7 +15,8 @@
     "test": "vitest run",
     "check": "biome check . && npm run typecheck && vitest run",
     "e2e": "playwright test",
-    "size": "size-limit"
+    "size": "size-limit",
+    "check:pages": "node scripts/check-pages-build.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.11.4",

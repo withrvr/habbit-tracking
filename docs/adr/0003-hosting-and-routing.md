@@ -23,6 +23,10 @@ notifications), no server, and no cost.
 ## Consequences
 
 - Repository setting needed once: Settings → Pages → Source → GitHub Actions.
+  Deploying from the `master` branch publishes the unbuilt root `index.html`,
+  which loads `/src/main.tsx` and leaves the site blank.
+- The Pages workflow needs `pages: write` so `actions/configure-pages` can read
+  the site. `contents: read` alone fails with "Resource not accessible".
 - Every merge to `master` is a release to the live site, so `master` is
   protected (ADR-008).
 - GitHub Pages cannot set custom headers (no COOP/COEP), which is one more
@@ -34,3 +38,7 @@ notifications), no server, and no cost.
   Vite plugin. `vite-plugin-pwa` pulls in `workbox-build`, which brought moderate
   `npm audit` findings (glob/minimatch) and many dependencies for a job that needs a
   file list and about 60 lines of worker code.
+- 2026-12-29: the first Actions deploy failed because the build job could not
+  read the Pages site, and Pages was later set to publish `master` `/`. The live
+  site then served the source `index.html` and stayed blank. The workflow now
+  grants Pages permission and checks that `dist/` is the production build.

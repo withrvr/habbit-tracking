@@ -29,6 +29,8 @@ jobs:
         run: npm run check
       - name: Build
         run: npm run build
+      - name: Check the GitHub Pages build
+        run: node scripts/check-pages-build.mjs
       - name: Bundle budget
         run: npm run size
       - name: Install Chromium

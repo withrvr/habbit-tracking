@@ -7,6 +7,13 @@ builds.
 
 ## Unreleased
 
+### Fixed
+
+- GitHub Pages was publishing the repository root, so the live site loaded
+  `/src/main.tsx`, got a 404, and stayed blank. The deploy workflow now has
+  permission to configure Pages and refuses to publish anything except the Vite
+  build. Settings → Pages → Source must be **GitHub Actions**.
+
 ## 0.1.0 - 2026-12-07
 
 First usable version, live on GitHub Pages.
