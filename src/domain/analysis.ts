@@ -46,8 +46,8 @@ export interface PlanPoint {
 
 /**
  * The points each day would bring if everything went as planned, next to those it brought.
- * A week or month goal is spread evenly over the days it is tracked on, and any day done
- * counts toward it.
+ * A week or month goal is spread evenly over the days it is tracked on and not skipped, and
+ * any day done counts toward it.
  */
 export function planSeries(
   habits: Habit[],
@@ -56,14 +56,16 @@ export function planSeries(
   getEntry: GetEntry,
 ): PlanPoint[] {
   const perDay = new Map<string, number>();
-  /** The part of a done day that the goal asks for on each tracked day. */
+  const isOpen = (habit: Habit, date: ISODate) =>
+    isTrackedOn(habit, date) && !getEntry(habit.id, date)?.skipped;
+  /** The part of a done day that the goal asks for on each day that was not skipped. */
   const spread = (habit: Habit, date: ISODate, scope: Scope) => {
     const key = `${habit.id}|${periodOf(scope, date)}`;
     let share = perDay.get(key);
     if (share === undefined) {
       const period = periodDates(scope, periodOf(scope, date));
-      const tracked = period.filter((d) => isTrackedOn(habit, d)).length;
-      share = targetOver(habit, period, getEntry) / Math.max(1, tracked);
+      const open = period.filter((d) => isOpen(habit, d)).length;
+      share = targetOver(habit, period, getEntry) / Math.max(1, open);
       perDay.set(key, share);
     }
     return share;
@@ -78,7 +80,7 @@ export function planSeries(
       if (goal.period === "day") {
         if (value === null || !isPlannedOn(habit, date)) continue;
         plan += points;
-      } else if (isTrackedOn(habit, date)) plan += points * spread(habit, date, goal.period);
+      } else if (isOpen(habit, date)) plan += points * spread(habit, date, goal.period);
       actual += points * (value ?? 0);
     }
     return { date, plan, actual: date <= today ? actual : null };

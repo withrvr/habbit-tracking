@@ -177,6 +177,16 @@ it("a change is relative to what it was", () => {
   expect(change(null, 50)).toMatchObject({ way: "none" });
 });
 
+it("a skipped day has no share of a weekly goal, the others carry it", () => {
+  const habit = make("read", { goal: { period: "week", target: 3 } });
+  const skipped = (id: string, date: ISODate): Entry | undefined =>
+    date === "2026-12-01"
+      ? { habitId: id, date, count: 0, skipped: true, doneAt: [], updatedAt: NOW }
+      : undefined;
+  const plan = planSeries([habit], LAST, TODAY, skipped).map((p) => p.plan);
+  expect(plan).toEqual([0.5, 0, 0.5, 0.5, 0.5, 0.5, 0.5]);
+});
+
 it("the plan follows points that change in the middle of a week", () => {
   const base = make("read", { goal: { period: "week", target: 7 } });
   const first = base.plan[0];

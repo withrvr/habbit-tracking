@@ -264,3 +264,10 @@ test("the year scrolls along with the keyboard", async ({ page }) => {
   for (let i = 0; i < 30; i++) await page.keyboard.press("ArrowLeft");
   await expect(active).toBeInViewport();
 });
+
+test("every address of the stats offers a first habit when there is none", async ({ page }) => {
+  for (const hash of ["stats", "compare/week/week-1", "stats/habit/gone"]) {
+    await page.goto(`./#/${hash}`);
+    await expect(page.getByRole("heading", { name: "Let's build your day" })).toBeVisible();
+  }
+});

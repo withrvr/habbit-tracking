@@ -15,6 +15,7 @@ import { score, streak } from "../state/scores";
 import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 import { StreakRuns } from "../ui/StreakRuns";
+import { Onboarding } from "./Onboarding";
 import { pastDays, YearMap } from "./Stats";
 import { ChangeMark } from "./stats/ChangeMark";
 import { PeriodBars, ScoreChart, WeekdayBars } from "./stats/charts";
@@ -23,6 +24,7 @@ import { Tiles } from "./stats/Tiles";
 
 /** Everything about one habit (PRODUCT §13.4). */
 export default function HabitStats(props: { id: string; range: string }) {
+  if (habits.value.length === 0) return <Onboarding />;
   const habit = habits.value.find((h) => h.id === props.id);
   const { key, range } = rangeOr(props.range, "30d");
   const now = today.value;
