@@ -13,6 +13,17 @@ builds.
   `/src/main.tsx`, got a 404, and stayed blank. The deploy workflow now has
   permission to configure Pages and refuses to publish anything except the Vite
   build. Settings → Pages → Source must be **GitHub Actions**.
+- The first production visit no longer reloads itself when the service worker
+  takes control. **Reload** on a later update still loads the new version in that
+  same visit.
+- Closing the **New habit** shortcut returns to Today. Back from Templates opens
+  Menu even when Templates was the first page, including after a later visit
+  returns to that first page, and the browser Back button does not reopen
+  Templates.
+- **New habit** from All, and from `#/new`, preselects a page and section.
+- A page with no habits can still be downloaded as a backup.
+- Menu shows the local day of the last manual backup.
+- `lookbook/` holds phone, tablet, and desktop screenshots of every current screen.
 
 ## 0.1.0 - 2026-12-07
 

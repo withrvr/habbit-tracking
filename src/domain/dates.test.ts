@@ -15,6 +15,13 @@ describe("dates", () => {
     expect(toISODate(new Date(2026, 0, 1, 0, 0))).toBe("2026-01-01");
   });
 
+  it("reads the local day of a UTC instant, not the UTC date prefix", () => {
+    const instant = new Date("2026-12-30T04:00:00.000Z");
+    expect(toISODate(instant)).toBe(
+      `${instant.getFullYear()}-${String(instant.getMonth() + 1).padStart(2, "0")}-${String(instant.getDate()).padStart(2, "0")}`,
+    );
+  });
+
   it("adds days across month, year and leap-day boundaries", () => {
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
     expect(addDays("2028-02-28", 1)).toBe("2028-02-29");

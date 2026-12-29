@@ -5,7 +5,7 @@ import { Toasts } from "../ui/Toasts";
 import { Menu } from "../views/Menu";
 import { TemplateList } from "../views/Templates";
 import { Today } from "../views/Today";
-import { go, route } from "./router";
+import { back, go, route } from "./router";
 
 export function App() {
   // Ask the browser to protect storage once there is something worth keeping.
@@ -35,7 +35,7 @@ export function App() {
     view = (
       <div class="menu">
         <header class="sub-head">
-          <button type="button" class="icon-btn" aria-label="Back" onClick={() => history.back()}>
+          <button type="button" class="icon-btn" aria-label="Back" onClick={() => back("#/menu")}>
             <Icon name="back" />
           </button>
           <h1 class="page-heading">Add a page from a template</h1>

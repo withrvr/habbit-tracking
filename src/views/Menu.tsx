@@ -10,7 +10,7 @@ import {
 } from "../app/backup";
 import { install, installed, installPrompt } from "../app/pwa";
 import { go } from "../app/router";
-import { formatLong } from "../domain/dates";
+import { formatLong, toISODate } from "../domain/dates";
 import type { Theme } from "../domain/types";
 import {
   activePages,
@@ -38,6 +38,8 @@ export function Menu() {
   const canShare = canShareFiles();
   const last = meta.value.lastBackupAt;
   const habitTotal = habits.value.filter((h) => h.archivedAt === null).length;
+  const canBackup = activePages.value.length > 0 || habitTotal > 0;
+  const localDay = (iso: string) => toISODate(new Date(iso));
 
   return (
     <div class="menu">
@@ -92,14 +94,14 @@ export function Menu() {
         <AutoBackupPanel />
         <h3 class="sub-title">Backup file by hand</h3>
         <p class="small muted">
-          Last saved by hand: {last ? formatLong(last.slice(0, 10)) : "never"}.
+          Last saved by hand: {last ? formatLong(localDay(last)) : "never"}.
         </p>
         <div class="actions start">
           <button
             type="button"
             class="btn"
             onClick={() => void downloadBackup()}
-            disabled={habitTotal === 0}
+            disabled={!canBackup}
           >
             <Icon name="download" size={18} /> Download backup
           </button>
@@ -108,7 +110,7 @@ export function Menu() {
               type="button"
               class="btn"
               onClick={() => void shareBackup()}
-              disabled={habitTotal === 0}
+              disabled={!canBackup}
             >
               <Icon name="share" size={18} /> Share…
             </button>
@@ -186,7 +188,7 @@ function timeAgo(iso: string | null): string {
   if (min < 60) return `${min} min ago`;
   const h = Math.round(min / 60);
   if (h < 24) return `${h} h ago`;
-  return formatLong(iso.slice(0, 10));
+  return formatLong(toISODate(new Date(iso)));
 }
 
 function AutoBackupPanel() {
