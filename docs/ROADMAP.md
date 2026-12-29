@@ -49,7 +49,7 @@ stays on the device, and one file backs it all up.
 | 0.2.0 | Pages, sections, weekdays and habit management | done |
 | 0.3.0 | Grids, calendar, notes and one-day to-dos | done |
 | 0.4.0 | Time, doses, goals and streaks | done |
-| 0.5.0 | Settings, backup and templates | 2–3 days |
+| 0.5.0 | Settings, backup and templates | done |
 | 0.6.0 | Stats, plan line and compare | 4 days |
 | 0.7.0 | Browser reminders and reports | 2 days |
 | 0.8.0 | Print and share | 2 days |
@@ -82,7 +82,7 @@ Windows as the only targets, and the PR-only flow into `master`.
   and next day, swipe, date picker, page chips with done/planned.
 - Added so the owner can use it from day one: long-press opens a basic **edit sheet**
   (rename, emoji, colour, section, "Tracked from" date) with **delete + Undo**, and a
-  **JSON backup** download or share from Menu (import arrives in 0.5.0).
+  **JSON backup** download or share from Menu (import came in 0.5.0).
 - **Automatic backup to a folder** on Android and Windows (ADR-011), brought forward
   from 0.5.0: pick a folder once, then every change is written there with no taps.
 - IndexedDB `Store`, `storage.persist()`, schema version 1 with pages and plan versions
@@ -144,7 +144,8 @@ skipped and non-planned days.
 
 ## 0.5.0: Settings, backup and templates
 
-- Schema-driven Settings (all groups in PRODUCT §16).
+- Schema-driven Settings (the groups of PRODUCT §16 that exist by now), with accents and a
+  simple look (#15).
 - Export and import (full, settings only, template) with preview, Replace or Merge,
   and an automatic backup before Replace.
 - Save a page as a template; more template packs.

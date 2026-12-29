@@ -29,6 +29,7 @@ browser profile is a valid start, because the app creates its database on first 
 ```bash
 node scripts/drive.mjs --out <dir> "#/today" "#/menu"
 node scripts/drive.mjs --viewport desktop --theme dark --now 2026-12-09T18:30 "#/today"
+node scripts/drive.mjs --settings '{"look":"simple","accent":"teal"}' "#/today" "#/week"
 npm run e2e -- --trace off                       # every flow, phone and desktop
 npm run e2e -- --trace off -g "drag"             # one flow
 ```

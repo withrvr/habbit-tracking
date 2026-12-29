@@ -5,6 +5,34 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.5.0 - 2026-12-29
+
+### Added
+
+- **Settings**: week start, when the day ends, 12 or 24-hour clock, future days, hold time,
+  vibration, swiping, delete confirmations, on-time and good-day limits, and what a new habit
+  starts with.
+- **Looks**: ten accent colours, compact rows, round tick boxes, no emoji, shaded weekends,
+  and a **simple** look that is flat and quiet (#15).
+- **Import** of a backup, an automatic backup, settings or a template. You see what is in the
+  file and what is wrong with it before anything changes, then choose **Merge** or **Replace
+  everything**. Replacing first saves a backup of what is there, and both can be undone.
+- **Your own templates**: save any page as one, use it again, or save it as a file for someone
+  else. Five more ready-made pages: office day, better sleep, chores, calm mind and money.
+- **Backup and data** screen: settings-only files, storage status and **Erase everything**.
+- A reminder to back up every 14 days where automatic backup is off.
+
+### Changed
+
+- Backup moved from the Menu to its own screen, and the first screen offers to open a backup
+  file.
+- The theme is chosen in Settings; the sun and moon button on each day still switches it.
+- The date title no longer names the weekday twice.
+
+### Fixed
+
+- On a computer the week grid fits its card: no blank strip on the right.
+
 ## 0.4.0 - 2026-12-29
 
 ### Added

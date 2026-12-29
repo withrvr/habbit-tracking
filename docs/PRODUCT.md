@@ -82,7 +82,6 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
 │   💊 Medicine (empty, add yours) ›│
 │   📚 Study & DSA (5)          ›   │
 │   ☀ Morning routine (6)      ›   │
-│   📂 Import a backup file     ›   │
 └──────────────────────────────────┘
 ```
 
@@ -379,14 +378,15 @@ ticks (editable).
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (system / light / dark), accent colour, density, cell shape, show emoji, weekend tint |
-| Calendar | Week starts on, day boundary hour, 12 h / 24 h, week numbers, allow ticking future days |
+| Appearance | Theme (system / light / dark), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
+| Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
 | Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, test notification |
+| Backup | The backup reminder: after 7, 14 or 30 days, or never |
 | Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold, show plan line by default |
-| Data | Export everything, export settings, save a page as a template, import, backup reminder, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, reset settings, erase all data |
+| Backup and data (a screen of its own) | Export everything, export settings, import, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, erase all data. Reset settings is at the end of Settings; saving a page as a template is in the page's menu |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
 
 ---
@@ -398,10 +398,19 @@ ticks (editable).
   sheet or downloaded on Windows.
 - **Import:** validate → preview ("3 pages, 24 habits, 4 sections, 340 ticks, 5 notes")
   → **Replace all** or **Merge** (by `id`, newer `updatedAt` wins) → one transaction.
-  A backup is exported automatically before Replace. Problems are listed in plain
-  words; nothing is dropped silently.
+  A backup is exported automatically before Replace, and both offer Undo. Problems are
+  listed in plain words with how many records they touch; nothing is dropped silently. A
+  value that does not fit is changed or left out, and counted too. A merge keeps the settings
+  of this device and adds the parts of the day and templates it does not have; what was
+  deleted here since the file was made comes back. A new phone can start from a backup file: the
+  first screen offers it.
+- Importing **settings only** never removes templates or parts of the day made here.
 - **Settings only** and **Template** (a page with its sections and habits, no ticks)
-  use the same format.
+  use the same format. Your templates are listed above the ready-made ones, can be saved as
+  a file for someone else, and deleted. A template never depends on parts of the day that
+  exist only on your device: it carries their hours.
+- **Backup reminder:** where automatic backup is not possible or was turned down, Today
+  reminds after 14 days without a backup (7, 14, 30 or never in Settings).
 - **Automatic backup (ADR-011):** choose a folder once (on Windows, for example inside
   OneDrive). After every change the app writes
   `habits-auto-backup-YYYY-MM-DD-<id>.json` there by itself and keeps the last 30

@@ -7,7 +7,7 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | First launch | Empty profile, `#/today` | `app.spec.ts` | No habits; add button and templates |
 | Tick a habit | Tap its row in Today | `app.spec.ts` | `aria-pressed="true"` after reload |
 | Change day | Arrows, swipe or the date in the header | `app.spec.ts` | The header and list change; nothing below the header moves |
-| Automatic backup | Menu → Backup | `app.spec.ts` | A dated JSON file in the chosen folder |
+| Automatic backup | Menu → Backup and data; `#/backup` | `app.spec.ts` | A dated JSON file in the chosen folder |
 | Update | "A new version is ready" → Reload | `update.spec.ts` | The new version in Menu → About |
 | Habit menu | Hold a row; right-click or ⋯ with a mouse | `structure.spec.ts` | The sheet named after the habit |
 | Drag a habit or section | Hold, then move; ⋮⋮ with a mouse; Alt+↑/↓ | `structure.spec.ts` | New order after a reload |
@@ -24,3 +24,8 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Weekly and monthly goals | Habit form → More | `times.spec.ts` | "1 of 4 this week"; free days are lighter in the grid |
 | Streaks | Badge in Today and the grid; habit menu → Streak history | `times.spec.ts` | Grows with a tick; every run with its dates |
 | Parts of the day | Menu → Parts of the day; `#/parts` | `times.spec.ts` | Habits of that part follow its hours |
+| Settings | Menu → Settings; `#/settings` | `settings.spec.ts` | The change is there after a reload; looks are attributes on `<html>` |
+| Import | Backup and data → Choose a file | `settings.spec.ts` | Preview, then the file's habits; Undo brings the old ones back |
+| Erase and restore | Backup and data → Erase…; first screen → I have a backup file | `settings.spec.ts` | An export after the import equals the one before |
+| Your templates | Page menu → Save as a template; `#/templates` | `settings.spec.ts` | Under "Your templates" |
+| Backup reminder | Today, 14 days after the last backup, automatic backup off | `settings.spec.ts` | "Last backup: 14 days ago." |

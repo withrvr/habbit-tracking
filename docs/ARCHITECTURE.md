@@ -133,11 +133,25 @@ is committed at once, without reading first, and survives closing the app that i
 
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB
-transaction. `BroadcastChannel('habits')` tells other tabs and the service worker
+transaction. `BroadcastChannel('habit-tracker')` tells other tabs and the service worker
 to reload.
 
-**Migrations:** `meta.schemaVersion` and ordered migration functions. The importer
-runs the same migrations, so old backups always import.
+**Migrations:** `meta.schemaVersion` and ordered migration functions. Import reads
+files of any older version: what a version did not have yet gets its default.
+
+**Settings** are described once, as data, in `domain/settings.ts`: the Settings screen
+draws itself from that list, and import accepts only the values in it. A setting missing in
+the database has its default, so adding one needs no migration.
+
+**Import** (`domain/import.ts`) trusts nothing in a file. Every record is rebuilt field by
+field: text is shortened, numbers and dates are checked, unknown fields are left behind, and
+a record whose page, section or habit is missing is left out and counted in the preview.
+**Merge** compares `updatedAt` per record and the newer one wins, on ties what is here. Replace is a
+`clear` followed by puts in one transaction, and `inverse()` makes both undoable.
+
+**Appearance** settings become attributes on `<html>` (`app/theme.ts`), and `looks.css`
+does the rest. An end-to-end test checks the contrast (4.5 to 1) of every accent, look and
+theme.
 
 ---
 
@@ -157,6 +171,10 @@ runs the same migrations, so old backups always import.
   score uses only its habits.
 - **Bonus:** ticks on non-planned days are counted as bonus and shown, but never
   change the %.
+- **Weeks** are keyed by their ISO week. When they start on Sunday or Saturday, the same key
+  covers the seven days from that day on, so notes and links stay valid.
+- **The day** can end up to 5 hours after midnight. Until then "today" is the day before, and
+  its clock runs on past 24:00.
 - **Goals:** `day` goal → met on a planned day when its value is 1. `week` goal N →
   met when done days ≥ N in the week. `month` goal N → done days ≥ N. In grids, the
   Goal column shows the target for the visible period (planned days for day goals,
@@ -270,7 +288,8 @@ habbit-tracking/
 │  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel
 │  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
-│  │  └─ backup.ts            #   export, validate, migrate, merge, templates
+│  │  ├─ backup.ts import.ts  #   the file format; reading, checking and merging files
+│  │  └─ settings.ts pageTemplate.ts   # every setting as data; a page as a template
 │  ├─ state/                  # app.ts signals and commit/undo; actions.ts what a tap does; sheet.ts
 │  ├─ ui/                     # Sheet, Toast, ActionList, form fields, Icon,
 │  │  │                       #   sortable.ts (hold, drag, drop), lazy.tsx
@@ -279,7 +298,7 @@ habbit-tracking/
 │  │  │                       #   Notes*, Settings*, Templates, Print*, Report*
 │  │  └─ sheets/*             # every bottom sheet
 │  ├─ sw.ts
-│  └─ styles/                 # tokens.css, base.css, print.css
+│  └─ styles/                 # tokens.css, base.css, looks.css, print.css
 ├─ tests/e2e/
 └─ docs/
 ```
