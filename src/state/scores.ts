@@ -39,7 +39,8 @@ function remember<K, V>(map: Map<K, V>, key: K, make: () => V): V {
   return value;
 }
 
-const sharesOf = (habit: Habit): ShareOn => {
+/** What a habit adds on each day. */
+export const sharesOf = (habit: Habit): ShareOn => {
   const { shares } = knownOf(habit);
   return (date) => remember(shares, date, () => shareOf(habit, date, getEntry));
 };
@@ -52,9 +53,8 @@ export const streak = (habit: Habit, upTo: ISODate): Streak =>
     streakOf(habit, upTo, today.value, getEntry),
   );
 
-/** Good days in a row, up to `upTo`. */
-export function goodDays(upTo: ISODate): number {
-  const list = habits.value;
+/** Good days in a row, up to `upTo`, for every habit or for some. */
+export function goodDays(upTo: ISODate, list = habits.value): number {
   const first = [upTo, ...list.map((h) => h.startDate)].sort()[0] ?? upTo;
   return overallStreak(list.map(sharesOf), first, upTo, today.value, settings.value.streakPercent);
 }

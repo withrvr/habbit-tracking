@@ -26,6 +26,12 @@
   --c-amber: #b45309;
   --c-cyan: #0e7490;
 
+  /* Charts: the same whatever the accent, checked for colour blindness and contrast. */
+  --chart-done: #4f46e5;
+  --chart-plan: #047857;
+  --chart-was: #d97706;
+  --good: #047857;
+
   --r-sm: 10px;
   --r: 14px;
   --r-lg: 22px;
@@ -49,5 +55,9 @@
   --danger: #f87171;
   --danger-soft: #3a1d1d;
   --shadow: none;
+  --chart-done: #818cf8;
+  --chart-plan: #10b981;
+  --chart-was: #d97706;
+  --good: #34d399;
   color-scheme: dark;
 }

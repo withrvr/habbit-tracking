@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { formatLong } from "../../domain/dates";
+import { go, habitHash } from "../../app/router";
 import { GENERAL_SECTION } from "../../domain/factory";
 import { daysLabel, isPlannedOn, planOn } from "../../domain/plan";
 import { streakWords } from "../../domain/streaks";
@@ -29,6 +29,7 @@ import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
 import { Sheet } from "../../ui/Sheet";
+import { StreakRuns } from "../../ui/StreakRuns";
 
 /** Long-press on a habit: everything that can be done to it (PRODUCT §8). */
 export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
@@ -51,21 +52,7 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
   if (step === "streaks")
     return (
       <Sheet title={`Streaks: ${title}`} onClose={closeSheet}>
-        <ul class="runs">
-          {run.runs.toReversed().map((r) => (
-            <li key={r.start} class={r.length === run.best ? "is-best" : ""}>
-              <span>
-                {r.start === r.end
-                  ? formatLong(r.start)
-                  : `${formatLong(r.start)} – ${formatLong(r.end)}`}
-              </span>
-              <strong>
-                🔥 {streakWords(r.length, run.unit)}
-                {r.length === run.best && " (best)"}
-              </strong>
-            </li>
-          ))}
-        </ul>
+        <StreakRuns streak={run} />
       </Sheet>
     );
   return (
@@ -105,6 +92,15 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
               {skipped ? "Do not skip this day" : "Skip this day"}
             </Action>
           )}
+          <Action
+            icon="stats"
+            onClick={() => {
+              closeSheet();
+              go(habitHash(id));
+            }}
+          >
+            Stats
+          </Action>
           {run.runs.length > 0 && (
             <Action icon="streak" onClick={() => setStep("streaks")}>
               Streak history

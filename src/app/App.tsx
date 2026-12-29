@@ -11,6 +11,9 @@ import { Nav } from "./Nav";
 import { go, route } from "./router";
 
 const Grid = lazy(() => import("../views/Grid"));
+const Stats = lazy(() => import("../views/Stats"));
+const HabitStats = lazy(() => import("../views/HabitStats"));
+const Compare = lazy(() => import("../views/Compare"));
 const Notes = lazy(() => import("../views/Notes"));
 const Pages = lazy(() => import("../views/Pages"));
 const Parts = lazy(() => import("../views/Parts"));
@@ -49,6 +52,9 @@ export function App() {
   let view = null;
   if (r.name === "menu") view = <Menu />;
   else if (r.name === "grid") view = <Grid scope={r.scope} periodKey={r.key} />;
+  else if (r.name === "stats") view = <Stats range={r.range} picks={r.picks} />;
+  else if (r.name === "habit") view = <HabitStats key={r.id} id={r.id} range={r.range} />;
+  else if (r.name === "compare") view = <Compare a={r.a} b={r.b} picks={r.picks} />;
   else if (r.name === "notes") view = <Notes />;
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "parts") view = <Parts />;

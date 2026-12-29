@@ -8,6 +8,9 @@ export type Route =
   | { name: "day"; date: ISODate | null } // null = today
   | { name: "new" } // app shortcut: Today with the add-habit sheet open
   | { name: "grid"; scope: GridScope; key: string | null } // null = the current one
+  | { name: "stats"; range: string; picks: string[] }
+  | { name: "habit"; id: string; range: string }
+  | { name: "compare"; a: string; b: string; picks: string[] }
   | { name: "notes" }
   | { name: "menu" }
   | { name: "pages" }
@@ -18,11 +21,21 @@ export type Route =
 
 /**
  * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
- * #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
+ * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
  */
 export function parseRoute(hash: string): Route {
-  const parts = hash.replace(/^#\/?/, "").split("/");
+  const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
+  const parts = path.split("/").map(decode);
+  const params = new URLSearchParams(query);
+  const range = params.get("range") ?? DEFAULT_RANGE;
+  const picks = params.get("show")?.split(",").filter(Boolean) ?? [];
   switch (parts[0]) {
+    case "stats":
+      return parts[1] === "habit" && parts[2]
+        ? { name: "habit", id: parts[2], range }
+        : { name: "stats", range, picks };
+    case "compare":
+      return { name: "compare", a: parts[1] || "week", b: parts[2] || "week-1", picks };
     case "day":
       return parts[1] && isISODate(parts[1])
         ? { name: "day", date: parts[1] }
@@ -45,6 +58,31 @@ export function parseRoute(hash: string): Route {
       return { name: "day", date: null };
   }
 }
+
+/** A hand-typed address may hold a lone "%". */
+function decode(part: string): string {
+  try {
+    return decodeURIComponent(part);
+  } catch {
+    return part;
+  }
+}
+
+export const DEFAULT_RANGE = "30d";
+
+const withQuery = (path: string, range: string | null, picks: string[]) => {
+  const params = [
+    ...(range && range !== DEFAULT_RANGE ? [`range=${encodeURIComponent(range)}`] : []),
+    ...(picks.length > 0 ? [`show=${picks.map(encodeURIComponent).join(",")}`] : []),
+  ];
+  return params.length > 0 ? `${path}?${params.join("&")}` : path;
+};
+
+export const statsHash = (range: string, picks: string[]) => withQuery("#/stats", range, picks);
+export const habitHash = (id: string, range = DEFAULT_RANGE) =>
+  withQuery(`#/stats/habit/${encodeURIComponent(id)}`, range, []);
+export const compareHash = (a: string, b: string, picks: string[]) =>
+  withQuery(`#/compare/${a}/${b}`, null, picks);
 
 export const route = signal<Route>(
   parseRoute(typeof location === "undefined" ? "" : location.hash),
