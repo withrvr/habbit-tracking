@@ -184,7 +184,7 @@ export async function updateHabit(habit: Habit, patch: HabitPatch): Promise<bool
 }
 
 /** Nothing new goes onto an archived page: it would be tracked, but not on any screen. */
-const isOpen = (pageId: string) =>
+const isOpen = (pageId?: string) =>
   pages.value.some((p) => p.id === pageId && p.archivedAt === null);
 
 /** A copy with the same plan, right below the original and without its ticks. */
@@ -227,7 +227,8 @@ export const setArchived = (habit: Habit, archived: boolean) =>
 
 export async function moveHabit(habitId: string, sectionId: string, beforeId: string | null) {
   const section = sections.value.find((s) => s.id === sectionId);
-  if (!section || !isOpen(section.pageId)) return;
+  const from = habits.value.find((h) => h.id === habitId)?.pageId;
+  if (!section || !isOpen(section.pageId) || !isOpen(from)) return;
   const changed = placeHabit(habits.value, habitId, section, beforeId, nowISO());
   if (changed.length) await commit(changed.map(put.habit));
 }
@@ -238,6 +239,7 @@ export async function nudgeHabit(
   direction: -1 | 1,
   shown?: Shown,
 ): Promise<boolean> {
+  if (!isOpen(habits.value.find((h) => h.id === habitId)?.pageId)) return false;
   const changed = stepHabit(habits.value, sections.value, habitId, direction, nowISO(), shown);
   if (changed.length) await commit(changed.map(put.habit));
   return changed.length > 0;
@@ -279,7 +281,7 @@ export async function updateSection(section: Section, patch: Partial<Section>): 
 }
 
 export async function moveSection(sectionId: string, pageId: string, beforeId: string | null) {
-  if (!isOpen(pageId)) return;
+  if (!isOpen(pageId) || !isOpen(sections.value.find((s) => s.id === sectionId)?.pageId)) return;
   const ops = structureOps(
     placeSection(sections.value, habits.value, sectionId, pageId, beforeId, nowISO()),
   );
@@ -291,6 +293,7 @@ export async function nudgeSection(
   direction: -1 | 1,
   shown?: Shown,
 ): Promise<boolean> {
+  if (!isOpen(sections.value.find((s) => s.id === sectionId)?.pageId)) return false;
   const changed = stepSection(sections.value, habits.value, sectionId, direction, nowISO(), shown);
   if (changed.length) await commit(changed.map(put.section));
   return changed.length > 0;

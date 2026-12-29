@@ -1148,6 +1148,11 @@ small {
 
 /* ---- dragging ---------------------------------------------------------------------- */
 
+/* The drag code keeps the row under the finger itself. */
+.is-sorting {
+  overflow-anchor: none;
+}
+
 .is-sorting,
 .is-sorting * {
   cursor: grabbing;

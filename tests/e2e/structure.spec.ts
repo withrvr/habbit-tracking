@@ -339,6 +339,92 @@ test.describe("with a mouse and keyboard", () => {
   });
 });
 
+test("a section that only rests today comes out while a habit is dragged", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const office = data.habits.filter((h) => h.sectionId === "office");
+    for (const h of office) h.plan = h.plan.map((v) => ({ ...v, days: [0] })); // Mondays
+  });
+  await expect(section(page, "Before office")).toHaveCount(0);
+  const wake = row(page, "Wake");
+  const box = await wake.boundingBox();
+  if (!box) throw new Error("not visible");
+  const p = await pointer(page);
+  await p.down({ x: box.x + 60, y: box.y + 20 });
+  await page.waitForTimeout(600);
+  await p.move({ x: box.x + 60, y: box.y + 60 });
+  const empty = page.getByRole("button", { name: "Nothing planned today." });
+  await expect(empty).toBeVisible();
+  const to = await empty.boundingBox();
+  if (!to) throw new Error("not visible");
+  await p.move({ x: box.x + 60, y: to.y + 4 });
+  await page.waitForTimeout(60);
+  await p.up();
+  await expect(section(page, "Before office")).toBeVisible();
+  expect(await layout(page)).toContain("Before office: Wake");
+});
+
+test("a row stays under the finger when places to drop appear above it", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const morning = data.habits.filter((h) => h.sectionId === "morning");
+    for (const h of morning) h.plan = h.plan.map((v) => ({ ...v, days: [0] }));
+  });
+  const sleep = row(page, "Sleep");
+  await sleep.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  const box = await sleep.boundingBox();
+  if (!box) throw new Error("not visible");
+  const before = await layout(page);
+  const p = await pointer(page);
+  await p.down({ x: box.x + 60, y: box.y + 20 });
+  await page.waitForTimeout(600);
+  await p.move({ x: box.x + 60, y: box.y + 32 });
+  await expect(section(page, "Morning")).toHaveCount(1);
+  await page.waitForTimeout(60);
+  const now = await page.locator(".habit-list .is-lifted").first().boundingBox();
+  expect(Math.abs((now?.y ?? 0) - box.y)).toBeLessThan(3);
+  await p.up();
+  await expect(section(page, "Morning")).toHaveCount(0);
+  expect(await layout(page)).toEqual(before);
+});
+
+test("a tall section shows where it goes as soon as it moves", async ({ page }) => {
+  await openDemo(page);
+  const head = section(page, "Morning");
+  const box = await head.boundingBox();
+  if (!box) throw new Error("not visible");
+  const p = await pointer(page);
+  await p.down({ x: box.x + 60, y: box.y + 20 });
+  await page.waitForTimeout(600);
+  await p.move({ x: box.x + 60, y: box.y + 110 });
+  await expect(page.locator(".drop-line")).toBeVisible();
+  await p.up();
+  expect((await layout(page))[0]).toBe("Morning: Wake, Black coffee, Walk 30 minutes");
+});
+
+test("no page's Not today takes a drop in the All view", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const read = data.habits.find((h) => h.id === "read");
+    if (read) read.plan = read.plan.map((v) => ({ ...v, days: [0] }));
+  });
+  await page.getByRole("button", { name: "All", exact: true }).click();
+  const second = section(page, "Not today").nth(1);
+  const before = await layout(page);
+  await drag(page, row(page, "Sleep"), second, "below");
+  expect(await layout(page)).toEqual(before);
+});
+
+test("a rest day keeps its look after the habits are archived", async ({ page }) => {
+  await openDemo(page, (data) => {
+    for (const h of data.habits.filter((h) => h.sectionId === "office")) {
+      h.plan = h.plan.map((v) => ({ ...v, days: [0] }));
+      h.archivedAt = "2026-12-09";
+    }
+  });
+  await page.goto("./#/day/2026-12-08");
+  await expect(section(page, "Not today")).toBeVisible();
+  await expect(section(page, "Before office")).toHaveCount(0);
+  await expect(page.getByText("Tap to add a habit")).toHaveCount(0);
+});
+
 test("Escape cancels a drag", async ({ page, isMobile }) => {
   test.skip(isMobile, "needs a keyboard");
   await openDemo(page);
@@ -374,6 +460,19 @@ test.describe("an archived page, seen on a day when it was in use", () => {
     await hold(page, gym.locator(".habit-row").first());
     await expect(page.getByRole("button", { name: "Restore page" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
+  });
+
+  test("gives nothing away: its rows cannot be dragged out", async ({ page }) => {
+    const gym = page.getByRole("region", { name: "Gym" });
+    const before = await layout(page);
+    const rows = await gym.locator(".habit-name").allTextContents();
+    await drag(page, gym.locator(".habit-row").last(), row(page, "Metformin"), "below");
+    // It stays put and offers the page's menu, like any hold there.
+    await expect(page.getByRole("button", { name: "Restore page" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    expect(await layout(page)).toEqual(before);
+    await gym.locator(".habit-row").first().press("Alt+ArrowDown");
+    expect(await gym.locator(".habit-name").allTextContents()).toEqual(rows);
   });
 
   test("restores only what was archived with it", async ({ page }) => {

@@ -12,7 +12,8 @@ import { useEffect, useRef } from "preact/hooks";
  * it will land. Positions are read from the page itself, so scrolling needs no bookkeeping.
  */
 
-export type SortItem = { kind: "habit" | "section" | "page"; id: string };
+/** A `fixed` item has a menu but cannot be dragged. */
+export type SortItem = { kind: "habit" | "section" | "page"; id: string; fixed?: boolean };
 
 export interface DropTarget {
   /** The section a habit lands in, or the page a section lands in. */
@@ -84,14 +85,18 @@ const holds = (el: Element | null, y: number) => {
   return box !== undefined && y >= box.top && y <= box.bottom;
 };
 
-/** Null while over the row being dragged or a place nothing can be put: then it stays put. */
+/**
+ * Null while over the row being dragged or a place nothing can be put: then it stays put.
+ * A section counts as its header only, so a tall one shows where it goes as soon as it moves.
+ */
 function findTarget(
   root: HTMLElement,
   source: HTMLElement,
   item: SortItem,
   y: number,
 ): DropTarget | null {
-  if (holds(source, y) || holds(root.querySelector("[data-sort-none]"), y)) return null;
+  const own = item.kind === "section" ? source.querySelector(".section-head") : source;
+  if (holds(own, y) || all(root, "[data-sort-none]").some((el) => holds(el, y))) return null;
   let best: Slot | null = null;
   for (const slot of SLOTS[item.kind](root)) {
     if (!best || Math.abs(slot.y - y) < Math.abs(best.y - y)) best = slot;
@@ -189,7 +194,11 @@ export function useSortable(options: Options) {
       document.body.append(copy);
       document.documentElement.classList.add("is-sorting");
       dragging.value = { item, target: null };
-      frame = requestAnimationFrame(tick);
+      frame = requestAnimationFrame(() => {
+        // Places to drop may have appeared above: keep the row under the finger.
+        window.scrollBy(0, source.getBoundingClientRect().top - box.top);
+        tick();
+      });
     };
 
     const tick = () => {
@@ -225,7 +234,7 @@ export function useSortable(options: Options) {
       pointerY = m.clientY;
       if (phase === "dragging") return;
       const moved = Math.hypot(m.clientX - start.x, m.clientY - start.y) > SLOP_PX;
-      if (!moved) return;
+      if (!moved || (phase === "lifted" && item.fixed)) return;
       if (phase === "lifted") startDrag();
       else {
         // Moving before the hold is over is a scroll or a swipe, not a tap.

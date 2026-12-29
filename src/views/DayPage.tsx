@@ -1,4 +1,4 @@
-import { signal } from "@preact/signals";
+import { computed, signal } from "@preact/signals";
 import { useState } from "preact/hooks";
 import { formatLong } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
@@ -10,10 +10,11 @@ import { getEntry, habits, habitsBySection, sectionsByPage } from "../state/app"
 import { openMenu, openSheet } from "../state/sheet";
 import { announce } from "../ui/announce";
 import { Icon } from "../ui/Icon";
-import type { Sortable } from "../ui/sortable";
+import { dragging, type Sortable } from "../ui/sortable";
 
 /** Pages folded in the All view. Kept until the app closes. */
 const foldedPages = signal<ReadonlySet<string>>(new Set());
+const draggingHabit = computed(() => dragging.value?.item.kind === "habit");
 
 interface DayProps {
   date: ISODate;
@@ -57,13 +58,17 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
           {sections.map((section) => {
             const planned = active(section).filter((h) => isPlannedOn(h, date));
             // Shown when it has something to do, or when it is empty and waiting for habits.
-            const inUse = habitsBySection.value.get(section.id)?.some((h) => !h.archivedAt);
-            if (planned.length === 0 && (inUse || !open)) return null;
+            // One that only rests today comes out while a habit is dragged, to drop into.
+            const rests = habitsBySection.value
+              .get(section.id)
+              ?.some((h) => !h.archivedAt || isActiveOn(h, date));
+            if (planned.length === 0 && (!open || (rests && !draggingHabit.value))) return null;
             return (
               <DaySection
                 key={section.id}
                 section={section}
                 list={planned}
+                rests={rests === true}
                 showHeader={showHeaders}
                 open={open}
                 date={date}
@@ -71,7 +76,7 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
               />
             );
           })}
-          {others.length > 0 && <NotToday list={others} date={date} {...rest} />}
+          {others.length > 0 && <NotToday list={others} date={date} open={open} {...rest} />}
           {everyone.length === 0 &&
             habits.value.some((h) => h.pageId === page.id && !h.archivedAt) && (
               <p class="empty muted">
@@ -104,11 +109,17 @@ function Score({ list, date }: { list: Habit[]; date: ISODate }) {
 }
 
 function DaySection(
-  props: DayProps & { section: Section; list: Habit[]; showHeader: boolean; open: boolean },
+  props: DayProps & {
+    section: Section;
+    list: Habit[];
+    rests: boolean;
+    showHeader: boolean;
+    open: boolean;
+  },
 ) {
   const { section, list, sortable, showHeader, date } = props;
   const collapsed = showHeader && section.collapsed;
-  const item = { kind: "section", id: section.id } as const;
+  const item = { kind: "section", id: section.id, fixed: !props.open } as const;
   // Nothing can be dropped on an archived page.
   const dropId = props.open ? section.id : undefined;
   if (!showHeader && list.length === 0) {
@@ -127,7 +138,7 @@ function DaySection(
     >
       {showHeader && (
         <h3 class="section-head" data-sort-end={collapsed || list.length === 0 ? "" : undefined}>
-          <Grip label={section.name} {...sortable.grab(item)} />
+          <Grip label={section.name} fixed={item.fixed} {...sortable.grab(item)} />
           <button
             type="button"
             class="section-toggle"
@@ -165,7 +176,7 @@ function DaySection(
             class="empty-section muted"
             onClick={() => openSheet({ kind: "new-habit", date, sectionId: section.id })}
           >
-            Empty. Tap to add a habit.
+            {props.rests ? "Nothing planned today." : "Empty. Tap to add a habit."}
           </button>
         ))}
     </div>
@@ -173,23 +184,23 @@ function DaySection(
 }
 
 /** Habits that rest on this weekday. They can still be ticked, as an extra. */
-function NotToday({ list, ...rest }: DayProps & { list: Habit[] }) {
-  const [open, setOpen] = useState(false);
+function NotToday({ list, ...rest }: DayProps & { list: Habit[]; open: boolean }) {
+  const [unfolded, setUnfolded] = useState(false);
   return (
     <div class="card section-card not-today" data-sort-none>
       <h3 class="section-head">
         <button
           type="button"
           class="section-toggle"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
+          aria-expanded={unfolded}
+          onClick={() => setUnfolded(!unfolded)}
         >
           <span class="section-name">Not today</span>
           <span class="muted small score">{list.length}</span>
           <Icon name="chevron" size={18} />
         </button>
       </h3>
-      {open && (
+      {unfolded && (
         <ul class="habit-list">
           {list.map((h) => (
             <HabitRow key={h.id} habit={h} {...rest} />
@@ -200,16 +211,16 @@ function NotToday({ list, ...rest }: DayProps & { list: Habit[] }) {
   );
 }
 
-function HabitRow(props: DayProps & { habit: Habit }) {
+function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
   const { habit, date, sortable, disabled } = props;
   const plan = planOn(habit, date);
   const done = dayValue(getEntry(habit.id, date), plan) === 1;
   const planned = isPlannedOn(habit, date);
-  const item = { kind: "habit", id: habit.id } as const;
+  const item = { kind: "habit", id: habit.id, fixed: !props.open } as const;
   const when = planned ? "" : `, not planned (${daysLabel(plan.days)})`;
   return (
     <li class="habit-item" data-sort-source data-sort-habit={habit.id}>
-      <Grip label={habit.name} {...sortable.grab(item)} />
+      <Grip label={habit.name} fixed={item.fixed} {...sortable.grab(item)} />
       <button
         type="button"
         class={`habit-row c-${habit.color} ${done ? "is-done" : ""}`}
@@ -247,15 +258,20 @@ function HabitRow(props: DayProps & { habit: Habit }) {
 /** ⋮⋮: drags at once. Only shown with a mouse; the keyboard uses Alt+↑ and Alt+↓. */
 const Grip = ({
   label,
+  fixed,
   ...handlers
 }: {
   label: string;
+  fixed: boolean;
   onPointerDown: (e: PointerEvent) => void;
-}) => (
-  <span class="grip" title={`Drag to move ${label}`} aria-hidden="true" {...handlers}>
-    <Icon name="grip" size={18} />
-  </span>
-);
+}) =>
+  fixed ? (
+    <span class="grip" />
+  ) : (
+    <span class="grip" title={`Drag to move ${label}`} aria-hidden="true" {...handlers}>
+      <Icon name="grip" size={18} />
+    </span>
+  );
 
 const MoreButton = (props: { label: string; onClick: () => void }) => (
   <button
