@@ -217,6 +217,10 @@ test("no screen is wider than the window", async ({ page }) => {
     "templates",
     "settings",
     "backup",
+    "stats",
+    "stats?range=365d",
+    "stats/habit/metformin",
+    "compare/year/year-1",
   ]) {
     await page.goto(`./#/${hash}`);
     await page.locator("main h1, main .day-head").first().waitFor();
