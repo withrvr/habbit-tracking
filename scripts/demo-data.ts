@@ -309,7 +309,8 @@ export async function writeToIndexedDB(data: DemoData): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([...stores, "kv"], "readwrite");
     for (const name of stores) for (const row of data[name] ?? []) tx.objectStore(name).put(row);
-    tx.objectStore("kv").put(data.settings ?? {}, "settings");
+    for (const [k, v] of Object.entries(data.settings ?? {}))
+      tx.objectStore("kv").put(v, `settings.${k}`);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

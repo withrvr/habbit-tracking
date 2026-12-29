@@ -15,12 +15,12 @@ Android has supported it since version 132, both targets (ADR-007).
 ## Decision
 
 - **Automatic backup to a folder.** The user picks a folder once
-  (`showDirectoryPicker`). The handle is stored in IndexedDB (`kv`/`meta`), never in a
+  (`showDirectoryPicker`). The handle is stored in IndexedDB (`kv`, key `meta.backupFolder`), never in a
   backup file. About 1.5 s after any change to the data, and at once when the app is
   hidden, the app writes `habits-auto-backup-YYYY-MM-DD-<id>.json` in the backup format
   (one file per day, overwritten during that day). It keeps its newest 30 files and
   deletes older ones. Files with other names are never touched.
-- **`<id>` is random per install** (`backupInstallId` in `kv`/`meta`). Clearing the
+- **`<id>` is random per install** (`meta.backupInstallId` in `kv`). Clearing the
   browser's data gives a new id, so turning backup on again in the same folder cannot
   overwrite the copy that is needed. Two browsers can share a folder the same way.
 - Nothing is written when the data has not changed since the last write.

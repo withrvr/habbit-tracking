@@ -58,7 +58,7 @@ describe("IndexedDB store", () => {
     const snap = await store.load();
     expect(snap.pages).toEqual([]);
     expect(snap.habits).toEqual([]);
-    expect(snap.settings).toBeUndefined();
+    expect(snap.settings).toEqual({});
     store.close();
   });
 
@@ -97,9 +97,17 @@ describe("IndexedDB store", () => {
     });
     const page = newPage({ name: "Daily", emoji: "📄", color: "green", order: 0 }, NOW);
     await old.put("pages", page);
+    await old.put("kv", { theme: "dark" }, "settings");
+    await old.put("kv", { persistAsked: true, backupInstallId: "0123abcd" }, "meta");
     old.close();
     const store = await openStore(name);
-    expect(await store.load()).toMatchObject({ pages: [page], todos: [] });
+    expect(await store.load()).toMatchObject({
+      pages: [page],
+      todos: [],
+      settings: { theme: "dark" },
+      meta: { persistAsked: true, backupInstallId: "0123abcd" },
+    });
+    expect(await store.installId()).toBe("0123abcd");
     store.close();
   });
 });

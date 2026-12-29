@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { hold, row } from "./helpers.ts";
+import { hold, openDemo, row } from "./helpers.ts";
 
 /** Any request that leaves the app's own origin fails the test (ADR-002: no network calls). */
 async function blockOtherOrigins(page: Page) {
@@ -263,4 +263,18 @@ test("going to another day and back never moves the page (#14)", async ({ page }
   await back.click();
   await expect(back).toBeHidden();
   expect(await top()).toBe(before);
+});
+
+test("a setting is kept even when the app closes the same instant", async ({ page }) => {
+  await openDemo(page);
+  // Several rounds: a save that is too slow only shows now and then.
+  for (const theme of ["dark", "light", "dark", "light", "dark", "light"]) {
+    await page.evaluate((label) => {
+      document.querySelector<HTMLElement>(`button[aria-label="${label}"]`)?.click();
+      location.reload();
+    }, `Use ${theme} theme`);
+    await page.waitForLoadState();
+    await page.locator(".habit-row").first().waitFor();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+  }
 });

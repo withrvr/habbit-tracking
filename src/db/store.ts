@@ -10,7 +10,8 @@ export interface Snapshot {
   entries: Entry[];
   notes: Note[];
   todos: Todo[];
-  settings: Settings | undefined;
+  /** Only what was changed; the defaults fill in the rest. */
+  settings: Partial<Settings>;
   meta: Meta;
 }
 
@@ -40,7 +41,10 @@ export type Op =
   | { type: "put"; store: "todos"; value: Todo }
   | { type: "delete"; store: Exclude<RecordStore, "entries">; key: string }
   | { type: "delete"; store: "entries"; key: [string, string] }
-  /** Merged into the stored record, so a tab with old memory cannot undo another tab's change. */
+  /**
+   * Only the fields in `patch` are written, each to its own record. So a tab with old memory
+   * cannot undo another tab's change, and nothing has to be read before the commit.
+   */
   | { type: "settings"; patch: Partial<Settings> }
   | { type: "meta"; patch: Partial<Meta> };
 
@@ -67,15 +71,19 @@ const STORES = ["pages", "sections", "habits", "entries", "notes", "todos", "kv"
 
 export const DB_NAME = "habit-tracker";
 
-/** `old` with `patch` applied; a key set to undefined is removed. */
-function merged(old: unknown, patch: object): object {
-  const next = { ...(old as object | undefined), ...patch };
-  return Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
+type KvGroup = "settings" | "meta";
+
+/** The fields of one group, which are kept as `settings.theme`, `meta.todosFrom` and so on. */
+function group(name: KvGroup, keys: string[], values: unknown[]): object {
+  const prefix = `${name}.`;
+  return Object.fromEntries(
+    keys.flatMap((k, i) => (k.startsWith(prefix) ? [[k.slice(prefix.length), values[i]]] : [])),
+  );
 }
 
 export async function openStore(name = DB_NAME): Promise<Store> {
   const db: IDBPDatabase<HabitDB> = await openDB<HabitDB>(name, SCHEMA_VERSION, {
-    upgrade(db, oldVersion) {
+    async upgrade(db, oldVersion, _newVersion, tx) {
       // Migrations run in order; each block upgrades from one version to the next.
       if (oldVersion < 1) {
         db.createObjectStore("pages", { keyPath: "id" });
@@ -91,7 +99,16 @@ export async function openStore(name = DB_NAME): Promise<Store> {
         notes.createIndex("scopeKey", ["scope", "key"]);
         db.createObjectStore("kv");
       }
-      if (oldVersion < 2) db.createObjectStore("todos", { keyPath: "id" });
+      if (oldVersion < 2) {
+        db.createObjectStore("todos", { keyPath: "id" });
+        // Settings and meta were one record each; now every field has its own.
+        const kv = tx.objectStore("kv");
+        for (const name of ["settings", "meta"] satisfies KvGroup[]) {
+          const old = (await kv.get(name)) as object | undefined;
+          for (const [k, v] of Object.entries(old ?? {})) await kv.put(v, `${name}.${k}`);
+          await kv.delete(name);
+        }
+      }
     },
     blocking() {
       // A newer version of the app wants to upgrade the database: let it, then become it.
@@ -104,31 +121,40 @@ export async function openStore(name = DB_NAME): Promise<Store> {
   return {
     async load() {
       const tx = db.transaction(STORES, "readonly");
-      const [pages, sections, habits, entries, notes, todos, settings, meta] = await Promise.all([
+      const [pages, sections, habits, entries, notes, todos, keys, values] = await Promise.all([
         tx.objectStore("pages").getAll(),
         tx.objectStore("sections").getAll(),
         tx.objectStore("habits").getAll(),
         tx.objectStore("entries").getAll(),
         tx.objectStore("notes").getAll(),
         tx.objectStore("todos").getAll(),
-        tx.objectStore("kv").get("settings") as Promise<Settings | undefined>,
-        tx.objectStore("kv").get("meta") as Promise<Meta | undefined>,
+        tx.objectStore("kv").getAllKeys(),
+        tx.objectStore("kv").getAll(),
       ]);
       await tx.done;
-      return { pages, sections, habits, entries, notes, todos, settings, meta: meta ?? {} };
+      return {
+        pages,
+        sections,
+        habits,
+        entries,
+        notes,
+        todos,
+        settings: group("settings", keys, values) as Partial<Settings>,
+        meta: group("meta", keys, values) as Meta,
+      };
     },
 
     async apply(ops) {
       if (ops.length === 0) return;
       const tx = db.transaction(STORES, "readwrite");
       const writes: Promise<unknown>[] = [];
-      let reads = false;
       for (const op of ops) {
         if (op.type === "settings" || op.type === "meta") {
-          reads = true;
           const kv = tx.objectStore("kv");
-          const { type, patch } = op;
-          writes.push(kv.get(type).then((old) => kv.put(merged(old, patch), type)));
+          for (const [k, v] of Object.entries(op.patch)) {
+            const key = `${op.type}.${k}`;
+            writes.push(v === undefined ? kv.delete(key) : kv.put(v, key));
+          }
         } else if (op.type === "put") {
           // The union keeps value and store in step; the cast only satisfies the generic.
           writes.push(tx.objectStore(op.store as "pages").put(op.value as Page));
@@ -136,15 +162,16 @@ export async function openStore(name = DB_NAME): Promise<Store> {
         else writes.push(tx.objectStore(op.store).delete(op.key));
       }
       // Asking for the commit now saves the action even if the app is closed this instant.
-      if (!reads) tx.commit();
+      tx.commit();
       await Promise.all([...writes, tx.done]);
     },
 
     async installId() {
       const tx = db.transaction("kv", "readwrite");
-      const meta = ((await tx.store.get("meta")) as Meta | undefined) ?? {};
-      const id = meta.backupInstallId ?? crypto.randomUUID().slice(0, 8);
-      if (!meta.backupInstallId) await tx.store.put({ ...meta, backupInstallId: id }, "meta");
+      const key = "meta.backupInstallId";
+      const old = (await tx.store.get(key)) as string | undefined;
+      const id = old ?? crypto.randomUUID().slice(0, 8);
+      if (!old) await tx.store.put(id, key);
       await tx.done;
       return id;
     },

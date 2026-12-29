@@ -128,8 +128,8 @@ interface DayPart { id: string; name: string; emoji: string; start: HHMM; end: H
 **IndexedDB stores:** `pages`, `sections` (index `pageId`), `habits` (indexes `pageId`
 and `sectionId`), `entries` (key
 `[habitId, date]`, indexes `date` and `habitId`), `notes` (index `[scope, key]`), `todos` (from schema 2),
-`settings` (one record), `meta` (`schemaVersion`, `lastBackupAt`, `notificationLog`,
-the Windows backup folder handle).
+`kv` (keys like `settings.theme` and `meta.lastBackupAt`: one record per field, so a change
+is committed at once, without reading first, and survives closing the app that instant).
 
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB

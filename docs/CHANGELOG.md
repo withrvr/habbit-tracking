@@ -29,6 +29,11 @@ builds.
   everything.
 - Backups include notes and to-dos.
 
+### Fixed
+
+- A setting changed just before the app is closed is saved, like a tick. Before, it was
+  sometimes lost.
+
 ## 0.2.0 - 2026-12-29
 
 ### Added
