@@ -187,3 +187,15 @@ test("a wide screen lists the pages in the sidebar", async ({ page, isMobile }) 
     .click();
   await expect(row(page, "Metformin")).toBeVisible();
 });
+
+test("no screen is wider than the window", async ({ page }) => {
+  await openDemo(page);
+  for (const hash of ["today", "week", "month", "notes", "menu", "pages", "parts", "templates"]) {
+    await page.goto(`./#/${hash}`);
+    await page.locator("main h1, main .day-head").first().waitFor();
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, hash).toBe(0);
+  }
+});

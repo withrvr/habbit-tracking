@@ -32,6 +32,7 @@ builds.
 ### Fixed
 
 - The weekday buttons fit on a 320-pixel screen.
+- On a computer the month grid no longer makes the whole page scroll sideways.
 
 ## 0.3.0 - 2026-12-29
 
