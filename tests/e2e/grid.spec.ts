@@ -1,0 +1,189 @@
+import { expect, type Page, test } from "@playwright/test";
+import { drag, hold, openAt, openDemo, row } from "./helpers.ts";
+
+const cell = (page: Page, habit: string, day: string) =>
+  page.getByRole("button", { name: new RegExp(`^${habit}, ${day}`) });
+const summary = (page: Page) => page.getByRole("region", { name: "Progress" });
+
+test("ticks a past day in the week grid, and Today agrees", async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole("link", { name: "Grid" }).click();
+  await expect(
+    page.getByRole("button", { name: /This week|Showing 7 – 13 Dec 2026/ }),
+  ).toBeVisible();
+  const before = await summary(page).innerText();
+  const monday = cell(page, "Wake", "Mon, 7 Dec");
+  await expect(monday).toHaveAttribute("aria-pressed", "false");
+  await monday.click();
+  await expect(monday).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => summary(page).innerText()).not.toBe(before);
+  await page.goto("./#/day/2026-12-07");
+  await expect(row(page, "Wake")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a month opens at today, and its first days can be fixed from there", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/month/2026-12");
+  await expect(cell(page, "Wake", "Wed, 9 Dec")).toBeInViewport();
+  const first = cell(page, "Black coffee", "Tue, 1 Dec");
+  const was = await first.getAttribute("aria-pressed");
+  await first.click();
+  await expect(first).toHaveAttribute("aria-pressed", was === "true" ? "false" : "true");
+  // Future days cannot be ticked, and rest days say so.
+  await expect(cell(page, "Wake", "Thu, 10 Dec")).toHaveCount(0);
+  await expect(cell(page, "News & article", "Sat, 5 Dec")).toHaveAccessibleName(/not planned/);
+  // Pages filter the grid.
+  await page
+    .getByRole("navigation", { name: "Pages" })
+    .getByRole("button", { name: /Gym/ })
+    .click();
+  await expect(cell(page, "Strength", "Mon, 7 Dec")).toBeVisible();
+  await expect(cell(page, "Wake", "Mon, 7 Dec")).toHaveCount(0);
+});
+
+test("a skipped day leaves the score and can be taken back", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/week");
+  const target = cell(page, "Wake", "Mon, 7 Dec");
+  await expect(summary(page)).toContainText("/29 done");
+  await hold(page, target);
+  await page.getByRole("button", { name: "Skip this day" }).click();
+  await expect(target).toHaveAccessibleName(/skipped/);
+  await expect(summary(page)).toContainText("/28 done");
+  await page.goto("./#/day/2026-12-07");
+  await expect(row(page, "Wake")).toHaveAccessibleName(/skipped/);
+  await hold(page, row(page, "Wake"));
+  await page.getByRole("button", { name: "Do not skip this day" }).click();
+  await expect(row(page, "Wake")).toHaveAccessibleName(/not done/);
+});
+
+test("habits move between sections in the grid too", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/week");
+  const name = (h: string) => page.locator(".grid-habit", { hasText: h });
+  await drag(page, name("Wake"), name("Vitamins"), "above");
+  await expect(page.locator(".grid-habit .habit-name")).toHaveText([
+    "Black coffee",
+    "Walk 30 minutes",
+    "Wake",
+    "Vitamins",
+    "News & article",
+    "किताब पढ़ना (read)",
+    "Sleep",
+  ]);
+  await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+test("any day, week or month is two taps away, and Back returns", async ({ page }) => {
+  await openDemo(page);
+  const title = page.getByRole("button", { name: /^Choose a date/ });
+  await title.click();
+  await expect(page.getByRole("button", { name: /Tue, 8 Dec 2026, \d+% done/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Wed, 2 Dec 2026/ }).click();
+  await expect(page).toHaveURL(/#\/day\/2026-12-02$/);
+  await title.click();
+  await page.getByRole("button", { name: "Open week 49" }).click();
+  await expect(page).toHaveURL(/#\/week\/2026-W49$/);
+  await title.click();
+  await page.getByLabel("Month", { exact: true }).selectOption("October");
+  await page.getByRole("button", { name: "Open October 2026" }).click();
+  await expect(page).toHaveURL(/#\/month\/2026-10$/);
+  await expect(page.getByText("October 2026")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/week\/2026-W49$/);
+  await page.getByRole("button", { name: "Previous week" }).click();
+  await expect(page).toHaveURL(/#\/week\/2026-W48$/);
+  await page.getByRole("button", { name: "Back to this week" }).click();
+  await expect(page).toHaveURL(/#\/week\/2026-W50$/);
+});
+
+test("arrow keys walk the grid", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a keyboard");
+  await openDemo(page);
+  await page.goto("./#/week");
+  await cell(page, "Wake", "Wed, 9 Dec").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(cell(page, "Wake", "Tue, 8 Dec")).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(cell(page, "Black coffee", "Tue, 8 Dec")).toBeFocused();
+  const coffee = cell(page, "Black coffee", "Tue, 8 Dec");
+  const was = await coffee.getAttribute("aria-pressed");
+  await page.keyboard.press("Space");
+  await expect(coffee).toHaveAttribute("aria-pressed", was === "true" ? "false" : "true");
+});
+
+test("the arrow keys never leave the focus behind the names", async ({ page, isMobile }) => {
+  test.skip(isMobile, "needs a keyboard");
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await openDemo(page);
+  await page.goto("./#/month/2026-11");
+  await cell(page, "Wake", "Mon, 30 Nov").focus();
+  const names = await page.locator(".grid tbody th[scope=row]").first().boundingBox();
+  const edge = (names?.x ?? 0) + (names?.width ?? 0);
+  for (let day = 29; day >= 1; day--) {
+    await page.keyboard.press("ArrowLeft");
+    const focus = cell(page, "Wake", `\\w+, ${day} Nov`);
+    await expect(focus).toBeFocused();
+    expect((await focus.boundingBox())?.x).toBeGreaterThanOrEqual(edge);
+  }
+  // At the first day it stays on the squares.
+  await page.keyboard.press("ArrowLeft");
+  await expect(cell(page, "Wake", "Sun, 1 Nov")).toBeFocused();
+});
+
+test("skipping a done day can be undone", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/week");
+  const target = cell(page, "Black coffee", "Tue, 8 Dec");
+  await expect(target).toHaveAccessibleName(/, done/);
+  await hold(page, target);
+  await page.getByRole("button", { name: "Skip this day" }).click();
+  await expect(target).toHaveAccessibleName(/skipped/);
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(target).toHaveAccessibleName(/, done/);
+});
+
+test("Clear the tick clears a half-taken extra", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const m = data.habits.find((h) => h.id === "wake");
+    if (m) m.plan = m.plan.map((v) => ({ ...v, days: [0], doses: 2 }));
+  });
+  await page.goto("./#/week");
+  const target = cell(page, "Wake", "Tue, 8 Dec");
+  await target.click();
+  await expect(target).toHaveAccessibleName(/extra/);
+  await hold(page, target);
+  await page.getByRole("button", { name: "Clear the tick" }).click();
+  await expect(target).toHaveAccessibleName(/not planned/);
+});
+
+for (const width of [320, 360]) {
+  test(`every tab and the whole week fit a phone ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 });
+    await openDemo(page, (data) => {
+      const s = data.sections.find((x) => x.id === "office");
+      if (s) s.name = "Before going to the office on weekdays";
+    });
+    await page.goto("./#/week");
+    for (const tab of await page.getByRole("navigation", { name: "Main" }).getByRole("link").all())
+      await expect(tab).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect(cell(page, "Wake", "Wed, 9 Dec")).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("the grid without any habits offers the start screen", async ({ page }) => {
+  await openAt(page, undefined, "./#/week");
+  await expect(page.getByRole("button", { name: /Start empty|Add my first habit/ })).toBeVisible();
+});
+
+test("a wide screen lists the pages in the sidebar", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have tabs only");
+  await openDemo(page);
+  await page.goto("./#/notes");
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("button", { name: /Medicine/ })
+    .click();
+  await expect(row(page, "Metformin")).toBeVisible();
+});

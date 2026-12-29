@@ -72,7 +72,14 @@ try {
     }
     const name = `${values.viewport}-${values.theme}-${hash.replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "today"}.png`;
     const file = join(values.out, name);
-    await page.screenshot({ path: file, fullPage: values.full });
+    if (values.full) {
+      // A taller screen, not fullPage: that would turn the touch emulation off.
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      await page.setViewportSize({ width: device.viewport.width, height });
+      await page.waitForTimeout(100);
+    }
+    await page.screenshot({ path: file });
+    await page.setViewportSize(device.viewport);
     console.log(file);
   }
 } finally {

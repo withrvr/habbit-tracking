@@ -18,7 +18,7 @@ const DEVICES = [
   { pdf: "desktop.pdf", width: 1280, height: 800, touch: false },
 ];
 
-const button = (page, name) => page.getByRole("button", { name });
+const button = (page, name) => page.getByRole("button", { name, exact: true });
 const menuOf = (page, name) =>
   page.locator(".habit-row", { hasText: name }).click({ button: "right" });
 
@@ -46,6 +46,20 @@ const SCENES = [
       await menuOf(p, "Black coffee");
       await button(p, "Start a new section here").click();
     },
+  ],
+  ["Go to a date", "#/today", (p) => button(p, /^Choose a date/).click()],
+  ["Week", "#/week"],
+  ["Month", "#/month"],
+  [
+    "One day of a habit",
+    "#/week",
+    (p) => button(p, /^Wake, Mon, 7 Dec/).click({ button: "right" }),
+  ],
+  ["Notes", "#/notes"],
+  [
+    "Write a note",
+    "#/today",
+    (p) => p.getByRole("region", { name: "Notes for this day" }).locator(".note").click(),
   ],
   ["Pages and archive", "#/pages"],
   ["Templates", "#/templates"],

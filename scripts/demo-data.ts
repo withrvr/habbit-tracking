@@ -2,6 +2,7 @@
  * A realistic, repeatable data set: three pages and `days` days of ticks up to `today`.
  * Used by scripts/drive.mjs, the lookbook and the end-to-end tests. Never shipped.
  */
+import { periodOf } from "../src/domain/dates.ts";
 import type {
   Entry,
   Habit,
@@ -10,6 +11,7 @@ import type {
   Page,
   PlanVersion,
   Section,
+  Todo,
 } from "../src/domain/types";
 
 export interface DemoData {
@@ -18,6 +20,7 @@ export interface DemoData {
   habits: Habit[];
   entries: Entry[];
   notes: Note[];
+  todos: Todo[];
   settings: object;
 }
 
@@ -193,7 +196,41 @@ export function demoData(today: string, days = 75): DemoData {
     sections: [],
     habits: [],
     entries: [],
-    notes: [],
+    notes: [
+      {
+        id: "note-day",
+        scope: "day",
+        key: today,
+        text: "Slept late. Coffee after 4 pm was a mistake.",
+        createdAt: `${today}T07:30:00.000Z`,
+        updatedAt: `${today}T07:30:00.000Z`,
+      },
+      {
+        id: "note-week",
+        scope: "week",
+        key: periodOf("week", today),
+        text: "इस हफ्ते: चलना हर दिन 🚶\nAim for 4 gym days.",
+        createdAt: `${shift(today, -2)}T07:00:00.000Z`,
+        updatedAt: `${shift(today, -2)}T07:00:00.000Z`,
+      },
+      {
+        id: "note-month",
+        scope: "month",
+        key: periodOf("month", today),
+        text: "Theme of the month: sleep by 23:00.",
+        createdAt: `${today.slice(0, 7)}-01T06:00:00.000Z`,
+        updatedAt: `${today.slice(0, 7)}-01T06:00:00.000Z`,
+      },
+    ],
+    todos: ["Pay the electricity bill", "Call the dentist"].map((text, order) => ({
+      id: `todo-${order}`,
+      date: today,
+      text,
+      done: order === 0,
+      order,
+      createdAt: stamp,
+      updatedAt: stamp,
+    })),
     settings: {},
   };
   const next = random(7);
@@ -253,6 +290,9 @@ export function demoData(today: string, days = 75): DemoData {
       });
     });
   });
+  // One day off, so every kind of cell shows.
+  const off = out.entries.find((e) => e.habitId === "walk" && e.date === shift(today, -1));
+  if (off) Object.assign(off, { count: 0, skipped: true, doneAt: [] });
   return out;
 }
 
@@ -263,8 +303,8 @@ export async function writeToIndexedDB(data: DemoData): Promise<void> {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-  const stores = (["pages", "sections", "habits", "entries", "notes"] as const).filter((s) =>
-    db.objectStoreNames.contains(s),
+  const stores = (["pages", "sections", "habits", "entries", "notes", "todos"] as const).filter(
+    (s) => db.objectStoreNames.contains(s),
   );
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([...stores, "kv"], "readwrite");

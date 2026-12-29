@@ -6,7 +6,7 @@ async function blockOtherOrigins(page: Page) {
   const outside: string[] = [];
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === "http://localhost:4173" || url.protocol === "data:") return route.continue();
+    if (url.hostname === "localhost" || url.protocol === "data:") return route.continue();
     outside.push(url.href);
     return route.abort();
   });
@@ -182,6 +182,15 @@ test("automatic backup writes a file to the chosen folder after a tick", async (
   const saved = await read();
   expect(saved?.name).toMatch(/^habits-auto-backup-\d{4}-\d{2}-\d{2}-[0-9a-f]{8}\.json$/);
   expect(saved?.data.habits[0].name).toBe("Walk");
+
+  // Every kind of change is backed up on its own, not only ticks.
+  await page.getByLabel("Add a to-do for this day").fill("Buy milk");
+  await page.keyboard.press("Enter");
+  await expect.poll(async () => (await read())?.data.todos.length ?? 0, { timeout: 8000 }).toBe(1);
+  await page.getByRole("button", { name: "Note", exact: true }).click();
+  await page.getByRole("textbox", { name: "Note" }).fill("Slept well");
+  await page.keyboard.press("Escape");
+  await expect.poll(async () => (await read())?.data.notes.length ?? 0, { timeout: 8000 }).toBe(1);
 
   await page.getByRole("link", { name: "Menu" }).click();
   await expect(page.getByRole("heading", { name: "Automatic backup: on" })).toBeVisible();
