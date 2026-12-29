@@ -188,9 +188,36 @@ test("a wide screen lists the pages in the sidebar", async ({ page, isMobile }) 
   await expect(row(page, "Metformin")).toBeVisible();
 });
 
+test("on a wide screen the week fits its card, whatever day it starts on", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, "a phone scrolls the days");
+  await openDemo(page);
+  for (const day of ["Monday", "Sunday", "Saturday"]) {
+    await page.goto("./#/settings");
+    await page.getByRole("region", { name: "Calendar and time" }).getByText(day).click();
+    await page.goto("./#/week");
+    const box = page.locator(".grid-scroll");
+    await box.waitFor();
+    expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth), day).toBe(0);
+  }
+});
+
 test("no screen is wider than the window", async ({ page }) => {
   await openDemo(page);
-  for (const hash of ["today", "week", "month", "notes", "menu", "pages", "parts", "templates"]) {
+  for (const hash of [
+    "today",
+    "week",
+    "month",
+    "notes",
+    "menu",
+    "pages",
+    "parts",
+    "templates",
+    "settings",
+    "backup",
+  ]) {
     await page.goto(`./#/${hash}`);
     await page.locator("main h1, main .day-head").first().waitFor();
     const extra = await page.evaluate(

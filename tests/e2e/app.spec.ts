@@ -120,7 +120,7 @@ test("adding from All preselects a page and section", async ({ page }) => {
   await page.getByRole("button", { name: /Add a page from a template/ }).click();
   await page.getByRole("button", { name: /Gym/ }).click();
   await page.getByRole("button", { name: /^Add page with \d+ habits?$/ }).click();
-  await page.getByRole("button", { name: "All" }).click();
+  await page.getByRole("button", { name: /^All\b/ }).click();
   await page.getByRole("button", { name: "Add a habit, section or page" }).click();
   await page.locator("dialog").getByRole("button", { name: "New habit" }).click();
   await expect(page.getByLabel("Page and section")).not.toHaveValue("");
@@ -130,7 +130,7 @@ test("a page with no habits can still be backed up", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: /Medicine/ }).click();
   await page.getByRole("button", { name: "Add page", exact: true }).click();
-  await page.getByRole("link", { name: "Menu" }).click();
+  await page.goto("./#/backup");
   await expect(page.getByRole("button", { name: /Download backup/ })).toBeEnabled();
 });
 
@@ -193,6 +193,7 @@ test("automatic backup writes a file to the chosen folder after a tick", async (
   await expect.poll(async () => (await read())?.data.notes.length ?? 0, { timeout: 8000 }).toBe(1);
 
   await page.getByRole("link", { name: "Menu" }).click();
+  await page.getByRole("button", { name: /Backup and data.*Automatic: on/ }).click();
   await expect(page.getByRole("heading", { name: "Automatic backup: on" })).toBeVisible();
 });
 

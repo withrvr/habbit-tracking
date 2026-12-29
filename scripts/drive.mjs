@@ -4,6 +4,7 @@
  *
  *   node scripts/drive.mjs --out /tmp/shots "#/today" "#/menu"
  *   options: --viewport phone|desktop   --theme light|dark   --now 2026-12-09T18:30
+ *            --settings '{"look":"simple"}'
  *            --empty (no demo data)     --full (whole page)
  */
 import { mkdirSync } from "node:fs";
@@ -20,6 +21,7 @@ const { values, positionals } = parseArgs({
     viewport: { type: "string", default: "phone" },
     theme: { type: "string", default: "light" },
     now: { type: "string", default: "2026-12-09T18:30:00" },
+    settings: { type: "string", default: "{}" },
     empty: { type: "boolean", default: false },
     full: { type: "boolean", default: false },
   },
@@ -55,7 +57,9 @@ try {
   await page.goto(base);
   await page.locator("main:not([aria-busy])").waitFor();
   if (!values.empty) {
-    await page.evaluate(writeToIndexedDB, demoData(values.now.slice(0, 10)));
+    const data = demoData(values.now.slice(0, 10));
+    Object.assign(data.settings, JSON.parse(values.settings));
+    await page.evaluate(writeToIndexedDB, data);
     await page.reload();
     await page.locator("main:not([aria-busy])").waitFor();
   }
