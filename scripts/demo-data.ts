@@ -2,17 +2,53 @@
  * A realistic, repeatable data set: three pages and `days` days of ticks up to `today`.
  * Used by scripts/drive.mjs, the lookbook and the end-to-end tests. Never shipped.
  */
-const pad = (n) => String(n).padStart(2, "0");
-const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const shift = (date, by) => {
+import type {
+  Entry,
+  Habit,
+  HabitTime,
+  Note,
+  Page,
+  PlanVersion,
+  Section,
+} from "../src/domain/types";
+
+export interface DemoData {
+  pages: Page[];
+  sections: Section[];
+  habits: Habit[];
+  entries: Entry[];
+  notes: Note[];
+  settings: object;
+}
+
+interface DemoHabit {
+  id: string;
+  name: string;
+  emoji: string;
+  color: string;
+  /** How often it was done, 0 to 1. */
+  rate: number;
+  days?: PlanVersion["days"];
+  time?: HabitTime;
+  doses?: number;
+  doseTimes?: string[];
+}
+interface DemoPage extends Pick<Page, "id" | "name" | "emoji" | "color"> {
+  sections: (Pick<Section, "id" | "name" | "emoji"> & { habits: DemoHabit[] })[];
+}
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const shift = (date: string, by: number) => {
   const d = new Date(`${date}T12:00:00`);
   d.setDate(d.getDate() + by);
   return iso(d);
 };
-const weekday = (date) => (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
-const ALL = [0, 1, 2, 3, 4, 5, 6];
+const weekday = (date: string) =>
+  ((new Date(`${date}T12:00:00`).getDay() + 6) % 7) as PlanVersion["days"][number];
+const ALL: PlanVersion["days"] = [0, 1, 2, 3, 4, 5, 6];
 
-const PAGES = [
+const PAGES: DemoPage[] = [
   {
     id: "daily",
     name: "Daily",
@@ -130,15 +166,15 @@ const PAGES = [
   },
 ];
 
-function at(time) {
+function at(time: string): HabitTime {
   return { kind: "at", time };
 }
-function range(start, end) {
+function range(start: string, end: string): HabitTime {
   return { kind: "window", start, end };
 }
 
 /** A small seeded generator, so the same call always gives the same ticks. */
-function random(seed) {
+function random(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;
@@ -149,10 +185,17 @@ function random(seed) {
 }
 
 /** Data in the backup format's shape: { pages, sections, habits, entries, notes, settings }. */
-export function demoData(today, days = 75) {
+export function demoData(today: string, days = 75): DemoData {
   const start = shift(today, -days);
   const stamp = `${start}T06:00:00.000Z`;
-  const out = { pages: [], sections: [], habits: [], entries: [], notes: [], settings: {} };
+  const out: DemoData = {
+    pages: [],
+    sections: [],
+    habits: [],
+    entries: [],
+    notes: [],
+    settings: {},
+  };
   const next = random(7);
   PAGES.forEach((p, order) => {
     const { sections, ...page } = p;
@@ -169,7 +212,7 @@ export function demoData(today, days = 75) {
         updatedAt: stamp,
       });
       habits.forEach((h, habitOrder) => {
-        const plan = {
+        const plan: PlanVersion = {
           from: start,
           days: h.days ?? ALL,
           time: h.time ?? { kind: "anytime" },
@@ -214,20 +257,20 @@ export function demoData(today, days = 75) {
 }
 
 /** Runs in the page: writes `data` into the app's IndexedDB, creating it if needed. */
-export async function writeToIndexedDB(data) {
-  const db = await new Promise((resolve, reject) => {
+export async function writeToIndexedDB(data: DemoData): Promise<void> {
+  const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open("habit-tracker");
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
-  const stores = ["pages", "sections", "habits", "entries", "notes"].filter((s) =>
+  const stores = (["pages", "sections", "habits", "entries", "notes"] as const).filter((s) =>
     db.objectStoreNames.contains(s),
   );
-  await new Promise((resolve, reject) => {
+  await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([...stores, "kv"], "readwrite");
     for (const name of stores) for (const row of data[name] ?? []) tx.objectStore(name).put(row);
     tx.objectStore("kv").put(data.settings ?? {}, "settings");
-    tx.oncomplete = resolve;
+    tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });
   db.close();

@@ -18,7 +18,7 @@ const TYPES: Record<string, string> = {
 
 /** Serves dist/ like GitHub Pages: files may be reused from the HTTP cache for 10 minutes. */
 async function servePages(): Promise<{ url: string; deployNext: () => void; server: Server }> {
-  const script = readdirSync("dist/assets").find((f) => f.endsWith(".js"));
+  const script = readdirSync("dist/assets").find((f) => /^index-.*\.js$/.test(f));
   if (!script) throw new Error("run `npm run build` first");
   const nextScript = "index-nextrelease.js";
   let next = false;
@@ -34,7 +34,7 @@ async function servePages(): Promise<{ url: string; deployNext: () => void; serv
       return;
     }
     let body: Buffer | string = readFileSync(file);
-    if (next && (path === "index.html" || path === "sw.js")) {
+    if (next && /\.(html|js)$/.test(path)) {
       body = body.toString("utf8").replaceAll(script, nextScript);
     }
     res.writeHead(200, {
@@ -75,6 +75,11 @@ test("Reload on an update loads the new release, and it keeps opening later", as
     await cdp.send("Network.clearBrowserCache");
     await page.reload();
     await expect(page.getByRole("heading", { name: "Let's build your day" })).toBeVisible();
+
+    // Screens in their own files open without a network too.
+    await context.setOffline(true);
+    await page.goto(`${site.url}#/pages`);
+    await expect(page.getByRole("heading", { name: "Pages" })).toBeVisible();
   } finally {
     site.server.closeAllConnections();
     site.server.close();

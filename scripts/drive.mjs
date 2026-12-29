@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { demoData, writeToIndexedDB } from "./demo-data.mjs";
+import { demoData, writeToIndexedDB } from "./demo-data.ts";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
@@ -24,8 +24,10 @@ const { values, positionals } = parseArgs({
     full: { type: "boolean", default: false },
   },
 });
-const size =
-  values.viewport === "desktop" ? { width: 1280, height: 800 } : { width: 390, height: 844 };
+const device =
+  values.viewport === "desktop"
+    ? { viewport: { width: 1280, height: 800 } }
+    : { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
 
 const server = await preview({ preview: { port: 0 }, logLevel: "error" });
 const base = server.resolvedUrls.local[0];
@@ -34,7 +36,7 @@ const browser = await chromium.launch({ executablePath });
 let problems = 0;
 try {
   const context = await browser.newContext({
-    viewport: size,
+    ...device,
     serviceWorkers: "block",
     reducedMotion: "reduce",
     colorScheme: values.theme === "dark" ? "dark" : "light",
