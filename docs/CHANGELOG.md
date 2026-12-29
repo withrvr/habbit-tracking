@@ -38,6 +38,7 @@ builds.
 
 ### Changed
 
+- Dependabot no longer proposes Babel 8, which `@preact/preset-vite` does not support.
 - Dependencies moved to the latest compatible releases: `@preact/signals` 2.12.0,
   `@babel/core` 7.29.21, Biome 2.6.12, Playwright 1.66.1, `@types/node` 26.6.12,
   TypeScript 7.1.2, and Vite 8.4.6. `@babel/core` stays on 7 because
