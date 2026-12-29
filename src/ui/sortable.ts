@@ -1,0 +1,281 @@
+import { signal } from "@preact/signals";
+import { useEffect, useRef } from "preact/hooks";
+
+/**
+ * Hold, then drag (PRODUCT §8), for any list that marks its elements:
+ *
+ *   data-sort-section="<section id>" data-sort-page="<page id>"  around a section
+ *   data-sort-habit="<habit id>"                                 on each habit row in it
+ *   data-sort-end                                                optional: where "last" goes
+ *
+ * The dragged row stays in place, faded. A copy follows the pointer and a line shows where
+ * it will land. Positions are read from the page itself, so scrolling needs no bookkeeping.
+ */
+
+export type SortItem = { kind: "habit" | "section" | "page"; id: string };
+
+export interface DropTarget {
+  /** The section a habit lands in, or the page a section lands in. */
+  parentId: string;
+  /** Land before this one; null means last. */
+  beforeId: string | null;
+  line: { left: number; top: number; width: number };
+}
+
+interface Drag {
+  item: SortItem;
+  target: DropTarget | null;
+}
+
+export const dragging = signal<Drag | null>(null);
+
+interface Slot {
+  parentId: string;
+  beforeId: string | null;
+  y: number;
+  box: DOMRect;
+}
+
+const all = (root: ParentNode, selector: string) => [
+  ...root.querySelectorAll<HTMLElement>(selector),
+];
+
+function habitSlots(root: HTMLElement): Slot[] {
+  return all(root, "[data-sort-section]").flatMap((section) => {
+    const parentId = section.dataset.sortSection ?? "";
+    const box = section.getBoundingClientRect();
+    const rows = all(section, "[data-sort-habit]");
+    const slots = rows.map((row) => ({
+      parentId,
+      beforeId: row.dataset.sortHabit ?? null,
+      y: row.getBoundingClientRect().top,
+      box,
+    }));
+    const end = section.querySelector<HTMLElement>("[data-sort-end]") ?? rows.at(-1) ?? section;
+    return [...slots, { parentId, beforeId: null, y: end.getBoundingClientRect().bottom, box }];
+  });
+}
+
+function sectionSlots(root: HTMLElement): Slot[] {
+  const sections = all(root, "[data-sort-section]");
+  return sections.flatMap((section, i) => {
+    const parentId = section.dataset.sortPage ?? "";
+    const box = section.getBoundingClientRect();
+    const before = { parentId, beforeId: section.dataset.sortSection ?? null, y: box.top, box };
+    const isLast = sections[i + 1]?.dataset.sortPage !== parentId;
+    return isLast ? [before, { parentId, beforeId: null, y: box.bottom, box }] : [before];
+  });
+}
+
+function pageSlots(root: HTMLElement): Slot[] {
+  const rows = all(root, "[data-sort-page-row]");
+  const slots = rows.map((row): Slot => {
+    const box = row.getBoundingClientRect();
+    return { parentId: "", beforeId: row.dataset.sortPageRow ?? null, y: box.top, box };
+  });
+  const last = slots.at(-1);
+  return last ? [...slots, { ...last, beforeId: null, y: last.box.bottom }] : [];
+}
+
+const SLOTS = { habit: habitSlots, section: sectionSlots, page: pageSlots };
+
+function findTarget(root: HTMLElement, item: SortItem, y: number): DropTarget | null {
+  let best: Slot | null = null;
+  for (const slot of SLOTS[item.kind](root)) {
+    if (!best || Math.abs(slot.y - y) < Math.abs(best.y - y)) best = slot;
+  }
+  if (!best) return null;
+  return {
+    parentId: best.parentId,
+    beforeId: best.beforeId,
+    line: { left: best.box.left, top: best.y, width: best.box.width },
+  };
+}
+
+/** Pixels to scroll this frame when the pointer is near the top or bottom of the screen. */
+export function edgeScroll(y: number, height: number, edge = 90, max = 16): number {
+  if (y < edge) return -Math.ceil(((edge - y) / edge) * max);
+  if (y > height - edge) return Math.ceil(((y - (height - edge)) / edge) * max);
+  return 0;
+}
+
+const stopTap = (e: TouchEvent) => e.preventDefault();
+
+/**
+ * Lifting the finger sends pointerup, then touchend, then a click. The menu opens on pointerup,
+ * so that click would land on the menu's backdrop and close it again. Cancelling the touchend
+ * cancels the click.
+ */
+const noTap = {
+  arm: () => document.addEventListener("touchend", stopTap, { passive: false, once: true }),
+  disarm: () => document.removeEventListener("touchend", stopTap),
+};
+
+const HOLD_MS = 450;
+const SLOP_PX = 8;
+
+interface Options {
+  /** Held and released without moving, or a right-click. */
+  onMenu: (item: SortItem) => void;
+  onDrop: (item: SortItem, target: DropTarget) => void;
+}
+
+type Phase = "waiting" | "lifted" | "dragging";
+
+/**
+ * Put `ref` on the element that holds the list. Rows call `press(item)` for their pointer
+ * handlers; a ⋮⋮ handle calls `grab(item)`, which drags without holding first.
+ */
+export function useSortable(options: Options) {
+  const ref = useRef<HTMLDivElement>(null);
+  const latest = useRef(options);
+  latest.current = options;
+  const swallowClick = useRef(false);
+  const cancel = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => cancel.current?.(), []);
+
+  function begin(e: PointerEvent, item: SortItem, immediate: boolean) {
+    if (e.button !== 0 || cancel.current) return;
+    const root = ref.current;
+    const source = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-sort-source]");
+    if (!root || !source) return;
+    const start = { x: e.clientX, y: e.clientY };
+    const id = e.pointerId;
+    let phase: Phase = immediate ? "lifted" : "waiting";
+    let pointerY = start.y;
+    let copy: HTMLElement | null = null;
+    let frame = 0;
+    swallowClick.current = false;
+
+    const lift = () => {
+      phase = "lifted";
+      swallowClick.current = true;
+      source.classList.add("is-lifted");
+      noTap.arm();
+      navigator.vibrate?.(15);
+    };
+    const timer = immediate ? 0 : window.setTimeout(lift, HOLD_MS);
+
+    const startDrag = () => {
+      noTap.arm();
+      phase = "dragging";
+      swallowClick.current = true;
+      window.getSelection()?.removeAllRanges();
+      const box = source.getBoundingClientRect();
+      copy = source.cloneNode(true) as HTMLElement;
+      copy.classList.add("drag-copy");
+      copy.setAttribute("aria-hidden", "true");
+      copy.inert = true;
+      Object.assign(copy.style, {
+        left: `${box.left}px`,
+        top: `${box.top}px`,
+        width: `${box.width}px`,
+      });
+      document.body.append(copy);
+      document.documentElement.classList.add("is-sorting");
+      dragging.value = { item, target: null };
+      frame = requestAnimationFrame(tick);
+    };
+
+    const tick = () => {
+      const by = edgeScroll(pointerY, window.innerHeight);
+      if (by) window.scrollBy(0, by);
+      if (copy) copy.style.transform = `translateY(${pointerY - start.y}px)`;
+      dragging.value = { item, target: findTarget(root, item, pointerY) };
+      frame = requestAnimationFrame(tick);
+    };
+
+    const finish = (outcome: "release" | "cancel") => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      copy?.remove();
+      source.classList.remove("is-lifted");
+      document.documentElement.classList.remove("is-sorting");
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("keydown", key, true);
+      document.removeEventListener("touchmove", hold);
+      cancel.current = null;
+      if (outcome === "cancel") noTap.disarm();
+      const target = phase === "dragging" ? findTarget(root, item, pointerY) : null;
+      dragging.value = null;
+      if (outcome === "cancel") return;
+      if (target) latest.current.onDrop(item, target);
+      else if (phase === "lifted" && !immediate) latest.current.onMenu(item);
+    };
+
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== id) return;
+      pointerY = m.clientY;
+      if (phase === "dragging") return;
+      const moved = Math.hypot(m.clientX - start.x, m.clientY - start.y) > SLOP_PX;
+      if (!moved) return;
+      if (phase === "lifted") startDrag();
+      else {
+        // Moving before the hold is over is a scroll or a swipe, not a tap.
+        swallowClick.current = true;
+        finish("cancel");
+      }
+    };
+    const up = (u: PointerEvent) => {
+      if (u.pointerId === id) finish("release");
+    };
+    const stop = (c: PointerEvent) => {
+      if (c.pointerId !== id) return;
+      swallowClick.current = true;
+      finish("cancel");
+    };
+    const key = (k: KeyboardEvent) => {
+      if (k.key !== "Escape") return;
+      k.preventDefault();
+      k.stopPropagation();
+      finish("cancel");
+    };
+    // Once lifted, the finger drags the row and must not scroll the page.
+    const hold = (t: TouchEvent) => {
+      if (phase !== "waiting") t.preventDefault();
+    };
+
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("keydown", key, true);
+    document.addEventListener("touchmove", hold, { passive: false });
+    cancel.current = () => finish("cancel");
+  }
+
+  const menuOnRightClick = (item: SortItem) => (e: Event) => {
+    e.preventDefault();
+    // Android fires this at the end of a hold; the hold itself already opens the menu.
+    if ((e as PointerEvent).pointerType === "touch") return;
+    cancel.current?.();
+    latest.current.onMenu(item);
+  };
+
+  return {
+    ref,
+    press: (item: SortItem, onTap: () => void) => ({
+      onPointerDown: (e: PointerEvent) => begin(e, item, false),
+      onContextMenu: menuOnRightClick(item),
+      onClick: (e: MouseEvent) => {
+        // detail 0 is the keyboard or a screen reader: always a real activation.
+        if (swallowClick.current && e.detail !== 0) {
+          swallowClick.current = false;
+          e.preventDefault();
+          return;
+        }
+        onTap();
+      },
+    }),
+    grab: (item: SortItem) => ({
+      onPointerDown: (e: PointerEvent) => {
+        e.preventDefault();
+        begin(e, item, true);
+      },
+    }),
+  };
+}
+
+export type Sortable = ReturnType<typeof useSortable>;

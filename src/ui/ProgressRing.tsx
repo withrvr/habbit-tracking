@@ -14,17 +14,19 @@ export function ProgressRing({ percent, size = 64 }: { percent: number | null; s
         stroke-width={stroke}
         fill="none"
       />
-      <circle
-        class="ring-value"
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        stroke-width={stroke}
-        fill="none"
-        stroke-linecap="round"
-        stroke-dasharray={`${(p / 100) * c} ${c}`}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-      />
+      {p > 0 && (
+        <circle
+          class="ring-value"
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          stroke-width={stroke}
+          fill="none"
+          stroke-linecap="round"
+          stroke-dasharray={`${(p / 100) * c} ${c}`}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+        />
+      )}
       <text x="50%" y="50%" dominant-baseline="central" text-anchor="middle" class="ring-text">
         {percent === null ? "—" : `${percent}%`}
       </text>
