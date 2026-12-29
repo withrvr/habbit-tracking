@@ -6,9 +6,10 @@ export type Route =
   | { name: "day"; date: ISODate | null } // null = today
   | { name: "new" } // app shortcut: Today with the add-habit sheet open
   | { name: "menu" }
+  | { name: "pages" }
   | { name: "templates" };
 
-/** Hash routes (ADR-003): #/today, #/day/2026-12-07, #/new, #/menu, #/templates. */
+/** Hash routes (ADR-003): #/today, #/day/2026-12-07, #/new, #/menu, #/pages, #/templates. */
 export function parseRoute(hash: string): Route {
   const parts = hash.replace(/^#\/?/, "").split("/");
   switch (parts[0]) {
@@ -20,6 +21,8 @@ export function parseRoute(hash: string): Route {
       return { name: "new" };
     case "menu":
       return { name: "menu" };
+    case "pages":
+      return { name: "pages" };
     case "templates":
       return { name: "templates" };
     default:
