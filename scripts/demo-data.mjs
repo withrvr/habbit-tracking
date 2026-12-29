@@ -1,0 +1,234 @@
+/**
+ * A realistic, repeatable data set: three pages and `days` days of ticks up to `today`.
+ * Used by scripts/drive.mjs, the lookbook and the end-to-end tests. Never shipped.
+ */
+const pad = (n) => String(n).padStart(2, "0");
+const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const shift = (date, by) => {
+  const d = new Date(`${date}T12:00:00`);
+  d.setDate(d.getDate() + by);
+  return iso(d);
+};
+const weekday = (date) => (new Date(`${date}T12:00:00`).getDay() + 6) % 7;
+const ALL = [0, 1, 2, 3, 4, 5, 6];
+
+const PAGES = [
+  {
+    id: "daily",
+    name: "Daily",
+    emoji: "📄",
+    color: "green",
+    sections: [
+      {
+        id: "morning",
+        name: "Morning",
+        emoji: "☀️",
+        habits: [
+          { id: "wake", name: "Wake", emoji: "⏰", color: "red", time: at("06:00"), rate: 0.85 },
+          { id: "coffee", name: "Black coffee", emoji: "☕", color: "amber", rate: 0.95 },
+          { id: "walk", name: "Walk 30 minutes", emoji: "🚶", color: "green", rate: 0.7 },
+        ],
+      },
+      {
+        id: "office",
+        name: "Before office",
+        emoji: "🏢",
+        habits: [
+          { id: "vitamins", name: "Vitamins", emoji: "💊", color: "pink", rate: 0.8 },
+          {
+            id: "news",
+            name: "News & article",
+            emoji: "📰",
+            color: "teal",
+            days: [0, 1, 2, 3, 4],
+            rate: 0.6,
+          },
+        ],
+      },
+      {
+        id: "night",
+        name: "Night",
+        emoji: "🌙",
+        habits: [
+          {
+            id: "read",
+            name: "किताब पढ़ना (read)",
+            emoji: "📖",
+            color: "purple",
+            time: range("21:00", "23:00"),
+            rate: 0.65,
+          },
+          {
+            id: "sleep",
+            name: "Sleep",
+            emoji: "😴",
+            color: "indigo",
+            time: at("23:00"),
+            rate: 0.6,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: "gym",
+    name: "Gym",
+    emoji: "🏋️",
+    color: "purple",
+    sections: [
+      {
+        id: "workout",
+        name: "General",
+        emoji: "",
+        habits: [
+          {
+            id: "strength",
+            name: "Strength",
+            emoji: "🏋️",
+            color: "purple",
+            days: [0, 2, 4],
+            time: range("18:00", "20:00"),
+            rate: 0.8,
+          },
+          { id: "cardio", name: "Cardio", emoji: "🏃", color: "red", days: [1, 3], rate: 0.55 },
+          { id: "stretch", name: "Stretching", emoji: "🧘", color: "teal", rate: 0.7 },
+        ],
+      },
+    ],
+  },
+  {
+    id: "medicine",
+    name: "Medicine",
+    emoji: "💊",
+    color: "pink",
+    sections: [
+      {
+        id: "medicines",
+        name: "General",
+        emoji: "",
+        habits: [
+          {
+            id: "metformin",
+            name: "Metformin",
+            emoji: "💊",
+            color: "blue",
+            doses: 2,
+            doseTimes: ["08:00", "20:00"],
+            rate: 0.9,
+          },
+          {
+            id: "vitamin-d",
+            name: "Vitamin D",
+            emoji: "🌞",
+            color: "orange",
+            days: [6],
+            rate: 0.9,
+          },
+        ],
+      },
+    ],
+  },
+];
+
+function at(time) {
+  return { kind: "at", time };
+}
+function range(start, end) {
+  return { kind: "window", start, end };
+}
+
+/** A small seeded generator, so the same call always gives the same ticks. */
+function random(seed) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Data in the backup format's shape: { pages, sections, habits, entries, notes, settings }. */
+export function demoData(today, days = 75) {
+  const start = shift(today, -days);
+  const stamp = `${start}T06:00:00.000Z`;
+  const out = { pages: [], sections: [], habits: [], entries: [], notes: [], settings: {} };
+  const next = random(7);
+  PAGES.forEach((p, order) => {
+    const { sections, ...page } = p;
+    out.pages.push({ ...page, order, archivedAt: null, createdAt: stamp, updatedAt: stamp });
+    sections.forEach((s, sectionOrder) => {
+      const { habits, ...section } = s;
+      out.sections.push({
+        ...section,
+        pageId: p.id,
+        order: sectionOrder,
+        collapsed: false,
+        defaults: {},
+        createdAt: stamp,
+        updatedAt: stamp,
+      });
+      habits.forEach((h, habitOrder) => {
+        const plan = {
+          from: start,
+          days: h.days ?? ALL,
+          time: h.time ?? { kind: "anytime" },
+          doses: h.doses ?? 1,
+          ...(h.doseTimes ? { doseTimes: h.doseTimes } : {}),
+          goal: { period: "day", target: 1 },
+          points: 1,
+        };
+        out.habits.push({
+          id: h.id,
+          pageId: p.id,
+          sectionId: s.id,
+          name: h.name,
+          emoji: h.emoji,
+          color: h.color,
+          order: habitOrder,
+          plan: [plan],
+          reminder: { enabled: false, at: "start", nagAtEnd: false },
+          startDate: start,
+          archivedAt: null,
+          createdAt: stamp,
+          updatedAt: stamp,
+        });
+        for (let i = 0; i < days; i++) {
+          const date = shift(start, i);
+          if (!plan.days.includes(weekday(date)) || next() > h.rate) continue;
+          const count = plan.doses > 1 && next() > 0.8 ? 1 : plan.doses;
+          const updatedAt = `${date}T12:00:00.000Z`;
+          out.entries.push({
+            habitId: h.id,
+            date,
+            count,
+            skipped: false,
+            doneAt: Array.from({ length: count }, () => null),
+            updatedAt,
+          });
+        }
+      });
+    });
+  });
+  return out;
+}
+
+/** Runs in the page: writes `data` into the app's IndexedDB, creating it if needed. */
+export async function writeToIndexedDB(data) {
+  const db = await new Promise((resolve, reject) => {
+    const req = indexedDB.open("habit-tracker");
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+  const stores = ["pages", "sections", "habits", "entries", "notes"].filter((s) =>
+    db.objectStoreNames.contains(s),
+  );
+  await new Promise((resolve, reject) => {
+    const tx = db.transaction([...stores, "kv"], "readwrite");
+    for (const name of stores) for (const row of data[name] ?? []) tx.objectStore(name).put(row);
+    tx.objectStore("kv").put(data.settings ?? {}, "settings");
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error);
+  });
+  db.close();
+}
