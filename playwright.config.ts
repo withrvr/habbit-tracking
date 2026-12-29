@@ -5,6 +5,10 @@ import { defineConfig, devices } from "@playwright/test";
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 const launchOptions = executablePath ? { executablePath } : {};
 
+// Set PORT to test two checkouts at the same time.
+const port = process.env.PORT || "4173";
+const baseURL = `http://localhost:${port}/habbit-tracking/`;
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -12,13 +16,13 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
   use: {
-    baseURL: "http://localhost:4173/habbit-tracking/",
+    baseURL,
     trace: "off",
     serviceWorkers: "block",
   },
   webServer: {
-    command: "npm run preview -- --port 4173 --strictPort",
-    url: "http://localhost:4173/habbit-tracking/",
+    command: `npm run preview -- --port ${port} --strictPort`,
+    url: baseURL,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
