@@ -48,10 +48,86 @@ export function formatLong(date: ISODate, locale = "en-GB"): string {
   }).format(parseISODate(date));
 }
 
-/** "Today", "Yesterday", "Tomorrow", or null for any other day. */
-export function relativeDay(date: ISODate, today: ISODate): string | null {
-  if (date === today) return "Today";
-  if (date === addDays(today, -1)) return "Yesterday";
-  if (date === addDays(today, 1)) return "Tomorrow";
-  return null;
+// ---- weeks and months ---------------------------------------------------------------------
+
+/** A day, week or month, written as "2026-12-07", "2026-W49" or "2026-12". */
+export type Scope = "day" | "week" | "month";
+
+const WEEK_RE = /^(\d{4})-W(\d{2})$/;
+const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** The ISO week: it belongs to the year of its Thursday. */
+function weekKey(date: ISODate): string {
+  const thursday = addDays(date, 3 - weekday(date));
+  const dayOfYear = (Date.parse(thursday) - Date.parse(`${thursday.slice(0, 4)}-01-01`)) / 864e5;
+  return `${thursday.slice(0, 4)}-W${pad(Math.floor(dayOfYear / 7) + 1)}`;
+}
+
+/** The day, week or month that holds `date`. */
+export function periodOf(scope: Scope, date: ISODate): string {
+  if (scope === "day") return date;
+  return scope === "week" ? weekKey(date) : date.slice(0, 7);
+}
+
+/** The first date of a day, week or month. */
+export function periodStart(scope: Scope, key: string): ISODate {
+  if (scope === "day") return key;
+  if (scope === "month") return `${key}-01`;
+  const m = WEEK_RE.exec(key);
+  if (!m) throw new Error(`Not a week: ${key}`);
+  const inWeek1 = `${m[1]}-01-04`;
+  return addDays(inWeek1, 7 * (Number(m[2]) - 1) - weekday(inWeek1));
+}
+
+export function isPeriodKey(scope: Scope, key: string): boolean {
+  if (scope === "day") return isISODate(key);
+  if (scope === "month") return MONTH_RE.test(key);
+  return WEEK_RE.test(key) && weekKey(periodStart("week", key)) === key;
+}
+
+export function periodDates(scope: Scope, key: string): ISODate[] {
+  const start = periodStart(scope, key);
+  const dates = [start];
+  for (let d = addDays(start, 1); periodOf(scope, d) === key; d = addDays(d, 1)) dates.push(d);
+  return dates;
+}
+
+/** The period `by` steps later (or earlier). */
+export function shiftPeriod(scope: Scope, key: string, by: number): string {
+  if (scope === "day") return addDays(key, by);
+  if (scope === "week") return weekKey(addDays(periodStart("week", key), 7 * by));
+  const [y = 0, m = 0] = key.split("-").map(Number);
+  return toISODate(new Date(y, m - 1 + by, 1, 12)).slice(0, 7);
+}
+
+const format = (date: ISODate, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("en-GB", options).format(parseISODate(date));
+
+/** "Mon, 7 Dec 2026", "7 – 13 Dec 2026", "December 2026". */
+export function periodLabel(scope: Scope, key: string): string {
+  const start = periodStart(scope, key);
+  if (scope === "day") return formatLong(key);
+  if (scope === "month") return format(start, { month: "long", year: "numeric" });
+  const end = addDays(start, 6);
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  const sameYear = start.slice(0, 4) === end.slice(0, 4);
+  const from = format(start, {
+    day: "numeric",
+    ...(sameMonth ? {} : { month: "short" }),
+    ...(sameYear ? {} : { year: "numeric" }),
+  });
+  return `${from} – ${format(end, { day: "numeric", month: "short", year: "numeric" })}`;
+}
+
+const NAMES: Record<Scope, [string, string, string]> = {
+  day: ["Yesterday", "Today", "Tomorrow"],
+  week: ["Last week", "This week", "Next week"],
+  month: ["Last month", "This month", "Next month"],
+};
+
+/** "This week", "Last month", or null when it is further away. */
+export function relativePeriod(scope: Scope, key: string, today: ISODate): string | null {
+  const now = periodOf(scope, today);
+  const at = [-1, 0, 1].findIndex((by) => shiftPeriod(scope, now, by) === key);
+  return NAMES[scope][at] ?? null;
 }

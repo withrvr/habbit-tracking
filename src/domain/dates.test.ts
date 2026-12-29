@@ -3,8 +3,13 @@ import {
   addDays,
   formatLong,
   isISODate,
+  isPeriodKey,
   parseISODate,
-  relativeDay,
+  periodDates,
+  periodLabel,
+  periodOf,
+  relativePeriod,
+  shiftPeriod,
   toISODate,
   weekday,
 } from "./dates";
@@ -48,11 +53,58 @@ describe("dates", () => {
     expect(isISODate("7/12/2026")).toBe(false);
   });
 
-  it("formats and names days", () => {
+  it("formats days", () => {
     expect(formatLong("2026-12-07")).toBe("Mon, 7 Dec 2026");
-    expect(relativeDay("2026-12-07", "2026-12-07")).toBe("Today");
-    expect(relativeDay("2026-12-06", "2026-12-07")).toBe("Yesterday");
-    expect(relativeDay("2026-12-08", "2026-12-07")).toBe("Tomorrow");
-    expect(relativeDay("2026-12-01", "2026-12-07")).toBeNull();
+  });
+});
+
+describe("weeks and months", () => {
+  it("numbers weeks the ISO way at the turn of the year", () => {
+    expect(periodOf("week", "2026-12-07")).toBe("2026-W50");
+    expect(periodOf("week", "2027-01-01")).toBe("2026-W53");
+    expect(periodOf("week", "2024-12-30")).toBe("2025-W01");
+    expect(periodDates("week", "2026-W53")).toEqual([
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+    ]);
+  });
+
+  it("gives every date back to the period it came from", () => {
+    for (let d = "2023-12-25"; d < "2029-01-10"; d = addDays(d, 1)) {
+      for (const scope of ["day", "week", "month"] as const) {
+        const key = periodOf(scope, d);
+        expect(isPeriodKey(scope, key)).toBe(true);
+        if (weekday(d) === 0) expect(periodDates(scope, key)).toContain(d);
+      }
+    }
+    expect(periodDates("month", "2028-02")).toHaveLength(29);
+  });
+
+  it("steps over year ends", () => {
+    expect(shiftPeriod("week", "2026-W53", 1)).toBe("2027-W01");
+    expect(shiftPeriod("month", "2026-12", 1)).toBe("2027-01");
+    expect(shiftPeriod("month", "2026-01", -1)).toBe("2025-12");
+    expect(shiftPeriod("day", "2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("refuses keys that are not real", () => {
+    expect(isPeriodKey("week", "2025-W53")).toBe(false);
+    expect(isPeriodKey("week", "2026-W00")).toBe(false);
+    expect(isPeriodKey("month", "2026-13")).toBe(false);
+  });
+
+  it("names them", () => {
+    expect(periodLabel("week", "2026-W50")).toBe("7 – 13 Dec 2026");
+    expect(periodLabel("week", "2026-W53")).toBe("28 Dec 2026 – 3 Jan 2027");
+    expect(periodLabel("month", "2026-12")).toBe("December 2026");
+    expect(relativePeriod("day", "2026-12-06", "2026-12-07")).toBe("Yesterday");
+    expect(relativePeriod("week", "2026-W50", "2026-12-07")).toBe("This week");
+    expect(relativePeriod("month", "2027-01", "2026-12-07")).toBe("Next month");
+    expect(relativePeriod("day", "2026-12-01", "2026-12-07")).toBeNull();
   });
 });

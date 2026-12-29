@@ -1,3 +1,5 @@
+import type { Scope } from "./dates";
+
 /** Data model (docs/ARCHITECTURE.md §3, ADR-005): page → section → habit. */
 
 /** Local calendar date, "YYYY-MM-DD". */
@@ -91,9 +93,21 @@ export interface Entry {
 
 export interface Note {
   id: string;
-  scope: "day" | "week" | "month";
+  scope: Scope;
+  /** "2026-12-07", "2026-W49" or "2026-12", by scope. */
   key: string;
   text: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** A one-day to-do: something for that day only, never part of the score (PRODUCT §5.1). */
+export interface Todo {
+  id: string;
+  date: ISODate;
+  text: string;
+  done: boolean;
+  order: number;
   createdAt: string;
   updatedAt: string;
 }

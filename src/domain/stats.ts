@@ -14,6 +14,23 @@ export interface DayScore {
   percent: number | null;
 }
 
+/** The same score over several days. */
+export function rangeScore(
+  habits: Habit[],
+  dates: ISODate[],
+  getEntry: (habitId: string, date: ISODate) => Entry | undefined,
+): DayScore {
+  const sum = { planned: 0, done: 0, plannedPoints: 0, donePoints: 0, bonus: 0 };
+  for (const date of dates) {
+    const day = dayScore(habits, date, getEntry);
+    for (const k of Object.keys(sum) as (keyof typeof sum)[]) sum[k] += day[k];
+  }
+  return { ...sum, percent: percentOf(sum.donePoints, sum.plannedPoints) };
+}
+
+const percentOf = (done: number, planned: number) =>
+  planned > 0 ? Math.round((done / planned) * 100) : null;
+
 /** Score of `habits` on `date` (docs/ARCHITECTURE.md §4). */
 export function dayScore(
   habits: Habit[],
@@ -38,6 +55,6 @@ export function dayScore(
     donePoints += plan.points * value;
     if (value === 1) done += 1;
   }
-  const percent = plannedPoints > 0 ? Math.round((donePoints / plannedPoints) * 100) : null;
+  const percent = percentOf(donePoints, plannedPoints);
   return { planned, done, plannedPoints, donePoints, bonus, percent };
 }
