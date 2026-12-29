@@ -17,8 +17,9 @@ builds.
   takes control. **Reload** on a later update still loads the new version in that
   same visit.
 - Closing the **New habit** shortcut returns to Today. Back from Templates opens
-  Menu even when Templates was the first page, and the browser Back button does
-  not reopen Templates.
+  Menu even when Templates was the first page, including after a later visit
+  returns to that first page, and the browser Back button does not reopen
+  Templates.
 - **New habit** from All, and from `#/new`, preselects a page and section.
 - A page with no habits can still be downloaded as a backup.
 - Menu shows the local day of the last manual backup.

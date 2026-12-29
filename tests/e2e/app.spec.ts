@@ -104,6 +104,18 @@ test("template back stays in the app when templates was opened directly", async 
   await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
 });
 
+test("header back on the first templates page stays in the app after a later visit", async ({
+  page,
+}) => {
+  await page.goto("./#/templates");
+  await page.getByRole("link", { name: "Today" }).click();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Add a page from a template" })).toBeVisible();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Menu" })).toBeVisible();
+  await expect(page).toHaveURL(/\/habbit-tracking\//);
+});
+
 test("browser back after leaving templates does not reopen templates", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("link", { name: "Menu" }).click();

@@ -31,19 +31,29 @@ export const route = signal<Route>(
   parseRoute(typeof location === "undefined" ? "" : location.hash),
 );
 
-/** True after this document has changed hash, so Back can return to the previous screen. */
-let movedInsideApp = false;
+type Entry = "root" | "app";
+
+function entryOf(state: unknown): Entry | null {
+  if (!state || typeof state !== "object" || !("habitEntry" in state)) return null;
+  const value = state.habitEntry;
+  return value === "root" || value === "app" ? value : null;
+}
+
+function stamp(entry: Entry): void {
+  history.replaceState({ habitEntry: entry }, "", location.href);
+}
 
 if (typeof window !== "undefined") {
+  if (!entryOf(history.state)) stamp("root");
   window.addEventListener("hashchange", () => {
-    movedInsideApp = true;
+    if (!entryOf(history.state)) stamp("app");
     route.value = parseRoute(location.hash);
   });
 }
 
 export function go(hash: string, replace = false): void {
   if (replace) {
-    history.replaceState(null, "", hash);
+    history.replaceState({ habitEntry: entryOf(history.state) ?? "root" }, "", hash);
     route.value = parseRoute(hash);
   } else {
     location.hash = hash;
@@ -51,11 +61,11 @@ export function go(hash: string, replace = false): void {
 }
 
 /**
- * Leave the current screen. A visit that already moved inside the app goes back
- * in history. A screen opened as the first page replaces itself with `fallback`.
+ * Leave the current screen. An entry opened inside the app goes back in history.
+ * The first entry of this visit replaces itself with `fallback`.
  */
 export function back(fallback: string): void {
-  if (movedInsideApp) history.back();
+  if (entryOf(history.state) === "app") history.back();
   else go(fallback, true);
 }
 
