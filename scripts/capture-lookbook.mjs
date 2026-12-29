@@ -1,23 +1,26 @@
 /**
- * Capture every current screen at phone, tablet, and desktop sizes.
- * Run after `npm run build && npm run preview`:
+ * Capture every current screen at phone, tablet, and desktop sizes, then write
+ * one PDF per size. Run after `npm run build && npm run preview`:
  *   node scripts/capture-lookbook.mjs
  */
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 
 const base = process.env.LOOKBOOK_URL ?? "http://127.0.0.1:4173/habbit-tracking/";
 const outDir = "lookbook";
+const shotDir = join(outDir, ".shots");
 const viewports = [
-  { name: "phone", width: 390, height: 844 },
-  { name: "tablet", width: 768, height: 1024 },
-  { name: "desktop", width: 1280, height: 800 },
+  { name: "phone", pdf: "mobile.pdf", width: 390, height: 844 },
+  { name: "tablet", pdf: "tablet.pdf", width: 768, height: 1024 },
+  { name: "desktop", pdf: "desktop.pdf", width: 1280, height: 800 },
 ];
 
 mkdirSync(outDir, { recursive: true });
+rmSync(shotDir, { recursive: true, force: true });
+mkdirSync(shotDir, { recursive: true });
 for (const name of readdirSync(outDir)) {
-  if (name.endsWith(".png")) rmSync(join(outDir, name));
+  if (name.endsWith(".png") || name.endsWith(".pdf")) rmSync(join(outDir, name));
 }
 
 const browser = await chromium.launch({ headless: true });
@@ -36,7 +39,7 @@ async function settle(page) {
 
 async function shot(page, viewport, name) {
   await settle(page);
-  const file = join(outDir, `${viewport}-${name}.png`);
+  const file = join(shotDir, `${viewport}-${name}.png`);
   await page.screenshot({ path: file, fullPage: false });
   console.log(file);
   const dialog = page.locator("dialog[open]");
@@ -46,7 +49,7 @@ async function shot(page, viewport, name) {
     await dialog.evaluate((el) => {
       el.scrollTop = el.scrollHeight;
     });
-    const bottom = join(outDir, `${viewport}-${name}-bottom.png`);
+    const bottom = join(shotDir, `${viewport}-${name}-bottom.png`);
     await page.screenshot({ path: bottom, fullPage: false });
     console.log(bottom);
     await dialog.evaluate((el) => {
@@ -59,7 +62,7 @@ async function shot(page, viewport, name) {
   );
   if (!scrolls) return;
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const bottom = join(outDir, `${viewport}-${name}-bottom.png`);
+  const bottom = join(shotDir, `${viewport}-${name}-bottom.png`);
   await page.screenshot({ path: bottom, fullPage: false });
   console.log(bottom);
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -162,5 +165,43 @@ for (const viewport of viewports) {
   await context.close();
 }
 
+function shotKey(name) {
+  const bottom = name.endsWith("-bottom.png");
+  const base = bottom ? name.slice(0, -"-bottom.png".length) : name.slice(0, -".png".length);
+  return `${base}\t${bottom ? "1" : "0"}`;
+}
+
+async function writePdf(viewport) {
+  const files = readdirSync(shotDir)
+    .filter((name) => name.startsWith(`${viewport.name}-`) && name.endsWith(".png"))
+    .sort((a, b) => shotKey(a).localeCompare(shotKey(b)));
+  if (files.length === 0) throw new Error(`no screenshots for ${viewport.name}`);
+  const pages = files
+    .map((name) => {
+      const data = readFileSync(join(shotDir, name)).toString("base64");
+      return `<section><img src="data:image/png;base64,${data}" width="${viewport.width}" height="${viewport.height}" alt=""></section>`;
+    })
+    .join("");
+  const page = await browser.newPage();
+  await page.setContent(`<!doctype html><style>
+    @page { size: ${viewport.width}px ${viewport.height}px; margin: 0; }
+    html, body { margin: 0; }
+    section { width: ${viewport.width}px; height: ${viewport.height}px; break-after: page; }
+    img { display: block; width: ${viewport.width}px; height: ${viewport.height}px; }
+  </style>${pages}`);
+  const file = join(outDir, viewport.pdf);
+  await page.pdf({
+    path: file,
+    width: `${viewport.width}px`,
+    height: `${viewport.height}px`,
+    printBackground: true,
+    margin: { top: "0", right: "0", bottom: "0", left: "0" },
+  });
+  await page.close();
+  console.log(`${file} (${files.length} pages)`);
+}
+
+for (const viewport of viewports) await writePdf(viewport);
+rmSync(shotDir, { recursive: true, force: true });
 await browser.close();
 console.log("lookbook capture complete");
