@@ -1,0 +1,100 @@
+import {
+  type DayPart,
+  DEFAULT_SETTINGS,
+  type Entry,
+  type HabitTime,
+  type HHMM,
+  type PlanVersion,
+} from "./types";
+
+/** Times of day as minutes after midnight. An end after midnight is above 1440. */
+
+const DAY = 24 * 60;
+
+export const toMinutes = (time: HHMM): number => {
+  const [h = 0, m = 0] = time.split(":").map(Number);
+  return h * 60 + m;
+};
+
+export interface Span {
+  start: number;
+  end: number;
+}
+
+/** The settings that decide what "now" and "on time" mean. */
+export interface TimeRules {
+  dayParts: DayPart[];
+  graceMinutes: number;
+}
+
+const range = (start: HHMM, end: HHMM): Span => {
+  const from = toMinutes(start);
+  const to = toMinutes(end);
+  return { start: from, end: to <= from ? to + DAY : to };
+};
+
+/** When a habit is due, or null for anytime. */
+function spanOf(time: HabitTime, rules: TimeRules): Span | null {
+  if (time.kind === "at") {
+    const at = toMinutes(time.time);
+    return { start: at - rules.graceMinutes, end: at + rules.graceMinutes };
+  }
+  if (time.kind === "window") return range(time.start, time.end);
+  if (time.kind === "anytime") return null;
+  const part = rules.dayParts.find((p) => p.id === time.partId);
+  return part ? range(part.start, part.end) : null;
+}
+
+/** When dose `index` (0 first) is due: its own time, or the habit's. */
+export function doseSpan(plan: PlanVersion, index: number, rules: TimeRules): Span | null {
+  const own = plan.doseTimes?.[index];
+  return spanOf(own ? { kind: "at", time: own } : plan.time, rules);
+}
+
+export type Timing = "none" | "later" | "due" | "overdue";
+
+/**
+ * Where the next dose of `date` stands. Earlier days are never overdue: they are simply not
+ * done. A range past midnight stays due until it ends, on the day it belongs to.
+ */
+export function timing(
+  plan: PlanVersion,
+  entry: Entry | undefined,
+  daysAgo: number,
+  minutes: number,
+  rules: TimeRules,
+): Timing {
+  const taken = entry?.count ?? 0;
+  if (entry?.skipped || taken >= plan.doses || daysAgo < 0) return "none";
+  const span = doseSpan(plan, taken, rules);
+  if (!span) return "none";
+  const now = minutes + daysAgo * DAY;
+  if (now < span.start) return "later";
+  if (now <= span.end) return "due";
+  return daysAgo === 0 ? "overdue" : "none";
+}
+
+/** "06:00", "18:00–20:00", "☀️ Morning", "08:00, 20:00", or "" for anytime. */
+export function timeLabel(
+  plan: Pick<PlanVersion, "time" | "doseTimes">,
+  dayParts: DayPart[],
+): string {
+  if (plan.doseTimes?.length) return plan.doseTimes.join(", ");
+  const { time } = plan;
+  if (time.kind === "at") return time.time;
+  if (time.kind === "window") return `${time.start}–${time.end}`;
+  if (time.kind === "anytime") return "";
+  const part = dayParts.find((p) => p.id === time.partId);
+  return part ? `${part.emoji} ${part.name}`.trim() : "";
+}
+
+/** A template may use a part of the day that was deleted here: then its usual hours are used. */
+export function withKnownPart<T extends { time?: HabitTime }>(plan: T, dayParts: DayPart[]): T {
+  const { time } = plan;
+  if (time?.kind !== "part" || dayParts.some((p) => p.id === time.partId)) return plan;
+  const usual = DEFAULT_SETTINGS.dayParts.find((p) => p.id === time.partId);
+  return {
+    ...plan,
+    time: usual ? { kind: "window", start: usual.start, end: usual.end } : { kind: "anytime" },
+  };
+}

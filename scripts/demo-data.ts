@@ -5,6 +5,7 @@
 import { periodOf } from "../src/domain/dates.ts";
 import type {
   Entry,
+  Goal,
   Habit,
   HabitTime,
   Note,
@@ -31,6 +32,7 @@ interface DemoHabit {
   color: string;
   /** How often it was done, 0 to 1. */
   rate: number;
+  goal?: Goal;
   days?: PlanVersion["days"];
   time?: HabitTime;
   doses?: number;
@@ -130,7 +132,14 @@ const PAGES: DemoPage[] = [
             rate: 0.8,
           },
           { id: "cardio", name: "Cardio", emoji: "🏃", color: "red", days: [1, 3], rate: 0.55 },
-          { id: "stretch", name: "Stretching", emoji: "🧘", color: "teal", rate: 0.7 },
+          {
+            id: "stretch",
+            name: "Stretching",
+            emoji: "🧘",
+            color: "teal",
+            rate: 0.7,
+            goal: { period: "week", target: 4 },
+          },
         ],
       },
     ],
@@ -255,7 +264,7 @@ export function demoData(today: string, days = 75): DemoData {
           time: h.time ?? { kind: "anytime" },
           doses: h.doses ?? 1,
           ...(h.doseTimes ? { doseTimes: h.doseTimes } : {}),
-          goal: { period: "day", target: 1 },
+          goal: h.goal ?? { period: "day", target: 1 },
           points: 1,
         };
         out.habits.push({

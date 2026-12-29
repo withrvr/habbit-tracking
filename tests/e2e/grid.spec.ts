@@ -45,11 +45,11 @@ test("a skipped day leaves the score and can be taken back", async ({ page }) =>
   await openDemo(page);
   await page.goto("./#/week");
   const target = cell(page, "Wake", "Mon, 7 Dec");
-  await expect(summary(page)).toContainText("/29 done");
+  await expect(summary(page)).toContainText("/27 done");
   await hold(page, target);
   await page.getByRole("button", { name: "Skip this day" }).click();
   await expect(target).toHaveAccessibleName(/skipped/);
-  await expect(summary(page)).toContainText("/28 done");
+  await expect(summary(page)).toContainText("/26 done");
   await page.goto("./#/day/2026-12-07");
   await expect(row(page, "Wake")).toHaveAccessibleName(/skipped/);
   await hold(page, row(page, "Wake"));
@@ -186,4 +186,16 @@ test("a wide screen lists the pages in the sidebar", async ({ page, isMobile }) 
     .getByRole("button", { name: /Medicine/ })
     .click();
   await expect(row(page, "Metformin")).toBeVisible();
+});
+
+test("no screen is wider than the window", async ({ page }) => {
+  await openDemo(page);
+  for (const hash of ["today", "week", "month", "notes", "menu", "pages", "parts", "templates"]) {
+    await page.goto(`./#/${hash}`);
+    await page.locator("main h1, main .day-head").first().waitFor();
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, hash).toBe(0);
+  }
 });

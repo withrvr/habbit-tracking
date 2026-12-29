@@ -14,6 +14,7 @@ import { back, go, route } from "./router";
 const Grid = lazy(() => import("../views/Grid"));
 const Notes = lazy(() => import("../views/Notes"));
 const Pages = lazy(() => import("../views/Pages"));
+const Parts = lazy(() => import("../views/Parts"));
 const Sheets = lazy(() => import("../views/sheets"));
 
 export function App() {
@@ -48,6 +49,7 @@ export function App() {
   else if (r.name === "grid") view = <Grid scope={r.scope} periodKey={r.key} />;
   else if (r.name === "notes") view = <Notes />;
   else if (r.name === "pages") view = <Pages />;
+  else if (r.name === "parts") view = <Parts />;
   else if (r.name === "templates")
     view = (
       <div class="menu">

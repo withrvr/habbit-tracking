@@ -1,10 +1,9 @@
 import { batch, computed, type Signal, signal } from "@preact/signals";
 import { type Meta, type Op, openStore, type Store } from "../db/store";
-import { todayISO } from "../domain/dates";
+import { minutesNow, todayISO } from "../domain/dates";
 import {
   DEFAULT_SETTINGS,
   type Entry,
-  entryKey,
   type Habit,
   type ISODate,
   type Note,
@@ -22,13 +21,17 @@ export const fatalError = signal<string | null>(null);
 export const pages = signal<Page[]>([]);
 export const sections = signal<Section[]>([]);
 export const habits = signal<Habit[]>([]);
-export const entries = signal<Map<string, Entry>>(new Map());
+/** Every habit's ticks by date. A change makes a new map for that habit only. */
+export const ticksBy = signal<ReadonlyMap<string, ReadonlyMap<ISODate, Entry>>>(new Map());
+export const allEntries = () => [...ticksBy.value.values()].flatMap((m) => [...m.values()]);
 export const notes = signal<Note[]>([]);
 export const todos = signal<Todo[]>([]);
 export const settings = signal<Settings>(DEFAULT_SETTINGS);
 export const meta = signal<Meta>({});
 /** The real today; refreshed when the app comes back to the foreground. */
 export const today = signal<ISODate>(todayISO());
+/** Minutes since midnight on the wall clock, for "due now". */
+export const minutes = signal(minutesNow());
 /** The page shown in Today; "all" shows every page. Defaults to the first page. */
 export const selectedPageId = signal<string | "all" | null>(null);
 
@@ -62,6 +65,13 @@ export const habitsBySection = computed(() => {
   return map;
 });
 
+/** The habits of the pages in use, in the order they show. */
+export const habitsInOrder = computed(() =>
+  activePages.value.flatMap((p) =>
+    (sectionsByPage.value.get(p.id) ?? []).flatMap((s) => habitsBySection.value.get(s.id) ?? []),
+  ),
+);
+
 export const currentPageId = computed(() => {
   const sel = selectedPageId.value;
   const list = activePages.value;
@@ -85,8 +95,7 @@ export const defaultSectionId = (end: "first" | "last" = "first"): string | null
   return (end === "first" ? list[0] : list.at(-1))?.id ?? null;
 };
 
-export const getEntry = (habitId: string, date: ISODate) =>
-  entries.value.get(entryKey(habitId, date));
+export const getEntry = (habitId: string, date: ISODate) => ticksBy.value.get(habitId)?.get(date);
 
 // ---- persistence ---------------------------------------------------------------------
 
@@ -125,7 +134,13 @@ async function reload(): Promise<void> {
     pages.value = snap.pages;
     sections.value = snap.sections;
     habits.value = snap.habits;
-    entries.value = new Map(snap.entries.map((e) => [entryKey(e.habitId, e.date), e]));
+    const ticks = new Map<string, Map<ISODate, Entry>>();
+    for (const e of snap.entries) {
+      const own = ticks.get(e.habitId);
+      if (own) own.set(e.date, e);
+      else ticks.set(e.habitId, new Map([[e.date, e]]));
+    }
+    ticksBy.value = ticks;
     notes.value = snap.notes;
     todos.value = snap.todos;
     settings.value = { ...DEFAULT_SETTINGS, ...snap.settings };
@@ -138,14 +153,16 @@ async function reload(): Promise<void> {
 /** Bring the signals in step with `ops`, exactly as the store will be. */
 function applyToMemory(ops: Op[]): void {
   batch(() => {
-    let nextEntries: Map<string, Entry> | null = null;
+    const changed = new Map<string, Map<ISODate, Entry>>();
     for (const op of ops) {
       if (op.type === "settings") settings.value = { ...settings.value, ...op.patch };
       else if (op.type === "meta") meta.value = { ...meta.value, ...op.patch };
       else if (op.store === "entries") {
-        nextEntries ??= new Map(entries.value);
-        if (op.type === "put") nextEntries.set(entryKey(op.value.habitId, op.value.date), op.value);
-        else nextEntries.delete(entryKey(...op.key));
+        const [id, date] = op.type === "put" ? [op.value.habitId, op.value.date] : op.key;
+        const own = changed.get(id) ?? new Map(ticksBy.value.get(id));
+        changed.set(id, own);
+        if (op.type === "put") own.set(date, op.value);
+        else own.delete(date);
       } else {
         const list = lists[op.store] as Signal<{ id: string }[]>;
         const id = op.type === "put" ? op.value.id : op.key;
@@ -155,7 +172,7 @@ function applyToMemory(ops: Op[]): void {
         else list.value = list.value.with(at, op.value);
       }
     }
-    if (nextEntries) entries.value = nextEntries;
+    if (changed.size > 0) ticksBy.value = new Map([...ticksBy.value, ...changed]);
   });
 }
 
@@ -170,7 +187,7 @@ function inverse(ops: Op[]): Op[] {
     }
     if (op.store === "entries") {
       const key: [string, string] = op.type === "put" ? [op.value.habitId, op.value.date] : op.key;
-      const old = entries.value.get(entryKey(...key));
+      const old = getEntry(...key);
       if (old) return [{ type: "put", store: "entries", value: old }];
       return op.type === "put" ? [{ type: "delete", store: "entries", key }] : [];
     }
@@ -215,8 +232,9 @@ export async function commitWithUndo(ops: Op[], text: string): Promise<boolean> 
 
 const saved = async (ops: Op[]) => (await commit(ops)) !== null;
 
-export const setTheme = (theme: Settings["theme"]) =>
-  saved([{ type: "settings", patch: { theme } }]);
+export const saveSettings = (patch: Partial<Settings>) => saved([{ type: "settings", patch }]);
+
+export const setTheme = (theme: Settings["theme"]) => saveSettings({ theme });
 
 export const updateMeta = (patch: Partial<Meta>) => saved([{ type: "meta", patch }]);
 
@@ -225,12 +243,15 @@ export function installId(): Promise<string> {
   return store.installId();
 }
 
-/** Keep `today` right when the app stays open past midnight or comes back later. */
+/** Keep `today` and the clock right when the app stays open past midnight or comes back later. */
 export function watchToday(): void {
   const refresh = () => {
     const t = todayISO();
-    if (t !== today.value) today.value = t;
+    batch(() => {
+      today.value = t;
+      minutes.value = minutesNow();
+    });
   };
   document.addEventListener("visibilitychange", refresh);
-  setInterval(refresh, 60_000);
+  setInterval(refresh, 10_000);
 }

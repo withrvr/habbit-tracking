@@ -4,7 +4,7 @@
  */
 
 import type { PlanPatch } from "./plan";
-import type { Section } from "./types";
+import type { HHMM, Section } from "./types";
 
 export interface TemplateHabit {
   name: string;
@@ -37,6 +37,10 @@ const h = (name: string, emoji: string, color: string, plan?: PlanPatch): Templa
   ...(plan ? { plan } : {}),
 });
 
+const at = (time: HHMM): PlanPatch => ({ time: { kind: "at", time } });
+const between = (start: HHMM, end: HHMM): PlanPatch => ({ time: { kind: "window", start, end } });
+const part = (partId: string) => ({ time: { kind: "part", partId } }) as const;
+
 const WEEKDAYS: PlanPatch = { days: [0, 1, 2, 3, 4] };
 const MON_WED_FRI: PlanPatch = { days: [0, 2, 4] };
 const TUE_THU: PlanPatch = { days: [1, 3] };
@@ -53,10 +57,10 @@ export const TEMPLATES: Template[] = [
         name: "Morning",
         emoji: "☀️",
         habits: [
-          h("Wake (6 am)", "⏰", "red"),
+          h("Wake", "⏰", "red", at("06:00")),
           h("Black coffee", "☕", "amber"),
           h("Fruits", "🍎", "blue"),
-          h("Gym + cardio", "🏋️", "purple"),
+          h("Gym + cardio", "🏋️", "purple", between("06:30", "07:30")),
           h("Cow milk", "🥛", "pink"),
           h("Protein + creatine", "🥤", "teal"),
           h("Face serum", "🧴", "orange"),
@@ -66,7 +70,7 @@ export const TEMPLATES: Template[] = [
         name: "Day",
         emoji: "🏢",
         habits: [
-          h("Office", "🏢", "green", WEEKDAYS),
+          h("Office", "🏢", "green", { ...WEEKDAYS, ...between("10:00", "19:00") }),
           h("Stairs steps", "🪜", "blue", WEEKDAYS),
           h("Boiled eggs", "🥚", "amber"),
           h("Vitamins", "💊", "pink"),
@@ -89,7 +93,7 @@ export const TEMPLATES: Template[] = [
       {
         name: "Night",
         emoji: "🌙",
-        habits: [h("Sleep (11 pm)", "😴", "indigo")],
+        habits: [h("Sleep", "😴", "indigo", at("23:00"))],
       },
     ],
   },
@@ -109,7 +113,7 @@ export const TEMPLATES: Template[] = [
           h("Eat fruit", "🍎", "red"),
           h("Read", "📖", "purple"),
           h("No phone in bed", "📵", "orange"),
-          h("Sleep on time", "😴", "indigo"),
+          h("Sleep on time", "😴", "indigo", at("23:00")),
         ],
       },
     ],
@@ -125,7 +129,7 @@ export const TEMPLATES: Template[] = [
         name: "Wake up",
         emoji: "⏰",
         habits: [
-          h("Wake on time", "⏰", "red"),
+          h("Wake on time", "⏰", "red", at("06:00")),
           h("Glass of water", "💧", "blue"),
           h("Make the bed", "🛏️", "teal"),
         ],
@@ -168,9 +172,9 @@ export const TEMPLATES: Template[] = [
     color: "pink",
     description: "Empty sections to add your own medicines.",
     sections: [
-      { name: "Morning", emoji: "☀️", habits: [] },
-      { name: "Afternoon", emoji: "🌤️", habits: [] },
-      { name: "Night", emoji: "🌙", habits: [] },
+      { name: "Morning", emoji: "☀️", defaults: part("morning"), habits: [] },
+      { name: "Afternoon", emoji: "🌤️", defaults: part("afternoon"), habits: [] },
+      { name: "Night", emoji: "🌙", defaults: part("night"), habits: [] },
     ],
   },
   {

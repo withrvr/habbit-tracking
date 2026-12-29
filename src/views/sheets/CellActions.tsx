@@ -13,9 +13,10 @@ import { Sheet } from "../../ui/Sheet";
 export function CellActions({ id, date }: { id: string; date: ISODate }) {
   const habit = habits.value.find((h) => h.id === id);
   if (!habit) return null;
-  const state = cellState(habit, date, today.value, getEntry(id, date));
-  const ticked = state === "done" || state === "extra";
+  const state = cellState(habit, date, today.value, getEntry);
   const past = date <= today.value && state !== "none";
+  const { doses } = planOn(habit, date);
+  const count = getEntry(id, date)?.count ?? 0;
   const then = (action: Promise<unknown>) => void action.then(closeSheet);
   return (
     <Sheet title={`${habit.emoji} ${habit.name}`.trim()} onClose={closeSheet}>
@@ -23,18 +24,14 @@ export function CellActions({ id, date }: { id: string; date: ISODate }) {
         {formatLong(date)}: {CELL_WORDS[state]}
       </p>
       <ActionList>
-        {past && (
-          <Action
-            icon={ticked ? "close" : "check"}
-            onClick={() =>
-              then(
-                ticked
-                  ? clearTicks(habit, date)
-                  : toggleHabit(habit, date, planOn(habit, date).doses),
-              )
-            }
-          >
-            {ticked ? "Clear the tick" : "Tick"}
+        {past && count < doses && (
+          <Action icon="check" onClick={() => then(toggleHabit(habit, date))}>
+            {doses > 1 ? `Tick ${count + 1} of ${doses}` : "Tick"}
+          </Action>
+        )}
+        {count > 0 && (
+          <Action icon="close" onClick={() => then(clearTicks(habit, date))}>
+            {count > 1 ? `Clear the ${count} ticks` : "Clear the tick"}
           </Action>
         )}
         {past && state !== "rest" && state !== "extra" && (

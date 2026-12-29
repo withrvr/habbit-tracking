@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { cleanName, defaultPlan, GENERAL_SECTION } from "../../domain/factory";
-import { changesPlan, type PlanPatch, planOn } from "../../domain/plan";
-import { HABIT_COLORS, type Habit, type ISODate } from "../../domain/types";
+import { type PlanPatch, planDiff, planOn, tidyTerms } from "../../domain/plan";
+import { HABIT_COLORS, type Habit, type ISODate, type PlanVersion } from "../../domain/types";
 import { addHabit, updateHabit } from "../../state/actions";
 import {
   activePages,
@@ -9,10 +9,12 @@ import {
   habits,
   sections,
   sectionsByPage,
+  settings,
   today,
 } from "../../state/app";
 import { closeSheet } from "../../state/sheet";
 import { ColorField, EmojiField, NameField, WeekdayField } from "../../ui/fields";
+import { DosesField, GoalField, Stepper, TimeField } from "../../ui/planFields";
 import { Sheet } from "../../ui/Sheet";
 import { showToast } from "../../ui/toast";
 
@@ -21,7 +23,7 @@ interface Draft {
   emoji: string;
   color: string;
   sectionId: string | null;
-  plan: PlanPatch & Required<Pick<PlanPatch, "days">>;
+  plan: Omit<PlanVersion, "from">;
 }
 
 const nextColor = (color: string) =>
@@ -30,7 +32,8 @@ const nextColor = (color: string) =>
 /** What a new habit starts with in this section. */
 const startingPlan = (sectionId: string | null): Draft["plan"] => {
   const defaults = sections.value.find((s) => s.id === sectionId)?.defaults;
-  return { days: defaults?.days ?? defaultPlan(today.value).days };
+  const { from: _, ...plan } = defaultPlan(today.value);
+  return { ...plan, ...defaults };
 };
 
 export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
@@ -38,7 +41,7 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
     const sectionId = props.sectionId ?? defaultSectionId();
     return { name: "", emoji: "", color: "green", sectionId, plan: startingPlan(sectionId) };
   });
-  /** Set once the weekdays are chosen by hand, so changing section stops replacing them. */
+  /** Set once the plan is changed by hand, so changing section stops replacing them. */
   const chosen = useRef(false);
   const valid = cleanName(draft.name).length > 0;
 
@@ -53,7 +56,7 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
 
   async function submit(another: boolean) {
     if (!valid) return;
-    const habit = await addHabit(draft, props.date);
+    const habit = await addHabit({ ...draft, plan: tidyTerms(draft.plan) }, props.date);
     if (!habit) return;
     if (!another) return closeSheet();
     chosen.current = false;
@@ -98,28 +101,29 @@ export function EditHabit(props: { id: string; focus?: "days" }) {
 }
 
 function EditForm({ habit, focus }: { habit: Habit; focus?: "days" }) {
-  const current = planOn(habit, today.value);
+  const { from: _, ...current } = planOn(habit, today.value);
   const [draft, setDraft] = useState<Draft>({
     name: habit.name,
     emoji: habit.emoji,
     color: habit.color,
     sectionId: habit.sectionId,
-    plan: { days: current.days },
+    plan: current,
   });
   const [startDate, setStartDate] = useState(habit.startDate);
   const [applies, setApplies] = useState<"today" | "past">("today");
   const [error, setError] = useState<string | null>(null);
-  const planChanged = changesPlan(habit, draft.plan, today.value);
+  const changes = planDiff(planOn(habit, today.value), tidyTerms(draft.plan));
+  const planChanged = Object.keys(changes).length > 0;
 
   async function save() {
     if (!cleanName(draft.name)) return setError("Give the habit a name.");
     if (startDate > today.value) return setError("The start date cannot be in the future.");
-    const { plan, sectionId, ...fields } = draft;
+    const { plan: _, sectionId, ...fields } = draft;
     const ok = await updateHabit(habit, {
       ...fields,
       sectionId: sectionId ?? habit.sectionId,
       startDate: startDate || habit.startDate,
-      ...(planChanged ? { plan: { patch: plan, applies } } : {}),
+      ...(planChanged ? { plan: { patch: changes, applies } } : {}),
     });
     if (ok) closeSheet();
   }
@@ -165,7 +169,7 @@ function EditForm({ habit, focus }: { habit: Habit; focus?: "days" }) {
             <small class="hint">
               {applies === "today"
                 ? "Earlier days keep their old plan and percentages."
-                : "Percentages and streaks of earlier days will change too."}
+                : "The same change is made to every earlier day, with its percentages and streaks."}
             </small>
           </fieldset>
         )}
@@ -209,6 +213,10 @@ function HabitFields(props: {
     daysRef.current?.scrollIntoView({ block: "center" });
     daysRef.current?.querySelector("button")?.focus();
   }, [props.focus]);
+  const { plan } = draft;
+  // Open at once when something in it is set.
+  const [isPlain] = useState(plan.doses === 1 && plan.points === 1 && plan.goal.period === "day");
+  const setPlan = (patch: PlanPatch) => onChange({ plan: { ...plan, ...patch } });
   return (
     <>
       <div class="field-row">
@@ -224,10 +232,24 @@ function HabitFields(props: {
       <div ref={daysRef}>
         <WeekdayField
           legend="Repeat on"
-          value={draft.plan.days}
-          onChange={(days) => onChange({ plan: { ...draft.plan, days } })}
+          value={plan.days}
+          onChange={(days) => {
+            const { goal } = plan;
+            // "5 a week" makes no sense on 3 days.
+            const target =
+              goal.period === "week" ? Math.min(goal.target, days.length) : goal.target;
+            setPlan({ days, goal: { ...goal, target } });
+          }}
         />
       </div>
+      {!plan.doseTimes && (
+        <TimeField
+          legend="Time"
+          value={plan.time}
+          parts={settings.value.dayParts}
+          onChange={(time) => setPlan({ time })}
+        />
+      )}
       {activePages.value.length > 0 && (
         <label class="field">
           <span>Page and section</span>
@@ -247,6 +269,24 @@ function HabitFields(props: {
           </select>
         </label>
       )}
+      <details class="more" open={!isPlain}>
+        <summary>More: times a day, goal, points</summary>
+        <DosesField doses={plan.doses} doseTimes={plan.doseTimes} onChange={setPlan} />
+        <GoalField
+          value={plan.goal}
+          days={plan.days.length}
+          onChange={(goal) => setPlan({ goal })}
+        />
+        <fieldset class="field">
+          <legend>Weight in the score</legend>
+          <Stepper
+            label="Points"
+            value={plan.points}
+            max={10}
+            onChange={(points) => setPlan({ points })}
+          />
+        </fieldset>
+      </details>
     </>
   );
 }

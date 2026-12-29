@@ -2,27 +2,31 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { dayHash, go } from "../app/router";
 import { addDays } from "../domain/dates";
 import { isActiveOn } from "../domain/plan";
-import { dayScore } from "../domain/stats";
 import type { ISODate } from "../domain/types";
-import { drop } from "../state/actions";
+import { drop, updateSection } from "../state/actions";
 import {
   activePages,
   currentPageId,
-  getEntry,
   habits,
   meta,
   pagesFrom,
+  sections,
+  selectedPageId,
   today,
   todos,
   updateMeta,
 } from "../state/app";
+import type { Waiting } from "../state/live";
+import { waiting } from "../state/live";
+import { goodDays, score } from "../state/scores";
 import { openMenu, openSheet, sheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
+import { Icon } from "../ui/Icon";
 import { PeriodHeader } from "../ui/PeriodHeader";
 import { ProgressRing } from "../ui/ProgressRing";
 import { dragging, useSortable } from "../ui/sortable";
 import { BackupBanner } from "./BackupBanner";
-import { DayPage } from "./DayPage";
+import { DayPage, unfoldPage } from "./DayPage";
 import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
 import { PageChips } from "./PageChips";
@@ -57,8 +61,9 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
 
   const pageId = currentPageId.value;
   const isFuture = date > today.value;
-  const score = dayScore(habits.value, date, getEntry);
+  const total = score(habits.value, [date]);
   const todosLeft = todos.value.filter((t) => t.date === date && !t.done).length;
+  const streak = goodDays(date);
   const goTo = (d: ISODate) => go(dayHash(d, today.value));
 
   return (
@@ -66,21 +71,24 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
       <PeriodHeader scope="day" periodKey={date} />
 
       <section class="card summary" aria-label="Progress">
-        <ProgressRing percent={score.percent} />
+        <ProgressRing percent={total.percent} />
         <div>
           <strong class="summary-big">
-            {score.done}/{score.planned} done
+            {total.done}/{total.planned} done
           </strong>
           <small class="muted">
             Whole day
-            {score.bonus > 0 && ` · +${score.bonus} extra`}
+            {total.bonus > 0 && ` · +${total.bonus} extra`}
             {isFuture && " · in the future"}
+            {streak > 1 && ` · 🔥 ${streak} good days`}
             {todosLeft > 0 && ` · ${todosLeft} to-do${todosLeft === 1 ? "" : "s"} left`}
           </small>
         </div>
       </section>
 
-      <PageChips dates={[date]} addTo={date} />
+      <PageChips dates={[date]} addTo={date}>
+        {date === today.value && <NowChip />}
+      </PageChips>
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
       {isFuture && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
 
@@ -111,7 +119,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
             sortable={sortable}
           />
         ))}
-        {!meta.value.holdTipSeen && score.planned > 0 && (
+        {!meta.value.holdTipSeen && total.planned > 0 && (
           <p class="hint hold-tip">Hold a habit to edit, move or drag it.</p>
         )}
       </div>
@@ -119,6 +127,32 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
       <TodoCard date={date} />
       <NotesCard scope="day" periodKey={date} />
     </div>
+  );
+}
+
+/** Jumps to the first habit that is due, on whichever page it is. */
+function NowChip() {
+  const { list, timing } = waiting.value;
+  const first = list[0];
+  if (!first) return null;
+  async function jump({ habit, date }: Waiting) {
+    if (date !== today.value) go(dayHash(date, today.value));
+    if (currentPageId.value !== "all") selectedPageId.value = habit.pageId;
+    unfoldPage(habit.pageId);
+    const section = sections.value.find((s) => s.id === habit.sectionId);
+    if (section?.collapsed) await updateSection(section, { collapsed: false });
+    requestAnimationFrame(() => {
+      const row = document.querySelector<HTMLElement>(
+        `[data-sort-habit="${CSS.escape(habit.id)}"] [data-row]`,
+      );
+      row?.scrollIntoView({ block: "center" });
+      row?.focus({ preventScroll: true });
+    });
+  }
+  return (
+    <button type="button" class={`chip now-chip is-${timing}`} onClick={() => void jump(first)}>
+      <Icon name="clock" size={16} /> {timing === "due" ? "Now" : "Overdue"} {list.length}
+    </button>
   );
 }
 

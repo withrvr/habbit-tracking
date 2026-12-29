@@ -48,7 +48,7 @@ stays on the device, and one file backs it all up.
 | 0.1.1 | Update, backup and tooling fixes | done |
 | 0.2.0 | Pages, sections, weekdays and habit management | done |
 | 0.3.0 | Grids, calendar, notes and one-day to-dos | done |
-| 0.4.0 | Time, doses, goals and streaks | 3 days |
+| 0.4.0 | Time, doses, goals and streaks | done |
 | 0.5.0 | Settings, backup and templates | 2–3 days |
 | 0.6.0 | Stats, plan line and compare | 4 days |
 | 0.7.0 | Browser reminders and reports | 2 days |

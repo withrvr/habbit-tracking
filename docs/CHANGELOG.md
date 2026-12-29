@@ -5,6 +5,35 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.4.0 - 2026-12-29
+
+### Added
+
+- **Time for each habit**: anytime, a part of the day, at a time, or a range (also past
+  midnight). Today marks what is due and what is overdue, and the **Now** chip jumps to it on
+  any page. A section can have a time too: it shows in the header and new habits get it.
+- **Parts of the day** in the Menu: name them and set their hours.
+- **Several times a day**, each with its own time if you like (Metformin at 08:00 and 20:00).
+  Every tap adds one, and part of the plan counts as part of the score.
+- **Goals** per week or month next to daily habits: "gym 4 times a week" is no miss on Monday.
+  The grid has Goal, Done and 🔥 columns.
+- **Streaks** for every habit in Today, the grid and the habit's menu, with the full history,
+  a warning before one ends, and a small celebration at 3, 7, 21, 30, 66, 100 and 365. The
+  whole day has one too: days at 80% or more.
+- **Points**: a habit can weigh more in the score.
+- The templates come with times.
+
+### Changed
+
+- Clearing the ticks of a habit done several times a day offers Undo.
+- "Also the past" changes only the fields you edited, and offers Undo.
+- Faster with years of ticks: a tick recalculates one habit instead of all of them.
+
+### Fixed
+
+- The weekday buttons fit on a 320-pixel screen.
+- On a computer the month grid no longer makes the whole page scroll sideways.
+
 ## 0.3.0 - 2026-12-29
 
 ### Added

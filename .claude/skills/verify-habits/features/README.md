@@ -19,3 +19,8 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Calendar | Tap the date title | `grid.spec.ts` | The chosen day, week or month in the address |
 | Notes | Below any day, week or month; Notes tab | `notes.spec.ts` | Text still there after a reload |
 | To-dos | Below the habits | `notes.spec.ts` | Ticked after a reload; score unchanged |
+| Times, due and overdue | Habit form → Time; the Now chip | `times.spec.ts` | "now" or "overdue" beside the time; the chip focuses the row |
+| Several times a day | Habit form → More | `times.spec.ts` | `1/2` in the square; half the score |
+| Weekly and monthly goals | Habit form → More | `times.spec.ts` | "1 of 4 this week"; free days are lighter in the grid |
+| Streaks | Badge in Today and the grid; habit menu → Streak history | `times.spec.ts` | Grows with a tick; every run with its dates |
+| Parts of the day | Menu → Parts of the day; `#/parts` | `times.spec.ts` | Habits of that part follow its hours |

@@ -519,17 +519,17 @@ test("an archived habit offers Restore, and archiving a ticked one leaves no ext
   await openDemo(page);
   const summary = page.getByRole("region", { name: "Progress" });
   await row(page, "Wake").click();
-  await expect(summary).toContainText("1/10");
+  await expect(summary).toContainText("1/9");
   await hold(page, row(page, "Wake"));
   await page.getByRole("button", { name: "Archive" }).click();
-  await expect(summary).toContainText("0/9");
+  await expect(summary).toContainText("0/8");
   await expect(summary).not.toContainText("extra");
   await page.getByRole("button", { name: "Previous day" }).click();
   await hold(page, row(page, "Wake"));
   await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Restore from the archive" }).click();
   await page.getByRole("button", { name: "Back to today" }).click();
-  await expect(summary).toContainText("1/10");
+  await expect(summary).toContainText("1/9");
 });
 
 test("a drag sideways moves nothing else and stays on the day", async ({ page, isMobile }) => {

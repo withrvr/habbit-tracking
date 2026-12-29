@@ -57,7 +57,7 @@ test("one-day to-dos: add, tick, move, delete, and never part of the score", asy
   await openDemo(page);
   const card = page.getByRole("region", { name: "To-dos" });
   const summary = page.getByRole("region", { name: "Progress" });
-  await expect(summary).toContainText("0/10 done");
+  await expect(summary).toContainText("0/9 done");
   await expect(summary).toContainText("1 to-do left");
   const input = card.getByLabel("Add a to-do for this day");
   // Typed without a pause: nothing may get lost while the first one is being saved.
@@ -66,7 +66,7 @@ test("one-day to-dos: add, tick, move, delete, and never part of the score", asy
   await expect(summary).toContainText("3 to-dos left");
   await card.getByRole("button", { name: "Buy milk", exact: true }).click();
   await expect(summary).toContainText("2 to-dos left");
-  await expect(summary).toContainText("0/10 done");
+  await expect(summary).toContainText("0/9 done");
 
   await card.getByRole("button", { name: "More for Water the plants" }).click();
   await page.getByRole("button", { name: "Tomorrow" }).click();

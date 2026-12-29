@@ -6,7 +6,7 @@ import {
   buildBackup,
 } from "../domain/backup";
 import {
-  entries,
+  allEntries,
   habits,
   installId,
   meta,
@@ -26,7 +26,7 @@ const everything = () => ({
   pages: pages.value,
   sections: sections.value,
   habits: habits.value,
-  entries: [...entries.value.values()],
+  entries: allEntries(),
   notes: notes.value,
   todos: todos.value,
 });

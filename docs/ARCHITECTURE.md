@@ -160,12 +160,28 @@ runs the same migrations, so old backups always import.
 - **Goals:** `day` goal → met on a planned day when its value is 1. `week` goal N →
   met when done days ≥ N in the week. `month` goal N → done days ≥ N. In grids, the
   Goal column shows the target for the visible period (planned days for day goals,
-  `round(N × days ÷ 7)` for week goals in a month).
+  `round(N × days ÷ 7)` for week goals in a month), at least 1 and never more than the days
+  it can be done on. With a day goal, only planned days count as done there.
+- **Needed on a date** (week and month goals): the goal is not met yet, and the days left in
+  the period, this one included, are no more than what is still to do. A day is judged **as it
+  was that day**: by the plan in force then, and without looking at later skips or edits, so
+  nothing done later in the week changes an earlier percentage. A day that is neither fully
+  done nor needed is neutral in the scores, so a "4 a week" habit is not a miss on Monday, and
+  its misses in a week add up to exactly what was lacking.
+- **Timing** of the next dose today: `later`, `due` or `overdue` (`times.ts`). A range past
+  midnight belongs to the day it starts on, and is still `due` after midnight until it ends.
+  Past days are never overdue, and neither is a day the week or month goal can do without.
 - **On time:** a dose is on time if its `doneAt` is inside the habit's time (part,
   window, or `at` ± grace). Anytime habits and `doneAt = null` are left out.
 - **Streaks:** day goals: consecutive planned days with value 1, passing over
-  non-planned and skipped days; today counts only once done. Week and month goals:
-  consecutive periods with the goal met. Best streak and history from the same walk.
+  non-planned and skipped days; today counts only once done, and a past day not done ends
+  the streak also when it is looked back at. Week and month goals: consecutive periods with
+  the goal met. Best streak and history from the same walk.
+
+**Speed.** Ticks are kept per habit (`ticksBy`), and `src/state/scores.ts` remembers each
+habit's daily shares and streaks until that habit or its ticks change. So a tick recalculates
+one habit, not all of them: with 60 habits and three years of ticks it takes well under 0.2 s
+on a CPU slowed down 4 times.
 
 ### Plan line (PRODUCT §13.2)
 

@@ -1,8 +1,10 @@
+import { type GetEntry, isNeededOn } from "./goals";
 import { dayValue, isActiveOn, isPlannedOn, planOn } from "./plan";
-import type { Entry, Habit, ISODate } from "./types";
+import type { Habit, ISODate } from "./types";
 
-export interface DayScore {
-  /** Habits planned that day (skipped ones excluded). */
+/** What a habit, or several, add to a score. */
+export interface Share {
+  /** Habits that count that day: planned, not skipped, and done or needed. */
   planned: number;
   /** Habits fully done. */
   done: number;
@@ -10,51 +12,52 @@ export interface DayScore {
   donePoints: number;
   /** Ticks on habits not planned that day: shown, never part of the percentage. */
   bonus: number;
+}
+
+export interface Score extends Share {
   /** 0–100, or null when nothing is planned. */
   percent: number | null;
 }
 
-/** The same score over several days. */
-export function rangeScore(
-  habits: Habit[],
-  dates: ISODate[],
-  getEntry: (habitId: string, date: ISODate) => Entry | undefined,
-): DayScore {
-  const sum = { planned: 0, done: 0, plannedPoints: 0, donePoints: 0, bonus: 0 };
-  for (const date of dates) {
-    const day = dayScore(habits, date, getEntry);
-    for (const k of Object.keys(sum) as (keyof typeof sum)[]) sum[k] += day[k];
-  }
-  return { ...sum, percent: percentOf(sum.donePoints, sum.plannedPoints) };
+/** What one habit adds, day by day. */
+export type ShareOn = (date: ISODate) => Share;
+
+const NOTHING: Share = { planned: 0, done: 0, plannedPoints: 0, donePoints: 0, bonus: 0 };
+const EXTRA: Share = { ...NOTHING, bonus: 1 };
+
+/** One habit on one day (docs/ARCHITECTURE.md §4). */
+export function shareOf(habit: Habit, date: ISODate, getEntry: GetEntry): Share {
+  if (!isActiveOn(habit, date)) return NOTHING;
+  const entry = getEntry(habit.id, date);
+  if (!isPlannedOn(habit, date)) return (entry?.count ?? 0) > 0 ? EXTRA : NOTHING;
+  const plan = planOn(habit, date);
+  const value = dayValue(entry, plan);
+  if (value === null) return NOTHING;
+  // "3 times a week" is no miss on a day it can still wait.
+  if (value < 1 && !isNeededOn(habit, date, getEntry)) return NOTHING;
+  return {
+    planned: 1,
+    done: value === 1 ? 1 : 0,
+    plannedPoints: plan.points,
+    donePoints: plan.points * value,
+    bonus: 0,
+  };
 }
 
-const percentOf = (done: number, planned: number) =>
-  planned > 0 ? Math.round((done / planned) * 100) : null;
-
-/** Score of `habits` on `date` (docs/ARCHITECTURE.md §4). */
-export function dayScore(
-  habits: Habit[],
-  date: ISODate,
-  getEntry: (habitId: string, date: ISODate) => Entry | undefined,
-): DayScore {
-  let planned = 0;
-  let done = 0;
-  let plannedPoints = 0;
-  let donePoints = 0;
-  let bonus = 0;
-  for (const habit of habits) {
-    if (!isPlannedOn(habit, date)) {
-      if (isActiveOn(habit, date) && (getEntry(habit.id, date)?.count ?? 0) > 0) bonus += 1;
-      continue;
+/** The score over `dates`: points done out of points planned. One `shares` for each habit. */
+export function scoreOf(shares: readonly ShareOn[], dates: readonly ISODate[]): Score {
+  const sum = { ...NOTHING };
+  for (const shareOn of shares)
+    for (const date of dates) {
+      const s = shareOn(date);
+      sum.planned += s.planned;
+      sum.done += s.done;
+      sum.plannedPoints += s.plannedPoints;
+      sum.donePoints += s.donePoints;
+      sum.bonus += s.bonus;
     }
-    const plan = planOn(habit, date);
-    const value = dayValue(getEntry(habit.id, date), plan);
-    if (value === null) continue;
-    planned += 1;
-    plannedPoints += plan.points;
-    donePoints += plan.points * value;
-    if (value === 1) done += 1;
-  }
-  const percent = percentOf(donePoints, plannedPoints);
-  return { planned, done, plannedPoints, donePoints, bonus, percent };
+  return { ...sum, percent: percentOf(sum) };
 }
+
+const percentOf = ({ donePoints, plannedPoints }: Share) =>
+  plannedPoints > 0 ? Math.round((donePoints / plannedPoints) * 100) : null;

@@ -1,8 +1,12 @@
 import { useState } from "preact/hooks";
+import { formatLong } from "../../domain/dates";
 import { GENERAL_SECTION } from "../../domain/factory";
 import { daysLabel, isPlannedOn, planOn } from "../../domain/plan";
+import { streakWords } from "../../domain/streaks";
+import { timeLabel } from "../../domain/times";
 import type { Habit, ISODate } from "../../domain/types";
 import {
+  clearTicks,
   deleteHabit,
   duplicateHabit,
   moveHabit,
@@ -11,7 +15,8 @@ import {
   setSkipped,
   ticksOf,
 } from "../../state/actions";
-import { activePages, getEntry, habits, sectionsByPage, today } from "../../state/app";
+import { activePages, getEntry, habits, sectionsByPage, settings, today } from "../../state/app";
+import { streak } from "../../state/scores";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
@@ -19,10 +24,12 @@ import { Sheet } from "../../ui/Sheet";
 
 /** Long-press on a habit: everything that can be done to it (PRODUCT §8). */
 export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
-  const [step, setStep] = useState<"list" | "move" | "delete">("list");
+  const [step, setStep] = useState<"list" | "move" | "delete" | "streaks">("list");
   const habit = habits.value.find((h) => h.id === id);
   if (!habit) return null;
   const plan = planOn(habit, today.value);
+  const run = streak(habit, today.value);
+  const count = date ? (getEntry(id, date)?.count ?? 0) : 0;
   const skipped = date ? getEntry(id, date)?.skipped === true : false;
   const canSkip = date !== undefined && date <= today.value && isPlannedOn(habit, date);
   const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
@@ -31,9 +38,38 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
   const then = (action: Promise<unknown>) => void action.then(closeSheet);
 
   if (step === "move") return <MoveHabit habit={habit} />;
+  if (step === "streaks")
+    return (
+      <Sheet title={`Streaks: ${title}`} onClose={closeSheet}>
+        <ul class="runs">
+          {run.runs.toReversed().map((r) => (
+            <li key={r.start} class={r.length === run.best ? "is-best" : ""}>
+              <span>
+                {r.start === r.end
+                  ? formatLong(r.start)
+                  : `${formatLong(r.start)} – ${formatLong(r.end)}`}
+              </span>
+              <strong>
+                🔥 {streakWords(r.length, run.unit)}
+                {r.length === run.best && " (best)"}
+              </strong>
+            </li>
+          ))}
+        </ul>
+      </Sheet>
+    );
   return (
     <Sheet title={title} onClose={closeSheet}>
-      <p class="muted sheet-sub">{daysLabel(plan.days)}</p>
+      <p class="muted sheet-sub">
+        {[
+          daysLabel(plan.days),
+          timeLabel(plan, settings.value.dayParts),
+          plan.goal.period !== "day" && `${plan.goal.target} a ${plan.goal.period}`,
+          run.best > 0 && `🔥 ${streakWords(run.current, run.unit)}, best ${run.best}`,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </p>
       {step === "delete" ? (
         <Confirm
           text={deleteQuestion(habit)}
@@ -49,9 +85,19 @@ export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
           <Action icon="days" onClick={() => openSheet({ kind: "edit-habit", id, focus: "days" })}>
             Change days
           </Action>
+          {date && count > 0 && planOn(habit, date).doses > 1 && (
+            <Action icon="close" onClick={() => then(clearTicks(habit, date))}>
+              {count > 1 ? `Clear the ${count} ticks` : "Clear the tick"}
+            </Action>
+          )}
           {canSkip && date && (
             <Action icon="skip" onClick={() => then(setSkipped(habit, date, !skipped))}>
               {skipped ? "Do not skip this day" : "Skip this day"}
+            </Action>
+          )}
+          {run.runs.length > 0 && (
+            <Action icon="streak" onClick={() => setStep("streaks")}>
+              Streak history
             </Action>
           )}
           <Action icon="move" onClick={() => setStep("move")}>

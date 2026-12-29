@@ -1,7 +1,9 @@
 import { useState } from "preact/hooks";
 import { daysLabel } from "../domain/plan";
 import { habitCount, TEMPLATES, type Template } from "../domain/templates";
+import { timeLabel } from "../domain/times";
 import { applyTemplate } from "../state/actions";
+import { settings } from "../state/app";
 import { Sheet } from "../ui/Sheet";
 import { showToast } from "../ui/toast";
 
@@ -96,7 +98,11 @@ function TemplateSheet(props: { template: Template; onClose: () => void; onAppli
                   <input type="checkbox" checked={keep.has(k)} onChange={() => toggle(k)} />
                   <span>
                     {h.emoji} {h.name}
-                    {h.plan?.days && <small class="muted"> · {daysLabel(h.plan.days)}</small>}
+                    <small class="muted">
+                      {h.plan?.days && ` · ${daysLabel(h.plan.days)}`}
+                      {h.plan?.time &&
+                        ` · ${timeLabel({ time: h.plan.time }, settings.value.dayParts)}`}
+                    </small>
                   </span>
                 </label>
               );

@@ -1,19 +1,36 @@
 import { computed, signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-import { formatLong } from "../domain/dates";
+import { formatLong, periodOf, type Scope } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
+import { goalProgress, isNeededOn } from "../domain/goals";
 import { daysLabel, dayValue, isActiveOn, isPlannedOn, planOn } from "../domain/plan";
-import { dayScore } from "../domain/stats";
+import { isAtRisk, streakWords } from "../domain/streaks";
+import { timeLabel } from "../domain/times";
 import type { Habit, ISODate, Page, Section } from "../domain/types";
 import { nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
-import { getEntry, habits, habitsBySection, sectionsByPage } from "../state/app";
+import {
+  getEntry,
+  habits,
+  habitsBySection,
+  minutes,
+  sectionsByPage,
+  settings,
+  today,
+} from "../state/app";
+import { timingOf } from "../state/live";
+import { score, streak } from "../state/scores";
 import { openMenu, openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 import { Grip, MoreButton, moveByKeys } from "../ui/moving";
+import { StreakBadge } from "../ui/StreakBadge";
 import { dragging, type Sortable } from "../ui/sortable";
 
 /** Pages folded in the All view. Kept until the app closes. */
 const foldedPages = signal<ReadonlySet<string>>(new Set());
+export function unfoldPage(id: string) {
+  if (foldedPages.value.has(id))
+    foldedPages.value = new Set([...foldedPages.value].filter((x) => x !== id));
+}
 const draggingHabit = computed(() => dragging.value?.item.kind === "habit");
 
 interface DayProps {
@@ -100,7 +117,7 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
 }
 
 function Score({ list, date }: { list: Habit[]; date: ISODate }) {
-  const s = dayScore(list, date, getEntry);
+  const s = score(list, [date]);
   return (
     <span class="muted small score">
       {s.done}/{s.planned}
@@ -153,6 +170,11 @@ function DaySection(
             <span class="section-name">
               {section.emoji} {section.name}
             </span>
+            {section.defaults.time && (
+              <span class="muted small section-time">
+                {timeLabel({ time: section.defaults.time }, settings.value.dayParts)}
+              </span>
+            )}
             <Score list={list} date={date} />
             <Icon name="chevron" size={18} />
           </button>
@@ -215,33 +237,63 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
   const skipped = value === null;
   const planned = isPlannedOn(habit, date);
   const item = { kind: "habit", id: habit.id, date, fixed: !props.open } as const;
-  const when = planned ? "" : `, not planned (${daysLabel(plan.days)})`;
+  const count = getEntry(habit.id, date)?.count ?? 0;
+  const timing = timingOf(habit, date);
+  const run = streak(habit, date);
+  const goal = goalProgress(habit, date, getEntry);
+  const atRisk =
+    date === today.value &&
+    !skipped &&
+    isAtRisk(isNeededOn(habit, date, getEntry), done, timing, minutes.value);
+  const isNow = (scope: Scope) => periodOf(scope, date) === periodOf(scope, today.value);
+  // Read by eye below the name, and by a screen reader after it.
+  const facts = [
+    timeLabel(plan, settings.value.dayParts),
+    timing === "due" && "now",
+    timing === "overdue" && "overdue",
+    skipped && "skipped",
+    plan.doses > 1 &&
+      `${Math.min(count, plan.doses)} of ${plan.doses}${date === today.value ? " today" : ""}`,
+    goal && `${goal.done} of ${goal.target} ${isNow(goal.period) ? "this" : "that"} ${goal.period}`,
+  ].filter(Boolean);
+  const label = [
+    habit.name,
+    formatLong(date),
+    done ? "done" : skipped ? "skipped" : "not done",
+    !planned && `not planned (${daysLabel(plan.days)})`,
+    ...facts.filter((f) => f !== "skipped"),
+    run.current > 0 && `streak ${streakWords(run.current, run.unit)}`,
+    run.current > 0 && atRisk && "ends today if not done",
+  ];
   return (
     <li class="habit-item" data-sort-source data-sort-habit={habit.id}>
       <Grip label={habit.name} fixed={item.fixed} {...sortable.grab(item)} />
       <button
         type="button"
         data-row
-        class={`habit-row c-${habit.color} ${done ? "is-done" : ""}`}
+        class={`habit-row c-${habit.color} is-${timing} ${done ? "is-done" : ""}`}
         aria-pressed={done}
         aria-disabled={disabled}
-        aria-label={`${habit.name}, ${formatLong(date)}, ${done ? "done" : skipped ? "skipped" : "not done"}${when}`}
+        aria-label={label.filter(Boolean).join(", ")}
         onKeyDown={moveByKeys(habit.name, (step) =>
           nudgeHabit(habit.id, step, (h) => isPlannedOn(h, date)),
         )}
         {...sortable.press(item, () => {
-          if (!disabled) void toggleHabit(habit, date, plan.doses);
+          if (!disabled) void toggleHabit(habit, date);
         })}
       >
         <span class="habit-emoji" aria-hidden="true">
           {habit.emoji}
         </span>
-        <span class="habit-name" dir="auto">
-          {habit.name}
+        <span class="habit-text">
+          <span class="habit-name" dir="auto">
+            {habit.name}
+          </span>
+          {facts.length > 0 && <span class="habit-facts">{facts.join(" · ")}</span>}
         </span>
-        {skipped && <span class="muted small">skipped</span>}
-        <span class="tick" aria-hidden="true">
-          {done && <Icon name="check" size={22} />}
+        <StreakBadge streak={run} atRisk={atRisk} />
+        <span class="tick" aria-hidden="true" style={`--part:${(value ?? 0) * 100}%`}>
+          {done ? <Icon name="check" size={22} /> : count > 0 && `${count}/${plan.doses}`}
         </span>
       </button>
       <MoreButton label={habit.name} onClick={() => openMenu(item, date)} />

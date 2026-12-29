@@ -1,5 +1,18 @@
 import type { ISODate, Weekday } from "./types";
 
+/** Remembers results: statistics ask for the same few thousand dates over and over. */
+function memo<T>(fn: (key: string) => T): (key: string) => T {
+  const seen = new Map<string, T>();
+  return (key) => {
+    let value = seen.get(key);
+    if (value === undefined) {
+      value = fn(key);
+      seen.set(key, value);
+    }
+    return value;
+  };
+}
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** The local calendar date of `d` as "YYYY-MM-DD". */
@@ -10,6 +23,8 @@ export function toISODate(d: Date): ISODate {
 export function todayISO(now: Date = new Date()): ISODate {
   return toISODate(now);
 }
+
+export const minutesNow = (now: Date = new Date()) => now.getHours() * 60 + now.getMinutes();
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -27,26 +42,33 @@ export function parseISODate(s: ISODate): Date {
   return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12);
 }
 
-export function addDays(date: ISODate, days: number): ISODate {
+const nextDay = memo((date) => shiftDate(date, 1));
+
+export const addDays = (date: ISODate, days: number): ISODate =>
+  days === 1 ? nextDay(date) : shiftDate(date, days);
+
+function shiftDate(date: ISODate, days: number): ISODate {
   const d = parseISODate(date);
   d.setDate(d.getDate() + days);
   return toISODate(d);
 }
 
 /** 0 = Monday … 6 = Sunday. */
-export function weekday(date: ISODate): Weekday {
-  return ((parseISODate(date).getDay() + 6) % 7) as Weekday;
-}
+export const weekday = memo((date) => ((parseISODate(date).getDay() + 6) % 7) as Weekday);
+
+/** Making a formatter is slow, so each kind is made once. */
+const formatter = (options: Intl.DateTimeFormatOptions) => {
+  const format = new Intl.DateTimeFormat("en-GB", options);
+  return memo((date) => format.format(parseISODate(date)));
+};
 
 /** "Mon, 7 Dec 2026". */
-export function formatLong(date: ISODate, locale = "en-GB"): string {
-  return new Intl.DateTimeFormat(locale, {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(parseISODate(date));
-}
+export const formatLong = formatter({
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+});
 
 // ---- weeks and months ---------------------------------------------------------------------
 
@@ -57,11 +79,11 @@ const WEEK_RE = /^(\d{4})-W(\d{2})$/;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** The ISO week: it belongs to the year of its Thursday. */
-function weekKey(date: ISODate): string {
+const weekKey = memo((date) => {
   const thursday = addDays(date, 3 - weekday(date));
   const dayOfYear = (Date.parse(thursday) - Date.parse(`${thursday.slice(0, 4)}-01-01`)) / 864e5;
   return `${thursday.slice(0, 4)}-W${pad(Math.floor(dayOfYear / 7) + 1)}`;
-}
+});
 
 /** The day, week or month that holds `date`. */
 export function periodOf(scope: Scope, date: ISODate): string {
@@ -85,12 +107,15 @@ export function isPeriodKey(scope: Scope, key: string): boolean {
   return WEEK_RE.test(key) && weekKey(periodStart("week", key)) === key;
 }
 
-export function periodDates(scope: Scope, key: string): ISODate[] {
+const datesByPeriod = memo((id): readonly ISODate[] => {
+  const [scope, key] = id.split("|") as [Scope, string];
   const start = periodStart(scope, key);
   const dates = [start];
   for (let d = addDays(start, 1); periodOf(scope, d) === key; d = addDays(d, 1)) dates.push(d);
   return dates;
-}
+});
+
+export const periodDates = (scope: Scope, key: string) => datesByPeriod(`${scope}|${key}`);
 
 /** The period `by` steps later (or earlier). */
 export function shiftPeriod(scope: Scope, key: string, by: number): string {
