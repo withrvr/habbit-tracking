@@ -51,3 +51,6 @@ Android has supported it since version 132, both targets (ADR-007).
 - 2026-12-29: added the install id to the file name. Without it, a fresh install
   replaced that day's backup from before the data was cleared. Files named without an
   id (0.1.0 before this change) stay in the folder.
+- 2026-12-29: the id and every other `meta` change are now read and written in one
+  database transaction. Two tabs could create different ids, and a tab with old memory
+  could turn automatic backup on again.
