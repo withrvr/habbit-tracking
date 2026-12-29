@@ -125,7 +125,8 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 - Tap a row or its checkbox to tick or untick. For a habit with several doses
   (Metformin 2×), each tap adds a dose (◐ then ●); long-press resets it.
 - Ticking today records the time (used for "on time" in Stats).
-- Swipe left or right to change the day; a **Today** pill appears on other days.
+- Swipe left or right to change the day. On other days a **Back to today** button shows
+  in the header, in a place kept free for it, so the page never moves.
 - A **Now** chip jumps to the first habit that is due now on any page.
 - Habits not scheduled on this weekday are hidden under **Not today**, where they
   can still be ticked as an extra (counted as a bonus, never as a miss).
@@ -384,9 +385,9 @@ ticks (editable).
 - **Automatic backup (ADR-011):** choose a folder once (on Windows, for example inside
   OneDrive). After every change the app writes
   `habits-auto-backup-YYYY-MM-DD-<id>.json` there by itself and keeps the last 30
-  days. The id is per install, so a new install never overwrites older backups. If the browser needs permission again
-  after a restart, Today shows **Resume**. Today suggests turning it on until it is on
-  or "Not now" is tapped (asked again after 14 days).
+  days. The id is per install, so a new install never overwrites older backups. If the
+  browser needs permission again after a restart, Today shows **Resume**. Today suggests
+  turning it on until it is on or "Not now" is tapped (asked again after 14 days).
 - **Saving is automatic:** every tick and edit is stored on the device at once; there
   is no save button.
 - **Emoji:** the emoji field takes any emoji from the phone or PC keyboard (Windows:

@@ -34,13 +34,16 @@ export type Op =
   | { type: "put"; store: "notes"; value: Note }
   | { type: "delete"; store: Exclude<RecordStore, "entries">; key: string }
   | { type: "delete"; store: "entries"; key: [string, string] }
-  | { type: "settings"; value: Settings }
-  | { type: "meta"; value: Meta };
+  /** Merged into the stored record, so a tab with old memory cannot undo another tab's change. */
+  | { type: "settings"; patch: Partial<Settings> }
+  | { type: "meta"; patch: Partial<Meta> };
 
 /** All writes of one user action go through `apply`, in one transaction. */
 export interface Store {
   load(): Promise<Snapshot>;
   apply(ops: Op[]): Promise<void>;
+  /** This install's id for backup file names; created once, the same in every tab. */
+  installId(): Promise<string>;
   close(): void;
 }
 
@@ -56,6 +59,12 @@ interface HabitDB extends DBSchema {
 const STORES = ["pages", "sections", "habits", "entries", "notes", "kv"] as const;
 
 export const DB_NAME = "habit-tracker";
+
+/** `old` with `patch` applied; a key set to undefined is removed. */
+function merged(old: unknown, patch: object): object {
+  const next = { ...(old as object | undefined), ...patch };
+  return Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined));
+}
 
 export async function openStore(name = DB_NAME): Promise<Store> {
   const db: IDBPDatabase<HabitDB> = await openDB<HabitDB>(name, SCHEMA_VERSION, {
@@ -103,15 +112,26 @@ export async function openStore(name = DB_NAME): Promise<Store> {
       const tx = db.transaction(STORES, "readwrite");
       const writes: Promise<unknown>[] = [];
       for (const op of ops) {
-        if (op.type === "settings") writes.push(tx.objectStore("kv").put(op.value, "settings"));
-        else if (op.type === "meta") writes.push(tx.objectStore("kv").put(op.value, "meta"));
-        else if (op.type === "put") {
+        if (op.type === "settings" || op.type === "meta") {
+          const kv = tx.objectStore("kv");
+          const { type, patch } = op;
+          writes.push(kv.get(type).then((old) => kv.put(merged(old, patch), type)));
+        } else if (op.type === "put") {
           // The union keeps value and store in step; the cast only satisfies the generic.
           writes.push(tx.objectStore(op.store as "pages").put(op.value as Page));
         } else if (op.store === "entries") writes.push(tx.objectStore("entries").delete(op.key));
         else writes.push(tx.objectStore(op.store).delete(op.key));
       }
       await Promise.all([...writes, tx.done]);
+    },
+
+    async installId() {
+      const tx = db.transaction("kv", "readwrite");
+      const meta = ((await tx.store.get("meta")) as Meta | undefined) ?? {};
+      const id = meta.backupInstallId ?? crypto.randomUUID().slice(0, 8);
+      if (!meta.backupInstallId) await tx.store.put({ ...meta, backupInstallId: id }, "meta");
+      await tx.done;
+      return id;
     },
 
     close() {

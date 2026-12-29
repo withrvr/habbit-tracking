@@ -43,8 +43,9 @@ stays on the device, and one file backs it all up.
 | Version | Name | Size |
 |---|---|---|
 | 0.0.0 | First plan | done |
-| 0.0.1 | Project setup and plan follow-ups | this PR |
-| 0.1.0 | Scaffold and basic daily tracker | 2–3 days |
+| 0.0.1 | Project setup and plan follow-ups | done |
+| 0.1.0 | Scaffold and basic daily tracker | done |
+| 0.1.1 | Update, backup and tooling fixes | done |
 | 0.2.0 | Pages, sections, weekdays and habit management | 3 days |
 | 0.3.0 | Grids, calendar and notes | 2–3 days |
 | 0.4.0 | Time, doses, goals and streaks | 3 days |
@@ -89,6 +90,14 @@ Windows as the only targets, and the PR-only flow into `master`.
 
 **Done when:** installed on an Android phone and on Windows, it opens offline; ticks
 survive reloads; CI is green; the live site is on Pages; first JS ≤ 40 KB gz.
+
+## 0.1.1: Update, backup and tooling fixes
+
+Found in review and use of 0.1.0: an update could leave the app blank, a fresh install or
+a second tab could spoil automatic backups, and **Back to today** moved the page (#14).
+Adds the pstack skills and a verification skill for agents.
+
+**Done when:** each fix has a test that failed before it; `npm audit` is clean.
 
 ## 0.2.0: Pages, sections, weekdays and habit management
 

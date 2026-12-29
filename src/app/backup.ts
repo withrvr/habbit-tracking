@@ -8,6 +8,7 @@ import {
 import {
   entries,
   habits,
+  installId,
   meta,
   pages,
   ready,
@@ -107,14 +108,6 @@ async function permission(folder: FileSystemDirectoryHandle, ask: boolean) {
   const desc = { mode: "readwrite" } as const;
   if (ask && folder.requestPermission) return folder.requestPermission(desc);
   return folder.queryPermission ? folder.queryPermission(desc) : "granted";
-}
-
-async function installId(): Promise<string> {
-  const known = meta.value.backupInstallId;
-  if (known) return known;
-  const id = crypto.randomUUID().slice(0, 8);
-  await updateMeta({ backupInstallId: id });
-  return id;
 }
 
 /** Housekeeping only: the backup is already saved, so a failure here is not a failed backup. */

@@ -38,7 +38,7 @@ describe("IndexedDB store", () => {
           updatedAt: NOW,
         },
       },
-      { type: "settings", value: { theme: "dark" } },
+      { type: "settings", patch: { theme: "dark" } },
     ]);
     const snap = await store.load();
     expect(snap.pages).toEqual([page]);
@@ -59,5 +59,28 @@ describe("IndexedDB store", () => {
     expect(snap.habits).toEqual([]);
     expect(snap.settings).toBeUndefined();
     store.close();
+  });
+
+  it("merges meta changes from two tabs instead of overwriting with stale memory", async () => {
+    const a = await openStore("test-two-tabs");
+    const b = await openStore("test-two-tabs");
+    await a.apply([{ type: "meta", patch: { lastBackupAt: NOW, persistAsked: true } }]);
+    // Tab A turns the backup time off; tab B, which has not reloaded, saves something else.
+    await a.apply([{ type: "meta", patch: { lastBackupAt: undefined } }]);
+    await b.apply([{ type: "meta", patch: { backupNudgeDismissedAt: NOW } }]);
+    expect((await a.load()).meta).toEqual({ persistAsked: true, backupNudgeDismissedAt: NOW });
+    a.close();
+    b.close();
+  });
+
+  it("gives every tab the same install id, whoever asks first", async () => {
+    const a = await openStore("test-install-id");
+    const b = await openStore("test-install-id");
+    const [first, second] = await Promise.all([a.installId(), b.installId()]);
+    expect(first).toMatch(/^[0-9a-f]{8}$/);
+    expect(second).toBe(first);
+    expect(await b.installId()).toBe(first);
+    a.close();
+    b.close();
   });
 });

@@ -5,10 +5,16 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
-## Unreleased
+## 0.1.1 - 2026-12-29
 
 ### Fixed
 
+- **Back to today** sits in the date header, in a place kept free for it, so changing day
+  no longer pushes the page down (#14).
+- Two open tabs no longer give one install two backup ids, and a tab that has not
+  refreshed can no longer turn automatic backup on again. Settings and backup details are
+  merged in the database instead of overwritten from memory.
+- A tick made while another tab's change is loading no longer disappears from the screen.
 - Updating no longer leaves the app on the old version and then blank. When two
   releases were close together, the new service worker stored the old `index.html`
   from the browser's 10-minute HTTP cache; its script no longer existed. Precaching now
@@ -38,12 +44,16 @@ builds.
 
 ### Changed
 
-- Dependabot no longer proposes Babel 8, which `@preact/preset-vite` does not support.
-- Dependencies moved to the latest compatible releases: `@preact/signals` 2.12.0,
-  `@babel/core` 7.29.21, Biome 2.6.12, Playwright 1.66.1, `@types/node` 26.6.12,
-  TypeScript 7.1.2, and Vite 8.4.6. `@babel/core` stays on 7 because
-  `@preact/preset-vite` requires Babel 7. The Pages workflow uses
-  `actions/upload-pages-artifact` 5.0.1.
+- `@preact/preset-vite` and Babel are gone: Vite compiles JSX itself. `npm audit` went
+  from 6 known vulnerabilities to 0, all in development tools.
+- Dependencies moved to the latest compatible releases: `@preact/signals` 2.12.0, Biome
+  2.6.12, Playwright 1.66.1, `@types/node` 26.6.12, TypeScript 7.1.2, and Vite 8.4.6. The
+  Pages workflow uses `actions/upload-pages-artifact` 5.0.1.
+
+### Added
+
+- Claude Code setup: the pstack skills, and `verify-habits`, a skill that drives the built
+  app with demo data (`scripts/drive.mjs`).
 
 ## 0.1.0 - 2026-12-07
 

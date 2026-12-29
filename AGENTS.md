@@ -42,6 +42,8 @@ changing anything.
   `npm run check` (Biome, TypeScript, Vitest) and `npm run e2e` for UI flows.
 - Latest stable versions of every dependency, pinned exactly; `package-lock.json`
   is committed. Prefer the platform, then a tiny proven package, then custom code.
+- Prove UI changes on the built app with `.claude/skills/verify-habits`, and update its
+  feature map.
 - Run `/ponytail-review` on the diff before opening a pull request.
 
 ## Shell output: RTK
@@ -68,6 +70,6 @@ Code) or `rtk init -g --codex` (Codex); check with `rtk init --show`.
 ## Stack
 
 TypeScript (strict), Preact + @preact/signals, Vite, plain CSS with design
-tokens, IndexedDB via `idb`, hand-written SVG charts, custom service worker via
-`vite-plugin-pwa` (`injectManifest`), Biome, Vitest, Playwright, `size-limit`.
+tokens, IndexedDB via `idb`, hand-written SVG charts, our own service worker built by
+`vite.config.ts` (ADR-003), Biome, Vitest, Playwright, `size-limit`.
 Hosted on GitHub Pages. Details: `docs/ARCHITECTURE.md`.

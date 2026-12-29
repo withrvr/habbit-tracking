@@ -90,9 +90,17 @@ export async function init(s?: Store): Promise<void> {
   }
 }
 
+/** Counts local commits, so a reload that overlaps one is not used: it would hide that change. */
+let commits = 0;
+
 async function reload(): Promise<void> {
   if (!store) return;
-  const snap = await store.load();
+  let seen: number;
+  let snap: Awaited<ReturnType<Store["load"]>>;
+  do {
+    seen = commits;
+    snap = await store.load();
+  } while (seen !== commits);
   batch(() => {
     pages.value = snap.pages;
     sections.value = snap.sections;
@@ -105,6 +113,7 @@ async function reload(): Promise<void> {
 
 /** Update memory first (instant UI), then write one transaction. */
 async function commit(ops: Op[], mutate: () => void): Promise<boolean> {
+  commits += 1;
   batch(mutate);
   try {
     if (!store) throw new Error("Storage is not open");
@@ -327,17 +336,20 @@ export async function applyTemplate(template: Template, keep: Set<string>): Prom
 }
 
 export function setTheme(theme: Settings["theme"]): Promise<boolean> {
-  const next = { ...settings.value, theme };
-  return commit([{ type: "settings", value: next }], () => {
-    settings.value = next;
+  return commit([{ type: "settings", patch: { theme } }], () => {
+    settings.value = { ...settings.value, theme };
   });
 }
 
 export function updateMeta(patch: Partial<Meta>): Promise<boolean> {
-  const next = { ...meta.value, ...patch };
-  return commit([{ type: "meta", value: next }], () => {
-    meta.value = next;
+  return commit([{ type: "meta", patch }], () => {
+    meta.value = { ...meta.value, ...patch };
   });
+}
+
+export function installId(): Promise<string> {
+  if (!store) throw new Error("Storage is not open");
+  return store.installId();
 }
 
 /** Keep `today` right when the app stays open past midnight or comes back later. */
