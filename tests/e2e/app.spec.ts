@@ -249,3 +249,22 @@ test("a fresh install never overwrites the backup an earlier one left in the fol
   });
   expect(saved).toEqual(["After the wipe", "Before the wipe"]);
 });
+
+test("going to another day and back never moves the page (#14)", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: /Add my first habit/ }).click();
+  await page.getByLabel("Name").fill("Walk");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const summary = page.getByRole("region", { name: "Progress" });
+  const top = async () => (await summary.boundingBox())?.y;
+  const before = await top();
+  const back = page.getByRole("button", { name: "Back to today" });
+  await expect(back).toBeHidden();
+
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await expect(page.getByText("Yesterday")).toBeVisible();
+  expect(await top()).toBe(before);
+  await back.click();
+  await expect(back).toBeHidden();
+  expect(await top()).toBe(before);
+});

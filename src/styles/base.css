@@ -254,15 +254,14 @@ small {
   color: var(--muted);
 }
 
-.today-pill {
-  display: block;
-  margin: 0 auto var(--s3);
-  border: 0;
-  border-radius: 999px;
-  padding: var(--s2) var(--s4);
+/* Always takes its place in the header, so changing day never moves the page (#14). */
+.back-today {
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-weight: 600;
+}
+
+.back-today.is-hidden {
+  visibility: hidden;
 }
 
 .summary {

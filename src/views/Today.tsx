@@ -109,6 +109,15 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
         </button>
         <button
           type="button"
+          class={`icon-btn back-today ${date === today.value ? "is-hidden" : ""}`}
+          aria-label="Back to today"
+          title="Back to today"
+          onClick={() => go("#/today")}
+        >
+          <Icon name="today" />
+        </button>
+        <button
+          type="button"
           class="icon-btn"
           aria-label={dark ? "Use light theme" : "Use dark theme"}
           onClick={() => void setTheme(dark ? "light" : "dark")}
@@ -116,12 +125,6 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
           <Icon name={dark ? "sun" : "moon"} />
         </button>
       </header>
-
-      {date !== today.value && (
-        <button type="button" class="today-pill" onClick={() => go("#/today")}>
-          Back to today
-        </button>
-      )}
 
       <section class="card summary" aria-label="Progress">
         <ProgressRing percent={score.percent} />
