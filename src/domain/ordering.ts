@@ -54,6 +54,17 @@ export function placeHabit(
   return renumber(insertBefore(habitsIn(habits, section.id), moved, beforeId), before, now);
 }
 
+/** Which habits are on screen: a step passes over the others. */
+export type Shown = (habit: Habit) => boolean;
+const notArchived: Shown = (h) => h.archivedAt === null;
+
+/** Sections on screen: those with a shown habit, and those with none at all. */
+const shownSections = (sections: Section[], habits: Habit[], pageId: string, shown: Shown) =>
+  sectionsIn(sections, pageId).filter((s) => {
+    const inside = habitsIn(habits, s.id).filter(notArchived);
+    return inside.length === 0 || inside.some(shown);
+  });
+
 /**
  * One step up or down in reading order. Past the edge of its section the habit goes to the
  * neighbouring section of the page. No change at the top or bottom of the page.
@@ -64,15 +75,16 @@ export function stepHabit(
   habitId: string,
   direction: -1 | 1,
   now: string,
+  shown: Shown = notArchived,
 ): Habit[] {
   const habit = habits.find((h) => h.id === habitId);
-  const page = habit && sectionsIn(sections, habit.pageId);
-  const at = page?.findIndex((s) => s.id === habit?.sectionId) ?? -1;
-  const section = page?.[at];
-  if (!habit || !page || !section) return [];
-  // Archived habits are invisible, so a step passes over them.
-  const visible = (id: string) =>
-    habitsIn(habits, id).filter((h) => h.archivedAt === null || h.id === habitId);
+  if (!habit) return [];
+  const isShown: Shown = (h) => h.id === habitId || shown(h);
+  const page = shownSections(sections, habits, habit.pageId, isShown);
+  const at = page.findIndex((s) => s.id === habit.sectionId);
+  const section = page[at];
+  if (!section) return [];
+  const visible = (id: string) => habitsIn(habits, id).filter(isShown);
   const list = visible(section.id);
   const i = list.findIndex((h) => h.id === habitId);
   const neighbour = list[i + direction];
@@ -120,13 +132,15 @@ export function placeSection(
 
 export function stepSection(
   sections: Section[],
+  habits: Habit[],
   sectionId: string,
   direction: -1 | 1,
   now: string,
+  shown: Shown = notArchived,
 ): Section[] {
   const section = sections.find((s) => s.id === sectionId);
   if (!section) return [];
-  const list = sectionsIn(sections, section.pageId);
+  const list = shownSections(sections, habits, section.pageId, shown);
   const i = list.findIndex((s) => s.id === sectionId);
   if (!list[i + direction]) return [];
   const beforeId = direction === -1 ? (list[i - 1]?.id ?? null) : (list[i + 2]?.id ?? null);

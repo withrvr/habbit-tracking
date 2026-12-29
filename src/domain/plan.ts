@@ -92,14 +92,14 @@ export function changesPlan(habit: Habit, patch: PlanPatch, today: ISODate): boo
 /** Hide a habit from `today` on. Its earlier days stay as they were. */
 export const archiveHabit = (habit: Habit, today: ISODate): Habit => ({
   ...habit,
-  archivedAt: today,
+  archivedAt: habit.archivedAt ?? today,
 });
 
 /**
  * Bring an archived habit back from `today`. The archived days get a plan with no weekdays,
  * so they never count as missed.
  */
-export function restoreHabit(habit: Habit, today: ISODate): Habit {
+export function restoreHabit({ archivedWithPage: _, ...habit }: Habit, today: ISODate): Habit {
   const gap = habit.archivedAt;
   if (gap === null || gap >= today) return { ...habit, archivedAt: null };
   const current = planOn(habit, gap);

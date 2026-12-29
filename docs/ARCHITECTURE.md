@@ -89,6 +89,7 @@ interface Habit {
   reminder: Reminder;
   startDate: ISODate;
   archivedAt: ISODate | null;
+  archivedWithPage?: true;         // archived by archiving its page; restored with it
   createdAt: string; updatedAt: string;
 }
 

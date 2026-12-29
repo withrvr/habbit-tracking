@@ -316,6 +316,26 @@ test.describe("with a mouse and keyboard", () => {
     await expect
       .poll(async () => (await layout(page))[0])
       .toBe("Morning: Wake, Black coffee, Walk 30 minutes");
+
+    const said = page.locator('[aria-live="polite"].visually-hidden');
+    await row(page, "Wake").focus();
+    await page.keyboard.press("Alt+ArrowUp");
+    await expect(said).toHaveText("Wake cannot move further");
+    // Into a folded section: the keyboard goes to its header.
+    await section(page, "Before office").click();
+    await row(page, "Walk 30 minutes").focus();
+    await page.keyboard.press("Alt+ArrowDown");
+    await expect(section(page, "Before office")).toBeFocused();
+  });
+
+  test("closing a menu gives the focus back", async ({ page }) => {
+    await openDemo(page);
+    const more = page.getByRole("button", { name: "More for Wake" });
+    await more.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("dialog[open]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(more).toBeFocused();
   });
 });
 
@@ -334,4 +354,121 @@ test("Escape cancels a drag", async ({ page, isMobile }) => {
   await expect(page.locator(".drop-line")).toHaveCount(0);
   await page.mouse.up();
   expect(await layout(page)).toEqual(before);
+});
+
+test.describe("an archived page, seen on a day when it was in use", () => {
+  test.beforeEach(async ({ page }) => {
+    await openDemo(page);
+    await hold(page, page.getByRole("button", { name: /Gym/ }));
+    await page.getByRole("button", { name: "Archive page" }).click();
+    await page.getByRole("button", { name: "Previous day" }).click();
+    await page.getByRole("button", { name: "All", exact: true }).click();
+  });
+
+  test("takes nothing in: no drop, no new habit, only its own menu", async ({ page }) => {
+    const gym = page.getByRole("region", { name: "Gym" });
+    await expect(gym.locator(".habit-row").first()).toBeVisible();
+    await expect(gym.getByRole("button", { name: "New habit" })).toHaveCount(0);
+    await drag(page, row(page, "Vitamins"), gym.locator(".habit-row").first(), "above");
+    await expect(gym.locator(".habit-row", { hasText: "Vitamins" })).toHaveCount(0);
+    await hold(page, gym.locator(".habit-row").first());
+    await expect(page.getByRole("button", { name: "Restore page" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
+  });
+
+  test("restores only what was archived with it", async ({ page }) => {
+    await page.goto("./#/pages");
+    await page.getByRole("button", { name: "Restore the Gym page" }).click();
+    await page.goto("./#/day/2026-12-07"); // a Monday
+    await page
+      .getByRole("navigation", { name: "Pages" })
+      .getByRole("button", { name: /Gym/ })
+      .click();
+    await hold(page, row(page, "Strength"));
+    await page.getByRole("button", { name: "Archive" }).click();
+    const chip = page
+      .getByRole("navigation", { name: "Pages" })
+      .getByRole("button", { name: /Gym/ });
+    await hold(page, chip);
+    await page.getByRole("button", { name: "Archive page" }).click();
+    await page.goto("./#/pages");
+    await page.getByRole("button", { name: "Restore the Gym page" }).click();
+    await expect(page.getByRole("button", { name: "Restore Strength" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Restore Stretching" })).toHaveCount(0);
+  });
+});
+
+test("an archived habit offers Restore, and archiving a ticked one leaves no extra", async ({
+  page,
+}) => {
+  await openDemo(page);
+  const summary = page.getByRole("region", { name: "Progress" });
+  await row(page, "Wake").click();
+  await expect(summary).toContainText("1/10");
+  await hold(page, row(page, "Wake"));
+  await page.getByRole("button", { name: "Archive" }).click();
+  await expect(summary).toContainText("0/9");
+  await expect(summary).not.toContainText("extra");
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await hold(page, row(page, "Wake"));
+  await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Restore from the archive" }).click();
+  await page.getByRole("button", { name: "Back to today" }).click();
+  await expect(summary).toContainText("1/10");
+});
+
+test("a drag sideways moves nothing else and stays on the day", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "swipes are for touch");
+  await openDemo(page);
+  const box = await row(page, "Wake").boundingBox();
+  if (!box) throw new Error("not visible");
+  const p = await pointer(page);
+  const start = { x: box.x + 220, y: box.y + 20 };
+  await p.down(start);
+  await page.waitForTimeout(600);
+  for (let i = 1; i <= 8; i++) await p.move({ x: start.x - i * 20, y: start.y + i * 8 });
+  await p.up();
+  await expect(page).toHaveURL(/habbit-tracking\/$|#\/today$/);
+  await expect(page.getByRole("button", { name: /Showing Wed, 9 Dec/ })).toBeVisible();
+});
+
+test("a tiny drag puts the row back where it was", async ({ page }) => {
+  await openDemo(page);
+  const before = await layout(page);
+  const box = await row(page, "Vitamins").boundingBox();
+  if (!box) throw new Error("not visible");
+  const p = await pointer(page);
+  await p.down({ x: box.x + 60, y: box.y + 25 });
+  await page.waitForTimeout(600);
+  await p.move({ x: box.x + 60, y: box.y + 31 });
+  await p.move({ x: box.x + 60, y: box.y + 37 });
+  await page.waitForTimeout(60);
+  await p.up();
+  await expect(page.locator(".drag-copy")).toHaveCount(0);
+  expect(await layout(page)).toEqual(before);
+});
+
+test("Undo stays for both of two habits with the same name", async ({ page }) => {
+  await openDemo(page);
+  for (let i = 0; i < 2; i++) {
+    await hold(page, row(page, "Wake"));
+    await page.getByRole("button", { name: "Edit" }).click();
+    await page.getByLabel("Name").fill(`Protein`);
+    await page.getByRole("button", { name: "Save" }).click();
+    if (i === 0) {
+      await hold(page, row(page, "Vitamins"));
+      await page.getByRole("button", { name: "Edit" }).click();
+      await page.getByLabel("Name").fill("Wake");
+      await page.getByRole("button", { name: "Save" }).click();
+    }
+  }
+  for (let i = 0; i < 2; i++) {
+    await hold(page, row(page, "Protein").first());
+    await page.getByRole("button", { name: "Delete…" }).click();
+    await page.getByRole("button", { name: "Delete", exact: true }).click();
+  }
+  await expect(row(page, "Protein")).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).first().click();
+  await page.getByRole("button", { name: "Undo" }).first().click();
+  await expect(row(page, "Protein")).toHaveCount(2);
 });

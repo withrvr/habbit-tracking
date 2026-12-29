@@ -14,6 +14,7 @@ import {
   placeHabit,
   placePage,
   placeSection,
+  type Shown,
   type StructureChange,
   sectionsIn,
   splitSection,
@@ -118,7 +119,7 @@ export async function addHabit(input: HabitInput, fromDate: ISODate): Promise<Ha
   if (!name) return null;
   const now = nowISO();
   const ops: Op[] = [];
-  let section = sections.value.find((s) => s.id === input.sectionId);
+  let section = sections.value.find((s) => s.id === input.sectionId && isOpen(s.pageId));
   if (!section) {
     let page = activePages.value[0];
     if (!page) {
@@ -182,12 +183,16 @@ export async function updateHabit(habit: Habit, patch: HabitPatch): Promise<bool
   return (await commit([put.habit(next)])) !== null;
 }
 
+/** Nothing new goes onto an archived page: it would be tracked, but not on any screen. */
+const isOpen = (pageId: string) =>
+  pages.value.some((p) => p.id === pageId && p.archivedAt === null);
+
 /** A copy with the same plan, right below the original and without its ticks. */
 export async function duplicateHabit(habit: Habit): Promise<boolean> {
   const now = nowISO();
   const section = sections.value.find((s) => s.id === habit.sectionId);
   const current = habit.plan.at(-1);
-  if (!section || !current) return false;
+  if (!section || !current || !isOpen(section.pageId)) return false;
   const copy: Habit = {
     ...habit,
     id: newId(),
@@ -222,14 +227,18 @@ export const setArchived = (habit: Habit, archived: boolean) =>
 
 export async function moveHabit(habitId: string, sectionId: string, beforeId: string | null) {
   const section = sections.value.find((s) => s.id === sectionId);
-  if (!section) return;
+  if (!section || !isOpen(section.pageId)) return;
   const changed = placeHabit(habits.value, habitId, section, beforeId, nowISO());
   if (changed.length) await commit(changed.map(put.habit));
 }
 
 /** Returns false when the habit is already at the edge of its page. */
-export async function nudgeHabit(habitId: string, direction: -1 | 1): Promise<boolean> {
-  const changed = stepHabit(habits.value, sections.value, habitId, direction, nowISO());
+export async function nudgeHabit(
+  habitId: string,
+  direction: -1 | 1,
+  shown?: Shown,
+): Promise<boolean> {
+  const changed = stepHabit(habits.value, sections.value, habitId, direction, nowISO(), shown);
   if (changed.length) await commit(changed.map(put.habit));
   return changed.length > 0;
 }
@@ -248,8 +257,9 @@ export async function addSection(
   input: SectionInput,
   afterId: string | null = null,
 ): Promise<boolean> {
+  if (!isOpen(pageId)) return false;
   const now = nowISO();
-  const section = { ...newSection({ pageId, order: -1, ...cleanSection(input) }, now) };
+  const section = newSection({ pageId, order: -1, ...cleanSection(input) }, now);
   const changed = insertSection(sections.value, section, afterId, now);
   return (await commit(changed.map(put.section))) !== null;
 }
@@ -269,14 +279,19 @@ export async function updateSection(section: Section, patch: Partial<Section>): 
 }
 
 export async function moveSection(sectionId: string, pageId: string, beforeId: string | null) {
+  if (!isOpen(pageId)) return;
   const ops = structureOps(
     placeSection(sections.value, habits.value, sectionId, pageId, beforeId, nowISO()),
   );
   if (ops.length) await commit(ops);
 }
 
-export async function nudgeSection(sectionId: string, direction: -1 | 1): Promise<boolean> {
-  const changed = stepSection(sections.value, sectionId, direction, nowISO());
+export async function nudgeSection(
+  sectionId: string,
+  direction: -1 | 1,
+  shown?: Shown,
+): Promise<boolean> {
+  const changed = stepSection(sections.value, habits.value, sectionId, direction, nowISO(), shown);
   if (changed.length) await commit(changed.map(put.section));
   return changed.length > 0;
 }
@@ -335,14 +350,16 @@ const habitsOnPage = (page: Page) => habits.value.filter((h) => h.pageId === pag
 export function setPageArchived(page: Page, archived: boolean): Promise<boolean> {
   const now = nowISO();
   const affected = habitsOnPage(page).filter((h) =>
-    archived ? h.archivedAt === null : h.archivedAt === page.archivedAt,
+    archived ? h.archivedAt === null : h.archivedWithPage,
   );
   return commitWithUndo(
     [
       put.page({ ...page, archivedAt: archived ? today.value : null, updatedAt: now }),
       ...affected.map((h) =>
         put.habit({
-          ...(archived ? archiveHabit(h, today.value) : restoreHabit(h, today.value)),
+          ...(archived
+            ? { ...archiveHabit(h, today.value), archivedWithPage: true }
+            : restoreHabit(h, today.value)),
           updatedAt: now,
         }),
       ),

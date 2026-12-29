@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { GENERAL_SECTION } from "../../domain/factory";
-import { daysLabel, planOn } from "../../domain/plan";
-import type { Habit } from "../../domain/types";
+import { daysLabel, isPlannedOn, planOn } from "../../domain/plan";
+import type { Habit, ISODate } from "../../domain/types";
 import {
   deleteHabit,
   duplicateHabit,
@@ -17,11 +17,13 @@ import { Confirm } from "../../ui/Confirm";
 import { Sheet } from "../../ui/Sheet";
 
 /** Long-press on a habit: everything that can be done to it (PRODUCT §8). */
-export function HabitActions({ id }: { id: string }) {
+export function HabitActions({ id, date }: { id: string; date?: ISODate }) {
   const [step, setStep] = useState<"list" | "move" | "delete">("list");
   const habit = habits.value.find((h) => h.id === id);
   if (!habit) return null;
   const plan = planOn(habit, today.value);
+  const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
+  const archived = habit.archivedAt !== null;
   const title = `${habit.emoji} ${habit.name}`.trim();
   const then = (action: Promise<unknown>) => void action.then(closeSheet);
 
@@ -55,17 +57,20 @@ export function HabitActions({ id }: { id: string }) {
           >
             Start a new section here
           </Action>
-          <Action icon="up" onClick={() => void nudgeHabit(id, -1)}>
+          <Action icon="up" onClick={() => void nudgeHabit(id, -1, shown)}>
             Move up
           </Action>
-          <Action icon="down" onClick={() => void nudgeHabit(id, 1)}>
+          <Action icon="down" onClick={() => void nudgeHabit(id, 1, shown)}>
             Move down
           </Action>
           <Action icon="copy" onClick={() => then(duplicateHabit(habit))}>
             Duplicate
           </Action>
-          <Action icon="archive" onClick={() => then(setArchived(habit, true))}>
-            Archive
+          <Action
+            icon={archived ? "restore" : "archive"}
+            onClick={() => then(setArchived(habit, !archived))}
+          >
+            {archived ? "Restore from the archive" : "Archive"}
           </Action>
           <Action icon="trash" danger onClick={() => setStep("delete")}>
             Delete…
@@ -79,7 +84,8 @@ export function HabitActions({ id }: { id: string }) {
 function deleteQuestion(habit: Habit): string {
   const n = ticksOf([habit]).length;
   const ticks = n > 0 ? ` and its ${n} tick${n === 1 ? "" : "s"}` : "";
-  return `Delete “${habit.name}”${ticks}? Archive keeps them instead.`;
+  const archive = habit.archivedAt ? "" : " Archive keeps them instead.";
+  return `Delete “${habit.name}”${ticks}?${archive}`;
 }
 
 function MoveHabit({ habit }: { habit: Habit }) {

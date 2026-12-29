@@ -18,13 +18,13 @@ export default function Sheets() {
     case "edit-habit":
       return <EditHabit key={s.id} id={s.id} focus={s.focus} />;
     case "habit":
-      return <HabitActions key={s.id} id={s.id} />;
+      return <HabitActions key={s.id} id={s.id} date={s.date} />;
     case "new-section":
       return <NewSection pageId={s.pageId} afterId={s.afterId} atHabitId={s.atHabitId} />;
     case "edit-section":
       return <EditSection key={s.id} id={s.id} />;
     case "section":
-      return <SectionActions key={s.id} id={s.id} />;
+      return <SectionActions key={s.id} id={s.id} date={s.date} />;
     case "new-page":
       return <NewPage />;
     case "edit-page":

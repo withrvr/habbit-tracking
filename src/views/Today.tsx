@@ -18,11 +18,11 @@ import {
   today,
   updateMeta,
 } from "../state/app";
-import { openSheet, sheet } from "../state/sheet";
+import { openMenu, openSheet, sheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
 import { Icon } from "../ui/Icon";
 import { ProgressRing } from "../ui/ProgressRing";
-import { useSortable } from "../ui/sortable";
+import { dragging, useSortable } from "../ui/sortable";
 import { BackupBanner } from "./BackupBanner";
 import { DayPage } from "./DayPage";
 import { Onboarding } from "./Onboarding";
@@ -33,7 +33,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
   const sortable = useSortable({
     onMenu: (item) => {
       seenHoldTip();
-      openSheet({ kind: item.kind, id: item.id });
+      openMenu(item, date);
     },
     onDrop: (item, to) => {
       seenHoldTip();
@@ -95,7 +95,8 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
         onPointerUp={(e) => {
           const s = swipe.current;
           swipe.current = null;
-          if (!s) return;
+          // Letting go of a dragged row is not a swipe.
+          if (!s || dragging.value) return;
           const dx = e.clientX - s.x;
           const dy = e.clientY - s.y;
           if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy))

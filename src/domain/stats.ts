@@ -1,4 +1,4 @@
-import { dayValue, isPlannedOn, planOn } from "./plan";
+import { dayValue, isActiveOn, isPlannedOn, planOn } from "./plan";
 import type { Entry, Habit, ISODate } from "./types";
 
 export interface DayScore {
@@ -27,7 +27,7 @@ export function dayScore(
   let bonus = 0;
   for (const habit of habits) {
     if (!isPlannedOn(habit, date)) {
-      if ((getEntry(habit.id, date)?.count ?? 0) > 0) bonus += 1;
+      if (isActiveOn(habit, date) && (getEntry(habit.id, date)?.count ?? 0) > 0) bonus += 1;
       continue;
     }
     const plan = planOn(habit, date);

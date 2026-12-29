@@ -35,12 +35,14 @@ builds.
 - The ring at the top of Today shows the whole day, across all pages. Each page and each
   section shows its own count.
 - The floating **+** is gone. It covered the tick boxes at the end of the list.
-- Every delete, archive and page change offers **Undo**.
+- Every delete, archive and restore offers **Undo**.
 
 ### Fixed
 
 - The progress ring no longer shows a dot at 0%.
 - Days before a habit was archived show it again.
+- A change is saved even when the app is closed in the same instant.
+- Deleting two habits with the same name offers Undo for both.
 
 ## 0.1.1 - 2026-12-29
 

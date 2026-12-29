@@ -79,7 +79,19 @@ function pageSlots(root: HTMLElement): Slot[] {
 
 const SLOTS = { habit: habitSlots, section: sectionSlots, page: pageSlots };
 
-function findTarget(root: HTMLElement, item: SortItem, y: number): DropTarget | null {
+const holds = (el: Element | null, y: number) => {
+  const box = el?.getBoundingClientRect();
+  return box !== undefined && y >= box.top && y <= box.bottom;
+};
+
+/** Null while over the row being dragged or a place nothing can be put: then it stays put. */
+function findTarget(
+  root: HTMLElement,
+  source: HTMLElement,
+  item: SortItem,
+  y: number,
+): DropTarget | null {
+  if (holds(source, y) || holds(root.querySelector("[data-sort-none]"), y)) return null;
   let best: Slot | null = null;
   for (const slot of SLOTS[item.kind](root)) {
     if (!best || Math.abs(slot.y - y) < Math.abs(best.y - y)) best = slot;
@@ -107,7 +119,9 @@ const stopTap = (e: TouchEvent) => e.preventDefault();
  * cancels the click.
  */
 const noTap = {
-  arm: () => document.addEventListener("touchend", stopTap, { passive: false, once: true }),
+  arm: (e: PointerEvent) =>
+    e.pointerType === "touch" &&
+    document.addEventListener("touchend", stopTap, { passive: false, once: true }),
   disarm: () => document.removeEventListener("touchend", stopTap),
 };
 
@@ -152,13 +166,13 @@ export function useSortable(options: Options) {
       phase = "lifted";
       swallowClick.current = true;
       source.classList.add("is-lifted");
-      noTap.arm();
+      noTap.arm(e);
       navigator.vibrate?.(15);
     };
     const timer = immediate ? 0 : window.setTimeout(lift, HOLD_MS);
 
     const startDrag = () => {
-      noTap.arm();
+      noTap.arm(e);
       phase = "dragging";
       swallowClick.current = true;
       window.getSelection()?.removeAllRanges();
@@ -182,7 +196,7 @@ export function useSortable(options: Options) {
       const by = edgeScroll(pointerY, window.innerHeight);
       if (by) window.scrollBy(0, by);
       if (copy) copy.style.transform = `translateY(${pointerY - start.y}px)`;
-      dragging.value = { item, target: findTarget(root, item, pointerY) };
+      dragging.value = { item, target: findTarget(root, source, item, pointerY) };
       frame = requestAnimationFrame(tick);
     };
 
@@ -199,7 +213,7 @@ export function useSortable(options: Options) {
       document.removeEventListener("touchmove", hold);
       cancel.current = null;
       if (outcome === "cancel") noTap.disarm();
-      const target = phase === "dragging" ? findTarget(root, item, pointerY) : null;
+      const target = phase === "dragging" ? findTarget(root, source, item, pointerY) : null;
       dragging.value = null;
       if (outcome === "cancel") return;
       if (target) latest.current.onDrop(item, target);

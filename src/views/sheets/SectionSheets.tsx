@@ -1,8 +1,8 @@
 import { useState } from "preact/hooks";
 import { cleanName, GENERAL_SECTION } from "../../domain/factory";
 import { habitsIn } from "../../domain/ordering";
-import { daysLabel } from "../../domain/plan";
-import { ALL_WEEKDAYS } from "../../domain/types";
+import { daysLabel, isPlannedOn } from "../../domain/plan";
+import { ALL_WEEKDAYS, type Habit, type ISODate } from "../../domain/types";
 import {
   addSection,
   deleteSection,
@@ -127,11 +127,12 @@ function SectionForm(props: {
   );
 }
 
-export function SectionActions({ id }: { id: string }) {
+export function SectionActions({ id, date }: { id: string; date?: ISODate }) {
   const [deleting, setDeleting] = useState(false);
   const section = sections.value.find((s) => s.id === id);
   if (!section) return null;
   const { pageId, name } = section;
+  const shown = date ? (h: Habit) => isPlannedOn(h, date) : undefined;
   const onlyOne = (sectionsByPage.value.get(pageId) ?? []).length === 1;
   const inside = habitsIn(habits.value, id);
   const count = `${inside.length} habit${inside.length === 1 ? "" : "s"}`;
@@ -175,7 +176,9 @@ export function SectionActions({ id }: { id: string }) {
         <ActionList>
           <Action
             icon="plus"
-            onClick={() => openSheet({ kind: "new-habit", date: today.value, sectionId: id })}
+            onClick={() =>
+              openSheet({ kind: "new-habit", date: date ?? today.value, sectionId: id })
+            }
           >
             Add a habit here
           </Action>
@@ -188,10 +191,10 @@ export function SectionActions({ id }: { id: string }) {
           >
             Add a section below
           </Action>
-          <Action icon="up" onClick={() => void nudgeSection(id, -1)}>
+          <Action icon="up" onClick={() => void nudgeSection(id, -1, shown)}>
             Move up
           </Action>
-          <Action icon="down" onClick={() => void nudgeSection(id, 1)}>
+          <Action icon="down" onClick={() => void nudgeSection(id, 1, shown)}>
             Move down
           </Action>
           {!onlyOne && (

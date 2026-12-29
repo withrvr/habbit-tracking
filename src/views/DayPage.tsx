@@ -2,16 +2,15 @@ import { signal } from "@preact/signals";
 import { useState } from "preact/hooks";
 import { formatLong } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
-import { habitsIn } from "../domain/ordering";
 import { daysLabel, dayValue, isActiveOn, isPlannedOn, planOn } from "../domain/plan";
 import { dayScore } from "../domain/stats";
 import type { Habit, ISODate, Page, Section } from "../domain/types";
 import { nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
 import { getEntry, habits, habitsBySection, sectionsByPage } from "../state/app";
-import { openSheet } from "../state/sheet";
+import { openMenu, openSheet } from "../state/sheet";
 import { announce } from "../ui/announce";
 import { Icon } from "../ui/Icon";
-import { dragging, type Sortable } from "../ui/sortable";
+import type { Sortable } from "../ui/sortable";
 
 /** Pages folded in the All view. Kept until the app closes. */
 const foldedPages = signal<ReadonlySet<string>>(new Set());
@@ -31,8 +30,8 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
   const everyone = sections.flatMap(active);
   const others = everyone.filter((h) => !isPlannedOn(h, date));
   const folded = showTitle && foldedPages.value.has(page.id);
-  const sortingHabit = dragging.value?.item.kind === "habit";
   const last = sections.at(-1);
+  const open = page.archivedAt === null;
 
   function toggleFold() {
     const next = new Set(foldedPages.value);
@@ -56,17 +55,17 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
       {!folded && (
         <>
           {sections.map((section) => {
-            const list = active(section);
-            const planned = list.filter((h) => isPlannedOn(h, date));
-            // A section whose habits all rest today is hidden, unless one could be dropped in it.
-            if (list.length > 0 && planned.length === 0 && !sortingHabit) return null;
+            const planned = active(section).filter((h) => isPlannedOn(h, date));
+            // Shown when it has something to do, or when it is empty and waiting for habits.
+            const inUse = habitsBySection.value.get(section.id)?.some((h) => !h.archivedAt);
+            if (planned.length === 0 && (inUse || !open)) return null;
             return (
               <DaySection
                 key={section.id}
                 section={section}
                 list={planned}
-                isEmpty={list.length === 0}
                 showHeader={showHeaders}
+                open={open}
                 date={date}
                 {...rest}
               />
@@ -80,7 +79,7 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
                 and set an earlier “Tracked from” date.
               </p>
             )}
-          {!page.archivedAt && (
+          {open && (
             <button
               type="button"
               class="add-row"
@@ -105,17 +104,17 @@ function Score({ list, date }: { list: Habit[]; date: ISODate }) {
 }
 
 function DaySection(
-  props: DayProps & { section: Section; list: Habit[]; isEmpty: boolean; showHeader: boolean },
+  props: DayProps & { section: Section; list: Habit[]; showHeader: boolean; open: boolean },
 ) {
   const { section, list, sortable, showHeader, date } = props;
   const collapsed = showHeader && section.collapsed;
   const item = { kind: "section", id: section.id } as const;
+  // Nothing can be dropped on an archived page.
+  const dropId = props.open ? section.id : undefined;
   if (!showHeader && list.length === 0) {
     return (
-      <div class="card section-card" data-sort-section={section.id} data-sort-page={section.pageId}>
-        <p class="empty muted">
-          {props.isEmpty ? "No habits on this page yet." : "Nothing planned today."}
-        </p>
+      <div class="card section-card" data-sort-section={dropId} data-sort-page={section.pageId}>
+        <p class="empty muted">No habits on this page yet.</p>
       </div>
     );
   }
@@ -123,7 +122,7 @@ function DaySection(
     <div
       class="card section-card"
       data-sort-source
-      data-sort-section={section.id}
+      data-sort-section={dropId}
       data-sort-page={section.pageId}
     >
       {showHeader && (
@@ -136,7 +135,9 @@ function DaySection(
             onKeyDown={(e) => {
               const step = altArrow(e);
               if (step)
-                void nudgeSection(section.id, step).then(() => settle(e, section.name, step));
+                void nudgeSection(section.id, step, (h) => isPlannedOn(h, date)).then((moved) =>
+                  settle(e, section.name, moved && step),
+                );
             }}
             {...sortable.press(item, () => {
               void updateSection(section, { collapsed: !section.collapsed });
@@ -145,10 +146,10 @@ function DaySection(
             <span class="section-name">
               {section.emoji} {section.name}
             </span>
-            <Score list={habitsIn(list, section.id)} date={date} />
+            <Score list={list} date={date} />
             <Icon name="chevron" size={18} />
           </button>
-          <MoreButton label={section.name} onClick={() => openSheet(item)} />
+          <MoreButton label={section.name} onClick={() => openMenu(item, date)} />
         </h3>
       )}
       {!collapsed &&
@@ -164,7 +165,7 @@ function DaySection(
             class="empty-section muted"
             onClick={() => openSheet({ kind: "new-habit", date, sectionId: section.id })}
           >
-            {props.isEmpty ? "Empty. Tap to add a habit." : "Nothing planned today."}
+            Empty. Tap to add a habit.
           </button>
         ))}
     </div>
@@ -175,7 +176,7 @@ function DaySection(
 function NotToday({ list, ...rest }: DayProps & { list: Habit[] }) {
   const [open, setOpen] = useState(false);
   return (
-    <div class="card section-card not-today">
+    <div class="card section-card not-today" data-sort-none>
       <h3 class="section-head">
         <button
           type="button"
@@ -217,7 +218,10 @@ function HabitRow(props: DayProps & { habit: Habit }) {
         aria-label={`${habit.name}, ${formatLong(date)}, ${done ? "done" : "not done"}${when}`}
         onKeyDown={(e) => {
           const step = altArrow(e);
-          if (step) void nudgeHabit(habit.id, step).then(() => settle(e, habit.name, step));
+          if (step)
+            void nudgeHabit(habit.id, step, (h) => isPlannedOn(h, date)).then((moved) =>
+              settle(e, habit.name, moved && step),
+            );
         }}
         {...sortable.press(item, () => {
           if (!disabled) void toggleHabit(habit, date, plan.doses);
@@ -233,7 +237,7 @@ function HabitRow(props: DayProps & { habit: Habit }) {
           {done && <Icon name="check" size={22} />}
         </span>
       </button>
-      <MoreButton label={habit.name} onClick={() => openSheet(item)} />
+      <MoreButton label={habit.name} onClick={() => openMenu(item, date)} />
     </li>
   );
 }
@@ -271,12 +275,16 @@ function altArrow(e: KeyboardEvent): -1 | 1 | null {
 }
 
 /** Keep the keyboard on the row that moved: a new section means a new element. */
-function settle(e: KeyboardEvent, name: string, step: -1 | 1) {
-  announce(`${name} moved ${step === -1 ? "up" : "down"}`);
+function settle(e: KeyboardEvent, name: string, step: -1 | 1 | false) {
+  announce(step ? `${name} moved ${step === -1 ? "up" : "down"}` : `${name} cannot move further`);
   const row = (e.target as HTMLElement).closest<HTMLElement>("[data-sort-source]");
   const id = row?.dataset.sortHabit;
-  const again = id
-    ? document.querySelector<HTMLElement>(`[data-sort-habit="${CSS.escape(id)}"] .habit-row`)
-    : (e.target as HTMLElement);
-  again?.focus();
+  if (!id) return (e.target as HTMLElement).focus();
+  const again = document.querySelector<HTMLElement>(
+    `[data-sort-habit="${CSS.escape(id)}"] .habit-row`,
+  );
+  // Moved into a folded section: its header is the closest place left.
+  const sectionId = habits.value.find((h) => h.id === id)?.sectionId ?? "";
+  const header = `[data-sort-section="${CSS.escape(sectionId)}"] .section-toggle`;
+  (again ?? document.querySelector<HTMLElement>(header))?.focus();
 }

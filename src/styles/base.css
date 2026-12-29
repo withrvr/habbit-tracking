@@ -401,6 +401,12 @@ small {
   touch-action: pan-y;
 }
 
+.page-title span,
+.sheet-head h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .page-title button {
   width: 100%;
   padding: 0 var(--s4) 0 var(--s2);

@@ -1,5 +1,6 @@
 import { useState } from "preact/hooks";
 import { cleanName } from "../../domain/factory";
+import type { Page } from "../../domain/types";
 import {
   addPage,
   deletePage,
@@ -81,33 +82,31 @@ export function PageActions({ id }: { id: string }) {
   const count = `${inside.length} habit${inside.length === 1 ? "" : "s"}`;
   return (
     <Sheet title={`${page.emoji} ${page.name}`.trim()} onClose={closeSheet}>
-      <p class="muted sheet-sub">{count}</p>
+      <p class="muted sheet-sub">
+        {count}
+        {page.archivedAt && " · archived"}
+      </p>
       {deleting ? (
         <Confirm
           text={`Delete the “${page.name}” page${
             inside.length ? ` with ${count} and ${ticks} tick${ticks === 1 ? "" : "s"}` : ""
-          }? Archive keeps them instead.`}
+          }?${page.archivedAt ? "" : " Archive keeps them instead."}`}
           action="Delete page"
           onCancel={() => setDeleting(false)}
           onConfirm={() => void deletePage(page).then(closeSheet)}
         />
       ) : (
         <ActionList>
-          <Action icon="edit" onClick={() => openSheet({ kind: "edit-page", id })}>
-            Edit name, emoji and colour
-          </Action>
-          <Action icon="section" onClick={() => openSheet({ kind: "new-section", pageId: id })}>
-            Add a section
-          </Action>
-          <Action icon="up" onClick={() => void nudgePage(id, -1)}>
-            Move earlier
-          </Action>
-          <Action icon="down" onClick={() => void nudgePage(id, 1)}>
-            Move later
-          </Action>
-          <Action icon="archive" onClick={() => void setPageArchived(page, true).then(closeSheet)}>
-            Archive page
-          </Action>
+          {page.archivedAt ? (
+            <Action
+              icon="restore"
+              onClick={() => void setPageArchived(page, false).then(closeSheet)}
+            >
+              Restore page
+            </Action>
+          ) : (
+            <OpenPageActions page={page} />
+          )}
           <Action icon="trash" danger onClick={() => setDeleting(true)}>
             Delete page…
           </Action>
@@ -116,3 +115,23 @@ export function PageActions({ id }: { id: string }) {
     </Sheet>
   );
 }
+
+const OpenPageActions = ({ page }: { page: Page }) => (
+  <>
+    <Action icon="edit" onClick={() => openSheet({ kind: "edit-page", id: page.id })}>
+      Edit name, emoji and colour
+    </Action>
+    <Action icon="section" onClick={() => openSheet({ kind: "new-section", pageId: page.id })}>
+      Add a section
+    </Action>
+    <Action icon="up" onClick={() => void nudgePage(page.id, -1)}>
+      Move earlier
+    </Action>
+    <Action icon="down" onClick={() => void nudgePage(page.id, 1)}>
+      Move later
+    </Action>
+    <Action icon="archive" onClick={() => void setPageArchived(page, true).then(closeSheet)}>
+      Archive page
+    </Action>
+  </>
+);

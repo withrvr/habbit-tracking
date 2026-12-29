@@ -111,15 +111,36 @@ describe("moving habits", () => {
   });
 });
 
+describe("steps on a day when some habits rest", () => {
+  const resting =
+    (...ids: string[]) =>
+    (h: Habit) =>
+      !ids.includes(h.id);
+
+  it("passes over habits and sections that are not on screen", () => {
+    const s = build("am:a,x,b mid:y pm:c");
+    const step = (id: string, d: -1 | 1) =>
+      show(s, { habits: stepHabit(s.habits, s.sections, id, d, NOW, resting("x", "y")) });
+    expect(step("b", -1)).toBe("am:b,a,x mid:y pm:c");
+    expect(step("b", 1)).toBe("am:a,x mid:y pm:b,c");
+    const moved = stepSection(s.sections, s.habits, "pm", -1, NOW, resting("x", "y"));
+    expect(show(s, { sections: moved, habits: [] })).toBe("pm:c am:a,x,b mid:y");
+  });
+});
+
 describe("moving sections", () => {
   it("moves a section with its habits", () => {
     const s = build("am:a noon:b pm:c");
     expect(show(s, placeSection(s.sections, s.habits, "pm", "p", "am", NOW))).toBe(
       "pm:c am:a noon:b",
     );
-    expect(show(s, { sections: stepSection(s.sections, "am", 1, NOW) })).toBe("noon:b am:a pm:c");
-    expect(show(s, { sections: stepSection(s.sections, "pm", -1, NOW) })).toBe("am:a pm:c noon:b");
-    expect(stepSection(s.sections, "am", -1, NOW)).toEqual([]);
+    expect(show(s, { sections: stepSection(s.sections, s.habits, "am", 1, NOW) })).toBe(
+      "noon:b am:a pm:c",
+    );
+    expect(show(s, { sections: stepSection(s.sections, s.habits, "pm", -1, NOW) })).toBe(
+      "am:a pm:c noon:b",
+    );
+    expect(stepSection(s.sections, s.habits, "am", -1, NOW)).toEqual([]);
   });
 
   it("takes its habits to another page, but never a page's last section", () => {

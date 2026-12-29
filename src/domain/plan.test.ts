@@ -124,6 +124,11 @@ describe("archive and restore", () => {
     expect(isPlannedOn(h, "2026-12-09")).toBe(false);
   });
 
+  it("archiving again does not move the day it was archived", () => {
+    const h = archiveHabit(archiveHabit(habit(), "2026-12-09"), "2026-12-20");
+    expect(h.archivedAt).toBe("2026-12-09");
+  });
+
   it("never counts the archived days as missed after a restore", () => {
     const h = restoreHabit(archiveHabit(habit(), "2026-12-09"), "2026-12-20");
     expect(isPlannedOn(h, "2026-12-08")).toBe(true);
