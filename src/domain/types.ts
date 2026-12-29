@@ -155,6 +155,10 @@ export interface Settings {
 
   /** Days without a backup before Today says so; 0 is never. */
   backupReminderDays: number;
+  /** The green line of what was planned, in every chart. */
+  planLine: boolean;
+  /** Comparisons kept in Compare. */
+  compares: SavedCompare[];
   /** Pages saved as templates. */
   templates: Template[];
 }
@@ -164,6 +168,15 @@ export interface HabitDefaults {
   emoji: string;
   color: HabitColor;
   plan: Omit<PlanVersion, "from">;
+}
+
+/** Two ranges (domain/ranges.ts) and the filter they are compared with. */
+export interface SavedCompare {
+  id: string;
+  name: string;
+  a: string;
+  b: string;
+  picks: string[];
 }
 
 export interface TemplateHabit {
@@ -228,6 +241,8 @@ export const DEFAULT_SETTINGS: Settings = {
   graceMinutes: 30,
   streakPercent: 80,
   backupReminderDays: 14,
+  planLine: true,
+  compares: [],
   templates: [],
 };
 

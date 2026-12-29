@@ -735,7 +735,11 @@ button.cell-box::after {
   color: var(--text);
 }
 
-.icon-btn:hover {
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.icon-btn:hover:not(:disabled) {
   background: var(--box);
 }
 
@@ -1647,6 +1651,7 @@ button.cell-box::after {
 }
 
 .sheet-sub {
+  overflow-wrap: anywhere;
   margin: 0 0 var(--s2);
 }
 

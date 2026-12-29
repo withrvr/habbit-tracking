@@ -9,6 +9,7 @@ import {
   shiftPeriod,
   weekOrder,
 } from "../../domain/dates";
+import { DAY_NAMES } from "../../domain/plan";
 import { canTick, habits, notes, settings, today } from "../../state/app";
 import { score } from "../../state/scores";
 import { closeSheet } from "../../state/sheet";
@@ -18,7 +19,6 @@ import { Sheet } from "../../ui/Sheet";
 const MONTHS = Array.from({ length: 12 }, (_, m) =>
   new Intl.DateTimeFormat("en-GB", { month: "long" }).format(new Date(2026, m, 1)),
 );
-const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** Any day, week or month, two taps from the header (PRODUCT §10). */
 export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: string }) {
@@ -109,7 +109,7 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
             )}
             {weekOrder().map((d) => (
               <th key={d} scope="col">
-                {DAYS[d]}
+                {DAY_NAMES[d]}
               </th>
             ))}
           </tr>
@@ -131,7 +131,7 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
                     </button>
                   </th>
                 )}
-                {DAYS.map((_, i) => {
+                {DAY_NAMES.map((_, i) => {
                   const d = addDays(day1, i);
                   const { percent } = canTick(d) ? score(habits.value, [d]) : { percent: null };
                   const status = [

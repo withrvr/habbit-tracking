@@ -59,5 +59,9 @@ export function scoreOf(shares: readonly ShareOn[], dates: readonly ISODate[]): 
   return { ...sum, percent: percentOf(sum) };
 }
 
-const percentOf = ({ donePoints, plannedPoints }: Share) =>
-  plannedPoints > 0 ? Math.round((donePoints / plannedPoints) * 100) : null;
+/** 100% only when everything is done: 290 of 291 is 99%. */
+function percentOf({ donePoints, plannedPoints }: Share): number | null {
+  if (plannedPoints === 0) return null;
+  const percent = Math.round((donePoints / plannedPoints) * 100);
+  return donePoints < plannedPoints ? Math.min(99, percent) : 100;
+}

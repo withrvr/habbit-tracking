@@ -197,6 +197,18 @@ function random(seed: number) {
 }
 
 /** Data in the backup format's shape: { pages, sections, habits, entries, notes, settings }. */
+/** When a habit with a time was ticked: mostly on time, sometimes late. Null without a time. */
+function tickedAt(plan: PlanVersion, dose: number, date: string, day: number): string | null {
+  const { time } = plan;
+  const start =
+    plan.doseTimes?.[dose] ??
+    (time.kind === "at" ? time.time : time.kind === "window" ? time.start : null);
+  if (!start) return null;
+  const at = new Date(`${date}T${start}:00`);
+  at.setMinutes(at.getMinutes() + ((day * 17) % 45));
+  return at.toISOString();
+}
+
 export function demoData(today: string, days = 75): DemoData {
   const start = shift(today, -days);
   const stamp = `${start}T06:00:00.000Z`;
@@ -292,7 +304,7 @@ export function demoData(today: string, days = 75): DemoData {
             date,
             count,
             skipped: false,
-            doneAt: Array.from({ length: count }, () => null),
+            doneAt: Array.from({ length: count }, (_, dose) => tickedAt(plan, dose, date, i)),
             updatedAt,
           });
         }

@@ -147,7 +147,8 @@ export const DAY_PRESETS = [
   { name: "Mon-Wed-Fri", days: [0, 2, 4] },
 ] as const satisfies { name: string; days: readonly number[] }[];
 
-const SHORT = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+/** By weekday, 0 = Monday. */
+export const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 /** "Every day", "Weekdays", "Mon, Thu". */
 export function daysLabel(days: readonly number[]): string {
@@ -156,6 +157,6 @@ export function daysLabel(days: readonly number[]): string {
   if (preset) return preset.name;
   return [...days]
     .sort()
-    .map((d) => SHORT[d])
+    .map((d) => DAY_NAMES[d])
     .join(", ");
 }

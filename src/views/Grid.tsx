@@ -2,7 +2,7 @@ import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { dayHash, type GridScope, periodHash } from "../app/router";
 import { CELL_WORDS, cellState } from "../domain/cells";
-import { formatLong, periodDates, periodOf, weekday } from "../domain/dates";
+import { formatLong, periodDates, periodLabel, periodOf, weekday } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
 import { doneOver, targetOver } from "../domain/goals";
 import { isActiveOn } from "../domain/plan";
@@ -33,6 +33,7 @@ import { type Sortable, useSortable } from "../ui/sortable";
 import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
 import { PageChips } from "./PageChips";
+import { ScoreChart } from "./stats/charts";
 
 /** Tracked on at least one of the days. */
 const inPeriod = (dates: readonly ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));
@@ -140,6 +141,9 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
         Tap a square to tick it. Hold it to skip the day or add a note. Hold a name to edit or move
         the habit.
       </p>
+      {past.length > 1 && inView.length > 0 && (
+        <ScoreChart habits={inView} dates={dates} name={periodLabel(scope, key)} />
+      )}
       <NotesCard scope={scope} periodKey={key} />
     </div>
   );

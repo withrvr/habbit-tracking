@@ -166,7 +166,8 @@ theme.
 - **Day value of a habit:** `min(count, doses) ÷ doses` (0, a part, or 1). Skipped =
   neutral (left out of planned and done).
 - **Scores:** planned points = Σ `points` of planned habits; done points = Σ `points ×
-  day value`. **Day %** = done ÷ planned; "—" when nothing is planned. The **whole day**
+  day value`. **Day %** = done ÷ planned, rounded, but 100% only
+  when everything is done; "—" when nothing is planned. The **whole day**
   uses every page; a page score uses only that page; a section
   score uses only its habits.
 - **Bonus:** ticks on non-planned days are counted as bonus and shown, but never
@@ -203,31 +204,37 @@ on a CPU slowed down 4 times.
 
 ### Plan line (PRODUCT §13.2)
 
-For each date `d` in the chart range, with the filter applied:
+For each date `d` in the chart range, with the filter applied (`domain/analysis.ts`):
 
 ```
-plan(d)   = planned points on d (+ week/month goals: target × points ÷ days in period)
-actual(d) = done points on d
+plan(d)   = planned points on d (+ week/month goals: target × points ÷ tracked days in period)
+actual(d) = done points on d; none for days to come
 cumulativePlan(d)   = Σ plan up to d
 cumulativeActual(d) = Σ actual up to d
-projection(end)     = cumulativeActual(today) ÷ elapsedPlan × totalPlan
+projection(end)     = cumulativeActual(today) ÷ cumulativePlan(today) × cumulativePlan(end)
 ```
 
 The %-view plan line is 100% wherever something is planned.
 
-### Compare (PRODUCT §13.5)
+### Ranges and compare (PRODUCT §13.1, §13.5)
 
-For periods A and B with the same scope:
-`rate = done ÷ planned`; `Δpp = (rateB − rateA) × 100`; `Δrel = (rateB − rateA) ÷ rateA`
-(shown as "new" when `rateA = 0`). Counts are shown as secondary text. Each side uses
-the plan versions in force on its own dates.
+A range is a short text (`domain/ranges.ts`): counted from today (`week`, `week-1`, `30d`,
+`year-1`) or fixed (`2026-W50`, `2026-12`, `2026`, `2026-12-01..2026-12-05`). It is what the
+address and kept comparisons store, so "this week" follows the calendar. A range is at most
+20 years long and ends before 2200; anything else falls back to the usual one.
+
+For sides A and B with the same filter: `change = rate(A) − rate(B)` in percentage points and
+`change ÷ rate(B)` in percent ("new" when `rate(B) = 0`), from the rounded numbers on screen, so
+what is shown adds up. Only days that have been count. Each side uses the plan versions in
+force on its own dates.
 
 ---
 
 ## 5. Routing and code splitting
 
 Hash routes: `#/today`, `#/day/:date`, `#/page/:pageId/day/:date`, `#/week/:week`,
-`#/month/:month`, `#/stats`, `#/stats/habit/:id`, `#/compare/:a/:b`, `#/notes`,
+`#/month/:month`, `#/stats?range=…&show=p.ID,s.ID`, `#/stats/habit/:id`,
+`#/compare/:a/:b?show=…`, `#/notes`,
 `#/settings`, `#/report/morning`, `#/report/eod`, `#/templates`.
 Screens other than Today, Menu and Templates, and all bottom sheets, are lazy chunks
 (`ui/lazy.tsx`). The service worker precaches them, so they open offline; the sheets are
@@ -285,7 +292,8 @@ habbit-tracking/
 │  │  ├─ cells.ts notes.ts    #   what a grid cell shows; finding notes
 │  │  ├─ plan.ts              #   plan versions, planned-on, day value
 │  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
-│  │  ├─ stats.ts compare.ts  #   scores, roll-ups, plan line, projection; Δpp and Δrel
+│  │  ├─ stats.ts analysis.ts #   scores; plan line, projection, change, weekdays, on time
+│  │  ├─ ranges.ts            #   "week-1", "30d", "2026-W50" as dates
 │  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  ├─ backup.ts import.ts  #   the file format; reading, checking and merging files
@@ -293,7 +301,7 @@ habbit-tracking/
 │  ├─ state/                  # app.ts signals and commit/undo; actions.ts what a tap does; sheet.ts
 │  ├─ ui/                     # Sheet, Toast, ActionList, form fields, Icon,
 │  │  │                       #   sortable.ts (hold, drag, drop), lazy.tsx
-│  │  └─ charts/              #   Line, Bar, Heatmap
+│  │  └─ charts/              #   LineChart, Columns, Bars, Heatmap, and ChartCard with its table
 │  ├─ views/                  # Onboarding, Today, DayPage, Pages*, Grid*, Stats*, Compare*,
 │  │  │                       #   Notes*, Settings*, Templates, Print*, Report*
 │  │  └─ sheets/*             # every bottom sheet
@@ -316,8 +324,8 @@ records, and one commit saves them.
   type sizes, shadows, motion.
 - Accent indigo; 10 habit colours, each passing WCAG AA with a white ✓ in both
   themes. Page colours tint the page chip and its section headers.
-- "Due now" = accent bar; "overdue" = small red dot; plan line = green; actual = the
-  accent colour. Every state also has a text label for screen readers.
+- "Due now" = accent bar; "overdue" = small red dot; charts have colours of
+  their own (tokens `--chart-*`), whatever the accent. Every state also has a text label for screen readers.
 - Dark mode follows the system unless set; `color-scheme` and `theme-color` follow.
 - Touch targets ≥ 44 px; rows 56 px (48 px compact).
 - System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans

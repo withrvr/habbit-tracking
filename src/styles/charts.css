@@ -1,0 +1,522 @@
+/* Stats, Compare and their charts. Loaded with those screens only. */
+
+.stats-view {
+  display: grid;
+  gap: var(--s3);
+}
+.stats-view > * {
+  min-width: 0;
+  margin: 0;
+}
+.stats-view .page-heading {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stats-view .sub-head > .btn {
+  flex: none;
+  text-decoration: none;
+}
+
+.link-btn {
+  min-height: 36px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--accent-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+/* ---- filters ---- */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+}
+.range-bar {
+  display: flex;
+  flex: 1 1 240px;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--card);
+}
+.range-bar .day-title {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  box-shadow: none;
+  border: 0;
+}
+/* The two sides below each other, with the swap button beside both. */
+.filters.is-compare {
+  display: grid;
+  grid-template: "a swap" "b swap" / minmax(0, 1fr) auto;
+}
+.filters.is-compare > .icon-btn {
+  grid-area: swap;
+  transform: rotate(90deg);
+}
+.scope-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  max-width: 100%;
+}
+.scope-chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.check-line.is-inner {
+  margin-left: var(--s5);
+}
+.range-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3);
+  margin-top: var(--s4);
+}
+.range-custom label {
+  display: grid;
+  flex: 1 1 130px;
+  gap: var(--s1);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.range-custom input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+.fav.is-on svg {
+  fill: var(--accent-text);
+  color: var(--accent-text);
+}
+
+/* ---- tiles ---- */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, 30%), 1fr));
+  gap: var(--s2);
+}
+.tiles.is-four {
+  grid-template-columns: repeat(auto-fill, minmax(max(150px, 23%), 1fr));
+}
+.tile {
+  padding: var(--s3);
+  margin: 0;
+}
+.tile dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.tile dd {
+  display: grid;
+  margin: 0;
+}
+.tile strong {
+  font-size: 1.45rem;
+  line-height: 1.3;
+}
+.tile small {
+  color: var(--muted);
+}
+
+.change {
+  white-space: nowrap;
+}
+.change i {
+  font-style: normal;
+  font-size: 0.75em;
+}
+.change.is-up i {
+  color: var(--good);
+}
+.change.is-down i {
+  color: var(--danger);
+}
+.change small {
+  color: var(--muted);
+}
+
+/* ---- cards ---- */
+.chart-card {
+  padding: var(--s3) var(--s4);
+}
+.grid-view .chart-card {
+  margin-top: var(--s3);
+}
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+.chart-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.chart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin: var(--s2) 0;
+}
+.chart-switch.segmented {
+  flex: 0 1 210px;
+  margin: 0;
+}
+.chart-switch.segmented button {
+  min-height: 36px;
+}
+.plan-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 40px;
+  font-size: 0.9rem;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+  margin: var(--s2) 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.82rem;
+}
+
+.tone-done {
+  --tone: var(--chart-done);
+}
+.tone-plan {
+  --tone: var(--chart-plan);
+}
+.tone-was {
+  --tone: var(--chart-was);
+}
+.key {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  margin-right: 2px;
+  border-radius: 2px;
+  background: var(--tone);
+  vertical-align: middle;
+}
+.key-box {
+  width: 10px;
+  height: 10px;
+}
+
+/* ---- plots ---- */
+.plot {
+  position: relative;
+  min-height: 200px;
+}
+.plot-hit {
+  position: relative;
+  border-radius: var(--r-sm);
+  touch-action: pan-y;
+}
+.plot svg {
+  display: block;
+}
+.gridline {
+  stroke: var(--line);
+}
+.axis {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.crosshair {
+  stroke: var(--muted);
+  stroke-dasharray: 3 3;
+}
+.line {
+  fill: none;
+  stroke: var(--tone);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.line.is-dotted {
+  stroke-dasharray: 2 6;
+}
+.gap {
+  fill: var(--tone);
+  opacity: 0.1;
+}
+.lone {
+  fill: var(--tone);
+}
+.dot {
+  fill: var(--tone);
+  stroke: var(--card);
+  stroke-width: 2;
+}
+.column {
+  fill: var(--tone);
+}
+.column.is-dim {
+  opacity: 0.45;
+}
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) + 10px);
+  display: grid;
+  gap: 2px;
+  max-width: 220px;
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.14);
+  font-size: 0.82rem;
+  pointer-events: none;
+}
+.tooltip.is-left {
+  right: calc(100% - var(--x) + 10px);
+  left: auto;
+}
+.tooltip small {
+  color: var(--muted);
+}
+
+/* ---- bars ---- */
+.bars {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s2) 0;
+  padding: 0;
+  list-style: none;
+}
+.bar-name {
+  display: block;
+  margin-bottom: 2px;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+.bar-pair {
+  display: grid;
+  gap: 2px;
+}
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.2em;
+  align-items: center;
+  gap: var(--s2);
+}
+.bar-fill {
+  height: 14px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+  background: var(--tone);
+}
+.bar-value {
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- the year ---- */
+.heatmap {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.heat-days {
+  width: max-content;
+}
+.heatmap svg {
+  display: block;
+}
+.heat {
+  cursor: pointer;
+}
+.heat.is-none {
+  fill: none;
+  stroke: var(--line);
+}
+.heat.is-active {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+.heat-key {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  margin: 0 1px;
+  border-radius: 3px;
+  background: var(--heat);
+}
+.heat:not(.is-none) {
+  fill: var(--heat);
+}
+.is-0 {
+  --heat: var(--box);
+}
+.is-1 {
+  --heat: color-mix(in srgb, var(--chart-done) 30%, var(--card));
+}
+.is-2 {
+  --heat: color-mix(in srgb, var(--chart-done) 52%, var(--card));
+}
+.is-3 {
+  --heat: color-mix(in srgb, var(--chart-done) 75%, var(--card));
+}
+.is-4 {
+  --heat: var(--chart-done);
+}
+.heat-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+.heat-scale {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+/* ---- tables ---- */
+.table-scroll {
+  position: relative;
+  max-height: 420px;
+  margin: 0 calc(-1 * var(--s2));
+  overflow: auto;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+.data-table th,
+.data-table td {
+  padding: var(--s2);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.data-table tr > :first-child {
+  text-align: left;
+}
+.data-table tbody th {
+  font-weight: 500;
+}
+.data-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--card);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.data-table thead button {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+}
+.table-scroll:has(.tree),
+.table-scroll:has(.compare-table) {
+  max-height: none;
+}
+.tree tbody th {
+  width: 60%;
+  min-width: 112px;
+  padding-block: 0;
+}
+.tree tbody :is(button, a) {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+}
+.tree tbody :is(button span, a) {
+  overflow-wrap: anywhere;
+}
+.tree .depth-0 th {
+  font-weight: 700;
+}
+.tree .depth-1 th {
+  padding-left: var(--s5);
+}
+.tree .depth-2 th {
+  padding-left: calc(var(--s5) * 2);
+}
+.tree td {
+  white-space: nowrap;
+}
+
+/* ---- ticks of a habit ---- */
+.tick-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tick-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s1) 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.tick-line small {
+  display: block;
+}
+
+@media (min-width: 900px) {
+  .main:has(.stats-view) {
+    max-width: 900px;
+  }
+  .filters.is-compare {
+    grid-template: "a swap b" / minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .filters.is-compare > .icon-btn {
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .tree :is(th, td) {
+    padding-inline: var(--s1);
+  }
+  .tree .depth-1 th {
+    padding-left: var(--s4);
+  }
+  .tree .depth-2 th {
+    padding-left: var(--s5);
+  }
+}

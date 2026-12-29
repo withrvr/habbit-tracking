@@ -65,7 +65,7 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 
 ## 3. Navigation
 
-Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu** (Stats from 0.6.0).
+Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
 Desktop (≥ 900 px): a left sidebar with the same items and the pages below them.
 
 ---
@@ -221,8 +221,8 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
   the habit's menu in Today.
 - On a phone the totals sit under the name, so the name keeps its room.
 - End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
-- Under the grid: the score of each day in % and the period's notes. The score line with
-  the plan line (§13.2) comes with Stats in 0.6.0.
+- Under the grid: the score of each day in % and the period's notes. A chart of
+  plan and done (§13.2) comes in between.
 
 ---
 
@@ -272,13 +272,15 @@ Lazy-loaded. Every number comes from `src/domain/`.
 
 ### 13.1 Filters (on every Stats screen)
 
-Range: 7 days · 30 days · 90 days · 1 year · custom. Scope: **Whole day** (all
-pages that count) · one or more **pages** · one or more **sections** · one habit.
+Range: this or last week, month or year · the last 7, 30, 90 or 365 days · any week or
+month · any two dates; ‹ › goes one step of the same length. Scope: **Whole day** (all
+pages that count) · one or more **pages** · one or more **sections**. One habit has a page of its own (§13.4).
 The chosen filter is kept in the URL.
 
 ### 13.2 Plan vs actual line (toggle)
 
-Every time chart has a **Show plan** switch (on by default, remembered):
+“Plan and done” has a **Plan** switch (on by default, remembered). The other charts over time
+follow it; Compare sets two stretches of what was done against each other, without a plan:
 
 - **Green plan line** = what the chart would look like if you had done everything
   as planned (all planned habits on their planned weekdays, all doses, week and
@@ -292,9 +294,9 @@ Every time chart has a **Show plan** switch (on by default, remembered):
 ### 13.3 Whole-day analysis
 
 - Tiles: today %, this week %, this month %, overall streak, perfect days, on-time %,
-  each with its change vs the previous period.
+  each with its change vs the previous period (the streak has none).
 - A **breakdown table**: Page → Section → Habit, each row with planned, done, %, Δ vs
-  the previous period, and streak. Rows expand and collapse; sort by any column.
+  the previous period, and a habit's streak. Rows expand and collapse; sort by any column.
 - Charts: daily score line (+ plan), weekly bars, monthly bars, year heatmap, page
   comparison bars, weekday pattern.
 
@@ -308,20 +310,22 @@ ticks (editable).
 
 ```
 ┌──────────────────────────────────────────────┐
-│ Compare [This week ▾] vs [Last week ▾]    ⇄  │
-│ A: 30 Nov–6 Dec ‹ ›      B: 23–29 Nov ‹ ›    │  ← each side editable
-│ Scope: [Whole day ▾]                         │  ← or a page / section
+│ ←  Compare                                 ☆ │  ← keep this comparison
+│ (Weeks) (Months) (Years) (7 days) (30 days)… │
+│ ‹  This week     7 – 13 Dec 2026  ›          │  ← each side editable
+│ ‹  Last week  30 Nov – 6 Dec 2026 ›       ⇅  │
+│ [Whole day ▾]   ( ) Same number of days      │
 ├──────────────────────────────────────────────┤
-│ Overall        71% →  80%   ▲ +9 pp (+12.7%) │
-│ Points          98 → 112    ▲ +14            │
-│ Perfect days     1 →   3    ▲ +2             │
-│ On time        60% →  74%   ▲ +14 pp         │
+│                This week  Last week   Change │
+│ Overall            80%       71%  ▲ 9 pp (+12.7%)
+│ Points             112        98  ▲ 14 (+14.3%)
+│ Perfect days    3 of 7    1 of 7  ▲ 2 (+200%)
+│ On time            74%       60%  ▲ 14 pp (+23.3%)
 ├──────────────────────────────────────────────┤
-│ 📄 Daily       75% →  83%   ▲ +8 pp          │  ← page rows expand to habits
-│   🏋 Gym       2/3 →  3/3   ▲ +33 pp   🔥5   │
-│ 💊 Medicine    90% → 100%   ▲ +10 pp         │
+│ › 📄 Daily         83%       75%  ▲ 8 pp     │  ← opens to sections and habits
+│ › 💊 Medicine     100%       90%  ▲ 10 pp    │
 ├──────────────────────────────────────────────┤
-│ [grouped bars A vs B]  [daily % lines A and B]│
+│ [bars side by side]  [daily % lines of both] │
 └──────────────────────────────────────────────┘
 ```
 
@@ -329,12 +333,22 @@ ticks (editable).
   vs last year, last 7 vs previous 7 days, last 30 vs previous 30, this month vs the
   same month last year.
 - **Editable:** shift either side with ‹ ›, pick another week or month, or any custom
-  range. ⇄ swaps. Saved in the URL (`#/compare/2026-W49/2026-W48`) and as favourites.
+  range. ⇄ swaps. Saved in the URL (`#/compare/2026-W50/2026-W49`) and kept with ☆.
+  "This week" stays this week when it is opened a month later.
 - **Percentages:** the headline is completion % (done ÷ planned), so periods of
-  different lengths compare fairly. Δ is in **percentage points** with the
-  **relative change** in brackets. If A is 0, the relative change shows "new".
-- ▲ green, ▼ red, = grey. Tap a habit row to open its grid and fix a wrong tick; the
+  different lengths compare fairly. The change is what the first side has more than the
+  second, in **percentage points**, with the **relative change** in brackets ("new" when the
+  second is 0). Points and perfect days are counts: while one side is still running,
+  **Same number of days** compares only its days so far with as many of the other.
+- ▲ green, ▼ red, = grey. Tap a habit to open its grid and fix a wrong tick; the
   comparison updates at once.
+
+### 13.6 Every chart
+
+Touch, hover or the arrow keys show the values of a day; **Table** shows the same numbers as
+a table. Colours do not follow the accent: done is indigo, the plan green, the other side of a
+comparison orange, checked for colour blindness and contrast in both themes. Ranges of more
+than 100 days are drawn week by week.
 
 ---
 
@@ -385,7 +399,8 @@ ticks (editable).
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
 | Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, test notification |
 | Backup | The backup reminder: after 7, 14 or 30 days, or never |
-| Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold, show plan line by default |
+| Charts | Show the plan |
+| Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
 | Backup and data (a screen of its own) | Export everything, export settings, import, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, erase all data. Reset settings is at the end of Settings; saving a page as a template is in the page's menu |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
 

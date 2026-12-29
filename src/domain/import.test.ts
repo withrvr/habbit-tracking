@@ -221,7 +221,7 @@ describe("reading a file", () => {
 
 describe("merging", () => {
   const { dayParts } = DEFAULT_SETTINGS;
-  const mine = { ...data, settings: { dayParts, templates: TEMPLATES.slice(0, 1) } };
+  const mine = { ...data, settings: { dayParts, templates: TEMPLATES.slice(0, 1), compares: [] } };
   const same = {
     settings: mine.settings,
     pages: [],
@@ -268,12 +268,33 @@ describe("merging", () => {
 });
 
 it("merging: habits that come to an archived page are archived with it", () => {
-  const settings = { dayParts: [], templates: [] };
+  const settings = { dayParts: [], templates: [], compares: [] };
   const mine = { ...data, settings, pages: [{ ...page, archivedAt: "2026-12-08", updatedAt: T2 }] };
   const open = { ...habit, archivedAt: null, updatedAt: T2 };
   expect(mergeData(mine, { ...data, settings, habits: [open] }).changes.habits).toMatchObject([
     { id: "h", archivedAt: "2026-12-08", archivedWithPage: true },
   ]);
+});
+
+it("kept comparisons are read, checked and merged", () => {
+  const one = { id: "c1", name: "Weeks", a: "week", b: "week-1", picks: ["p.x"] };
+  const bad = [
+    { ...one, id: "c2", a: "9999d-999" },
+    { ...one, id: "c3", b: "soon" },
+    { ...one, id: "c4", name: "" },
+  ];
+  const read = tampered({ settings: { compares: [one, ...bad] } });
+  if (!read.ok || read.content.kind !== "full") throw new Error("not read");
+  expect(read.content.settings.compares).toEqual([one]);
+  expect(read.problems).toEqual(["3 × comparison could not be read: is left out."]);
+
+  const own = { ...one, id: "mine", name: "Months", a: "month", b: "month-1" };
+  const settings = { dayParts: [], templates: [], compares: [own] };
+  const merged = mergeData(
+    { ...data, settings },
+    { ...data, settings: { ...settings, compares: [one, own] } },
+  );
+  expect(merged.changes.settings.compares).toEqual([own, one]);
 });
 
 it("importing settings keeps your own templates and parts of the day", () => {
@@ -334,7 +355,7 @@ it("every setting's default is one of the values it offers", () => {
       expect(f.options.map(([v]) => v)).toContain(DEFAULT_SETTINGS[f.key]);
   const described = new Set<string>([
     ...SETTING_FIELDS.map((f) => f.key),
-    ...["dayParts", "newHabit", "templates"],
+    ...["dayParts", "newHabit", "templates", "compares"],
   ]);
   expect(described).toEqual(new Set(Object.keys(DEFAULT_SETTINGS)));
 });

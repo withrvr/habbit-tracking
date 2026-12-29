@@ -74,6 +74,22 @@ export const formatLong = formatter({
   year: "numeric",
 });
 
+/** "7 Dec 2026". */
+export const formatShort = formatter({ day: "numeric", month: "short", year: "numeric" });
+
+/** "Dec". */
+export const monthName = formatter({ month: "short" });
+
+/** "7 Dec". */
+export const formatDay = formatter({ day: "numeric", month: "short" });
+
+/** The earlier or the later of two dates. */
+export const earlier = (a: ISODate, b: ISODate): ISODate => [a, b].sort()[0] ?? a;
+export const later = (a: ISODate, b: ISODate): ISODate => [a, b].sort()[1] ?? a;
+
+/** Whole days from `a` to `b`; negative when `b` is earlier. */
+export const daysBetween = (a: ISODate, b: ISODate) => (Date.parse(b) - Date.parse(a)) / 864e5;
+
 // ---- weeks and months ---------------------------------------------------------------------
 
 /** A day, week or month, written as "2026-12-07", "2026-W49" or "2026-12". */

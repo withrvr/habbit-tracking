@@ -34,6 +34,7 @@ import type {
   ISODate,
   Note,
   Page,
+  SavedCompare,
   Section,
   Template,
   Todo,
@@ -592,3 +593,27 @@ export function bringTodosToToday(): Promise<boolean> {
 
 /** Keep them on their old days and stop asking. */
 export const leaveOldTodos = () => updateMeta({ todosFrom: today.value });
+
+// ---- comparisons -------------------------------------------------------------------------
+
+export const saveCompare = (compare: Omit<SavedCompare, "id">) =>
+  commitWithUndo(
+    [
+      {
+        type: "settings",
+        patch: { compares: [...settings.value.compares, { ...compare, id: newId() }] },
+      },
+    ],
+    `Kept “${compare.name}”.`,
+  );
+
+export const deleteCompare = ({ id, name }: SavedCompare) =>
+  commitWithUndo(
+    [
+      {
+        type: "settings",
+        patch: { compares: settings.value.compares.filter((c) => c.id !== id) },
+      },
+    ],
+    `Removed “${name}”.`,
+  );

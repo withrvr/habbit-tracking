@@ -5,8 +5,14 @@ import { go, type Route, route } from "./router";
 const TABS: { label: string; icon: IconName; href: string; routes: Route["name"][] }[] = [
   { label: "Today", icon: "today", href: "#/today", routes: ["day", "new"] },
   { label: "Grid", icon: "grid", href: "#/week", routes: ["grid"] },
+  { label: "Stats", icon: "stats", href: "#/stats", routes: ["stats", "habit", "compare"] },
   { label: "Notes", icon: "note", href: "#/notes", routes: ["notes"] },
-  { label: "Menu", icon: "menu", href: "#/menu", routes: ["menu", "pages", "parts", "templates"] },
+  {
+    label: "Menu",
+    icon: "menu",
+    href: "#/menu",
+    routes: ["menu", "pages", "parts", "templates", "settings", "backup"],
+  },
 ];
 
 /** Tabs at the bottom on a phone; a sidebar with the pages listed on a wide screen. */

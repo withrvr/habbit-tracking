@@ -36,9 +36,9 @@ export const importSettings = (file: Partial<Settings>) =>
     "Settings imported.",
   );
 
-/** Back to how the app came. Parts of the day and saved templates are the user's own: they stay. */
+/** Back to how the app came. What the user made themself stays: parts, templates and comparisons. */
 export const resetSettings = () => {
-  const { dayParts: _, templates: __, ...rest } = DEFAULT_SETTINGS;
+  const { dayParts: _, templates: __, compares: ___, ...rest } = DEFAULT_SETTINGS;
   const patch = Object.fromEntries(Object.keys(rest).map((k) => [k, undefined]));
   return commitWithUndo([{ type: "settings", patch }], "Settings are back to their defaults.");
 };

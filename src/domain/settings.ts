@@ -5,7 +5,7 @@ import type { Settings } from "./types";
  * file against it. Day parts, new-habit defaults and templates have screens of their own.
  */
 
-type Plain = Exclude<keyof Settings, "dayParts" | "newHabit" | "templates">;
+type Plain = Exclude<keyof Settings, "dayParts" | "newHabit" | "templates" | "compares">;
 /** A key whose values are of type T, with those values. */
 type KeyOf<T> = { [K in Plain]: Settings[K] extends T ? K : never }[Plain];
 
@@ -132,6 +132,12 @@ export const SETTING_GROUPS: SettingGroup[] = [
     fields: [
       { kind: "toggle", key: "haptics", label: "Vibrate when a row lifts" },
       { kind: "toggle", key: "swipe", label: "Swipe to change the day" },
+      {
+        kind: "toggle",
+        key: "planLine",
+        label: "Show the plan in charts",
+        hint: "A green line: what was planned.",
+      },
       {
         kind: "toggle",
         key: "confirmDelete",
