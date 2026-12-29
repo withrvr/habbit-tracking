@@ -25,6 +25,14 @@ builds.
 - Menu shows the local day of the last manual backup.
 - `lookbook/` holds phone, tablet, and desktop screenshots of every current screen.
 
+### Changed
+
+- Dependencies moved to the latest compatible releases: `@preact/signals` 2.12.0,
+  `@babel/core` 7.29.21, Biome 2.6.12, Playwright 1.66.1, `@types/node` 26.6.12,
+  TypeScript 7.1.2, and Vite 8.4.6. `@babel/core` stays on 7 because
+  `@preact/preset-vite` requires Babel 7. The Pages workflow uses
+  `actions/upload-pages-artifact` 5.0.1.
+
 ## 0.1.0 - 2026-12-07
 
 First usable version, live on GitHub Pages.
