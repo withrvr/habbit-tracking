@@ -9,6 +9,17 @@ builds.
 
 ### Fixed
 
+- Updating no longer leaves the app on the old version and then blank. When two
+  releases were close together, the new service worker stored the old `index.html`
+  from the browser's 10-minute HTTP cache; its script no longer existed. Precaching now
+  skips the HTTP cache.
+- A release that changes only `index.html`, the manifest or an icon now reaches
+  installed apps. Before, `sw.js` stayed identical, so browsers saw no update.
+- Automatic backup no longer overwrites another install's file for the same day. File
+  names now end in an id for the install, so a backup made before the browser's data
+  was cleared, or by another browser using the same folder, is kept.
+- A failure while removing old automatic backups no longer reports the backup itself
+  as failed.
 - GitHub Pages was publishing the repository root, so the live site loaded
   `/src/main.tsx`, got a 404, and stayed blank. The deploy workflow now has
   permission to configure Pages and refuses to publish anything except the Vite
@@ -27,6 +38,7 @@ builds.
 
 ### Changed
 
+- Dependabot no longer proposes Babel 8, which `@preact/preset-vite` does not support.
 - Dependencies moved to the latest compatible releases: `@preact/signals` 2.12.0,
   `@babel/core` 7.29.21, Biome 2.6.12, Playwright 1.66.1, `@types/node` 26.6.12,
   TypeScript 7.1.2, and Vite 8.4.6. `@babel/core` stays on 7 because

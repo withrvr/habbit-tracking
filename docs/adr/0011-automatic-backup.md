@@ -17,9 +17,12 @@ Android has supported it since version 132, both targets (ADR-007).
 - **Automatic backup to a folder.** The user picks a folder once
   (`showDirectoryPicker`). The handle is stored in IndexedDB (`kv`/`meta`), never in a
   backup file. About 1.5 s after any change to the data, and at once when the app is
-  hidden, the app writes `habits-auto-backup-YYYY-MM-DD.json` in the backup format
-  (one file per day, overwritten during that day). It keeps the newest 30 such files
-  and deletes older ones. Files with other names are never touched.
+  hidden, the app writes `habits-auto-backup-YYYY-MM-DD-<id>.json` in the backup format
+  (one file per day, overwritten during that day). It keeps its newest 30 files and
+  deletes older ones. Files with other names are never touched.
+- **`<id>` is random per install** (`backupInstallId` in `kv`/`meta`). Clearing the
+  browser's data gives a new id, so turning backup on again in the same folder cannot
+  overwrite the copy that is needed. Two browsers can share a folder the same way.
 - Nothing is written when the data has not changed since the last write.
 - **Permission:** after a browser restart the folder may need permission again. Today
   then shows "Automatic backup is paused" with **Resume**, because the browser only
@@ -41,3 +44,10 @@ Android has supported it since version 132, both targets (ADR-007).
   normal case to expect there.
 - Tested end to end with the origin private file system standing in for the picked
   folder.
+- Files of an install that no longer exists are never deleted by the app.
+
+## History
+
+- 2026-12-29: added the install id to the file name. Without it, a fresh install
+  replaced that day's backup from before the data was cleared. Files named without an
+  id (0.1.0 before this change) stay in the folder.

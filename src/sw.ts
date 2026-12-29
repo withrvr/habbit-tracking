@@ -13,7 +13,10 @@ const FILES: string[] = __PRECACHE__;
 const scopeUrl = (path: string) => new URL(path, self.registration.scope).href;
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map(scopeUrl))));
+  // "reload" skips the HTTP cache. GitHub Pages lets browsers reuse files for 10 minutes, so
+  // a new version could otherwise store the old index.html, whose script no longer exists.
+  const requests = FILES.map((path) => new Request(scopeUrl(path), { cache: "reload" }));
+  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(requests)));
 });
 
 self.addEventListener("activate", (event) => {
