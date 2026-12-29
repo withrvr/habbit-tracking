@@ -20,6 +20,19 @@ export async function install(): Promise<void> {
   if (outcome === "accepted") installPrompt.value = null;
 }
 
+/**
+ * The first `controllerchange` on a page that started uncontrolled is `clients.claim()`.
+ * A later change means a newer worker took over, so that page should reload.
+ */
+export function controllerChange(
+  controlled: boolean,
+  reloading: boolean,
+): { controlled: boolean; reloading: boolean; reload: boolean } {
+  if (!controlled) return { controlled: true, reloading: false, reload: false };
+  if (reloading) return { controlled: true, reloading: true, reload: false };
+  return { controlled: true, reloading: true, reload: true };
+}
+
 /** Register the service worker (production only) and offer updates without surprise reloads. */
 export function setupPwa(): void {
   window.addEventListener("beforeinstallprompt", (e) => {
@@ -32,14 +45,13 @@ export function setupPwa(): void {
   });
 
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
-  // The first install calls clients.claim(), which fires controllerchange.
-  // Reload only when a newer worker replaces one that already controlled the page.
-  const hadController = Boolean(navigator.serviceWorker.controller);
+  let controlled = Boolean(navigator.serviceWorker.controller);
   let reloading = false;
   navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!hadController || reloading) return;
-    reloading = true;
-    location.reload();
+    const next = controllerChange(controlled, reloading);
+    controlled = next.controlled;
+    reloading = next.reloading;
+    if (next.reload) location.reload();
   });
   void navigator.serviceWorker
     .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
