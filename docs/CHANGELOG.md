@@ -5,6 +5,43 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.2.0 - 2026-12-29
+
+### Added
+
+- **Hold a habit** (or right-click it, or press ⋯) for everything you can do to it: edit,
+  change days, move to another section or page, start a new section there, move up or
+  down, duplicate, archive and delete.
+- **Drag and drop:** hold and drag a habit within its section or into another one, or a
+  section with all its habits. A line shows where it will land, and the page scrolls near
+  the edges. With a mouse, the ⋮⋮ handle drags at once. `Alt+↑` and `Alt+↓` do the same
+  from the keyboard.
+- **Sections:** add one at the end of a page, below another, or starting at any habit.
+  Rename, fold away, reorder, set the weekdays new habits there start with, or delete one
+  with or without its habits.
+- **Weekdays:** each habit repeats on the days you choose. On other days it waits under
+  **Not today**, where a tick counts as an extra. A change applies from today unless you
+  choose to change the past too, so old percentages stay true.
+- **Pages:** add, rename, reorder, archive and delete. Today opens on the first one. Hold a
+  page's chip for its menu, or use Menu → Pages and archive.
+- **Archive** for habits and pages. They leave today, keep their history, and can be
+  restored.
+- A **+** button for a habit, section, page or template, and **New habit** at the end of
+  each page.
+- A **Morning routine** template. The Gym and Study templates come with weekdays.
+
+### Changed
+
+- The ring at the top of Today shows the whole day, across all pages. Each page and each
+  section shows its own count.
+- The floating **+** is gone. It covered the tick boxes at the end of the list.
+- Every delete, archive and page change offers **Undo**.
+
+### Fixed
+
+- The progress ring no longer shows a dot at 0%.
+- Days before a habit was archived show it again.
+
 ## 0.1.1 - 2026-12-29
 
 ### Fixed

@@ -17,8 +17,8 @@ as an app on Android and Windows.
   and comparisons of any two weeks or months in percentages.
 - **Print and share** tracker sheets and summary cards.
 
-**Status:** 0.1.0, the first usable version: daily tracking, templates, edit and
-delete, themes, offline, JSON backup. **Open it:** <https://withrvr.github.io/habbit-tracking/>
+**Status:** 0.2.0. Pages, sections, weekdays, drag and drop, archive, templates, themes,
+offline use and automatic JSON backup work. **Open it:** <https://withrvr.github.io/habbit-tracking/>
 (then install it from the browser menu). GitHub Pages must publish the Vite
 build from GitHub Actions (`Settings → Pages → Source: GitHub Actions`). See
 [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.

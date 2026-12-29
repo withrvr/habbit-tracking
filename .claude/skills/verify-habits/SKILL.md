@@ -33,7 +33,7 @@ npm run e2e -- --trace off                       # every flow, phone and desktop
 npm run e2e -- --trace off -g "drag"             # one flow
 ```
 
-`drive.mjs` fills the app with 75 days of repeatable demo data (`scripts/demo-data.mjs`),
+`drive.mjs` fills the app with 75 days of repeatable demo data (`scripts/demo-data.ts`),
 fixes the clock at `--now`, and exits 1 on a console error or when a screen is wider than
 the viewport. Open every screenshot it prints.
 

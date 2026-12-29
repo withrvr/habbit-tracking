@@ -101,7 +101,7 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 ┌──────────────────────────────────┐
 │ ‹   Mon, 7 Dec 2026   ›        ☾ │  ← tap date: calendar; swipe ←/→: change day
 │      ◔ 14/22 done · 64%          │  ← whole day (pages that count in the score)
-│ [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [All] [+] │ ← page chips; opens on the first
+│ [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [All] [+] │ ← page chips; [+] adds a habit, section or page
 ├──────────────────────────────────┤
 │ ☀ MORNING  05:00–09:00     4/6 ⌄ │  ← section: own time, own progress, collapsible
 │ ⏰ Wake          06:00   🔥4   [✓] │
@@ -113,9 +113,10 @@ Desktop (≥ 900 px): a left sidebar with the same items, and pages listed under
 ├──────────────────────────────────┤
 │ Not today (2) ⌄                  │  ← habits not scheduled on this weekday
 ├──────────────────────────────────┤
+│           + New habit            │  ← adds to this page
+├──────────────────────────────────┤
 │ Notes for today          + Note  │
 └──────────────────────────────────┘
-            [ + ]                     ← new habit / section / page
 ```
 
 - **Today opens on the first page** (normally *Daily*). To change which page opens,
@@ -176,20 +177,20 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 ## 8. Long-press action sheet and drag and drop
 
 - Hold a row for 450 ms; the phone vibrates and the row lifts.
-  - **Release without moving** → the sheet: `Edit · Emoji · Days · Time · Reminder ·
-    Move to section… · Move to page… · Start a new section here · Duplicate ·
-    Move up/down · Archive · Delete`, plus the habit's streak and this month's %.
-    A section header's sheet has `Rename · Emoji · Time · Weekdays · Add habit here ·
-    Add section below · Move up/down · Delete`.
-  - **Move more than 8 px while holding** → drag mode. Auto-scroll near the edges;
-    a gap shows where the row will land.
+  - **Release without moving** → the sheet: `Edit · Change days · Move to another section
+    or page · Start a new section here · Move up · Move down · Duplicate · Archive ·
+    Delete…`, plus the habit's days, streak and this month's %. A section header's sheet has
+    `Add a habit here · Edit name, emoji and days · Add a section below · Move up · Move
+    down · Delete section…`. A page chip's sheet edits, moves, archives or deletes the page.
+  - **Move more than 8 px while holding** → drag mode. Auto-scroll near the edges; a line
+    shows where the row will land, and the list itself does not jump. `Esc` cancels.
 - On Windows: right-click or the `⋯` button opens the sheet; drag the `⋮⋮` handle.
   `Alt+↑ / Alt+↓` reorder from the keyboard.
 - Drag works at any time in Today and in the grids: habits within and across sections,
   and sections with their habits. Pages are reordered in Menu → Pages.
 - **Delete** asks for confirmation ("Delete 'Gym' and its 143 ticks?") and then offers
   **Undo** for 5 seconds. **Archive** hides the habit from today on and keeps its
-  history; restore it from Menu → Archived.
+  history; restore it from Menu → Pages and archive.
 
 ---
 
