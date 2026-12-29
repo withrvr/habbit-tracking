@@ -27,6 +27,9 @@ const PATHS = {
   page: "M6 3h8l4 4v14H6zM14 3v4h4",
   section: "M4 6h16M4 12h10M4 18h10",
   template: "M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z",
+  grid: "M4 4h16v16H4zM4 10h16M4 15h16M10 4v16M15 4v16",
+  note: "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4",
+  skip: "M5 5l8 7-8 7zM18 5v14",
   back: "M19 12H5M11 18l-6-6 6-6",
 } as const;
 

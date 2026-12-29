@@ -1,0 +1,379 @@
+import type { ComponentChildren } from "preact";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import { dayHash, type GridScope, periodHash } from "../app/router";
+import { CELL_WORDS, cellState } from "../domain/cells";
+import { formatLong, periodDates, periodOf, weekday } from "../domain/dates";
+import { GENERAL_SECTION } from "../domain/factory";
+import { isActiveOn, planOn } from "../domain/plan";
+import { rangeScore } from "../domain/stats";
+import type { Habit, ISODate, Page, Section } from "../domain/types";
+import { drop, nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
+import {
+  activePages,
+  currentPageId,
+  getEntry,
+  habits,
+  habitsBySection,
+  notes,
+  pagesFrom,
+  sectionsByPage,
+  today,
+} from "../state/app";
+import { openMenu } from "../state/sheet";
+import { DropLine } from "../ui/DropLine";
+import { Icon } from "../ui/Icon";
+import { Grip, MoreButton, moveByKeys } from "../ui/moving";
+import { PeriodHeader } from "../ui/PeriodHeader";
+import { ProgressRing } from "../ui/ProgressRing";
+import { type Sortable, useSortable } from "../ui/sortable";
+import { NotesCard } from "./NotesCard";
+import { Onboarding } from "./Onboarding";
+import { PageChips } from "./PageChips";
+
+/** Tracked on at least one of the days. */
+const inPeriod = (dates: ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));
+
+const LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+
+interface GridParts {
+  dates: ISODate[];
+  labels: string[];
+  names: Sortable;
+  cells: Sortable;
+}
+
+/** Habits by day for a week or a month (PRODUCT §9). */
+export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey: string | null }) {
+  const now = today.value;
+  const key = periodKey ?? periodOf(scope, now);
+  const dates = periodDates(scope, key);
+  const past = dates.filter((d) => d <= now);
+  const pageId = currentPageId.value;
+  const names = useSortable({
+    onMenu: openMenu,
+    onDrop: drop,
+  });
+  const cells = useSortable({
+    onMenu: openMenu,
+  });
+  if (activePages.value.length === 0) return <Onboarding />;
+  const parts: GridParts = { dates, labels: dates.map((d) => formatLong(d)), names, cells };
+  const score = rangeScore(habits.value, past, getEntry);
+  const last = dates.at(-1) ?? now;
+  const shown = pagesFrom(dates[0] ?? now);
+  const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
+  const inView = habits.value.filter((h) => pageId === "all" || h.pageId === pageId);
+
+  return (
+    <div class={`grid-view is-${scope}`}>
+      <PeriodHeader scope={scope} periodKey={key} />
+      <div class="segmented scope-switch">
+        {(["week", "month"] as const).map((s) => (
+          <a
+            key={s}
+            class={s === scope ? "is-on" : ""}
+            aria-current={s === scope ? "true" : undefined}
+            href={periodHash(s, periodOf(s, dates.includes(now) ? now : (dates[0] ?? now)), now)}
+          >
+            {s === "week" ? "Week" : "Month"}
+          </a>
+        ))}
+      </div>
+      <section class="card summary" aria-label="Progress">
+        <ProgressRing percent={score.percent} />
+        <div>
+          <strong class="summary-big">
+            {score.done}/{score.planned} done
+          </strong>
+          <small class="muted">
+            {last > now && past.length > 0 ? "So far, all pages" : "All pages"}
+            {score.bonus > 0 && ` · +${score.bonus} extra`}
+          </small>
+        </div>
+      </section>
+      <PageChips dates={past} addTo={now} />
+      <div ref={names.ref}>
+        <GridTable focus={dates.includes(now) ? now : null} scrollKey={`${scope}${key}`}>
+          <thead>
+            <tr>
+              <th scope="col" class="grid-corner">
+                <span class="visually-hidden">Habit</span>
+              </th>
+              {dates.map((d, i) => (
+                <th
+                  key={d}
+                  scope="col"
+                  class={`grid-day ${d === now ? "is-today" : ""}`}
+                  data-date={d}
+                >
+                  <a
+                    href={dayHash(d, now)}
+                    aria-label={`${parts.labels[i]}${noted.has(d) ? ", has a note" : ""}`}
+                    aria-current={d === now ? "date" : undefined}
+                    class={noted.has(d) ? "has-note" : ""}
+                  >
+                    <small>{LETTERS[weekday(d)]}</small>
+                    <span>{Number(d.slice(8))}</span>
+                  </a>
+                </th>
+              ))}
+              <th scope="col" class="grid-total">
+                Done
+              </th>
+            </tr>
+          </thead>
+          {shown.map((page) => (
+            <PageRows key={page.id} page={page} showTitle={pageId === "all"} {...parts} />
+          ))}
+          <ScoreRow list={inView} dates={dates} />
+        </GridTable>
+      </div>
+      <DropLine />
+      <p class="hint grid-hint">
+        Tap a square to tick it. Hold it to skip the day or add a note. Hold a name to edit or move
+        the habit.
+      </p>
+      <NotesCard scope={scope} periodKey={key} />
+    </div>
+  );
+}
+
+/** The scrolling table. It opens with today in the middle, and arrow keys walk the squares. */
+function GridTable(props: {
+  focus: ISODate | null;
+  scrollKey: string;
+  children: ComponentChildren;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    const column = box?.querySelector<HTMLElement>(`th[data-date="${props.focus}"]`);
+    if (!box) return;
+    box.scrollLeft = column ? column.offsetLeft - (box.clientWidth - column.offsetWidth) / 2 : 0;
+  }, [props.scrollKey]);
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: keys move between the buttons inside.
+    <div class="card grid-scroll" ref={ref} onKeyDown={walk}>
+      <table class="grid">{props.children}</table>
+    </div>
+  );
+}
+
+const STEPS: Record<string, [number, number]> = {
+  ArrowLeft: [0, -1],
+  ArrowRight: [0, 1],
+  ArrowUp: [-1, 0],
+  ArrowDown: [1, 0],
+};
+
+function walk(e: KeyboardEvent) {
+  const step = STEPS[e.key];
+  const cell = (e.target as HTMLElement).closest("td");
+  if (!step || !cell || e.altKey) return;
+  const rows = [...(cell.closest("table")?.querySelectorAll("tr[data-sort-habit]") ?? [])];
+  const row = cell.parentElement as HTMLTableRowElement;
+  let at = rows.indexOf(row);
+  let column = cell.cellIndex;
+  let next: HTMLElement | null | undefined;
+  do {
+    at += step[0];
+    column += step[1];
+    if (column < 1) return; // The name; the arrows stay on the squares.
+    const td = (rows[at] as HTMLTableRowElement | undefined)?.cells[column];
+    if (!td) return;
+    next = td.querySelector<HTMLElement>("button");
+  } while (!next);
+  e.preventDefault();
+  next.focus();
+  next.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+function PageRows(props: GridParts & { page: Page; showTitle: boolean }) {
+  const { page, dates, showTitle, ...rest } = props;
+  const list = sectionsByPage.value.get(page.id) ?? [];
+  const showHeaders = list.length > 1 || list.some((s) => s.name !== GENERAL_SECTION);
+  return (
+    <>
+      {showTitle && (
+        <tbody>
+          <tr class="grid-page">
+            <th scope="rowgroup" colSpan={dates.length + 2}>
+              <span>
+                {page.emoji} {page.name}
+              </span>
+            </th>
+          </tr>
+        </tbody>
+      )}
+      {list.map((s) => (
+        <SectionRows
+          key={s.id}
+          section={s}
+          open={!page.archivedAt}
+          showHeader={showHeaders}
+          dates={dates}
+          {...rest}
+        />
+      ))}
+    </>
+  );
+}
+
+function SectionRows(props: GridParts & { section: Section; showHeader: boolean; open: boolean }) {
+  const { section, showHeader, dates, labels, names, cells } = props;
+  const list = (habitsBySection.value.get(section.id) ?? []).filter(inPeriod(dates));
+  const collapsed = showHeader && section.collapsed;
+  const item = { kind: "section", id: section.id, fixed: !props.open } as const;
+  return (
+    <tbody data-sort-section={props.open ? section.id : undefined} data-sort-page={section.pageId}>
+      {showHeader && (
+        <tr class="grid-section" data-sort-end={collapsed || list.length === 0 ? "" : undefined}>
+          <th scope="rowgroup" colSpan={dates.length + 1}>
+            <div class="grid-name" data-sort-source>
+              <Grip label={section.name} fixed={item.fixed} {...names.grab(item)} />
+              <button
+                type="button"
+                class="section-toggle"
+                aria-expanded={!collapsed}
+                onKeyDown={moveByKeys(section.name, (step) =>
+                  nudgeSection(section.id, step, inPeriod(dates)),
+                )}
+                {...names.press(item, () => {
+                  void updateSection(section, { collapsed: !section.collapsed });
+                })}
+              >
+                <span class="section-name">
+                  {section.emoji} {section.name}
+                </span>
+                <Icon name="chevron" size={16} />
+              </button>
+            </div>
+          </th>
+          <td class="grid-total">
+            <Total list={list} dates={dates} />
+          </td>
+        </tr>
+      )}
+      {!collapsed &&
+        list.map((h) => (
+          <HabitCells
+            key={h.id}
+            habit={h}
+            open={props.open}
+            dates={dates}
+            labels={labels}
+            names={names}
+            cells={cells}
+          />
+        ))}
+      {!showHeader && list.length === 0 && (
+        <tr>
+          <th scope="row" class="muted grid-empty" colSpan={dates.length + 2}>
+            No habits here yet.
+          </th>
+        </tr>
+      )}
+    </tbody>
+  );
+}
+
+function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
+  const { habit, dates, labels, names, cells } = props;
+  const item = { kind: "habit", id: habit.id, fixed: !props.open } as const;
+  const now = today.value;
+  // Tab enters a row at one square; the arrow keys do the rest.
+  const usable = dates.filter((d) => d <= now && isActiveOn(habit, d));
+  const tabStop = usable.includes(now) ? now : usable[0];
+  return (
+    <tr class={`c-${habit.color}`} data-sort-habit={habit.id}>
+      <th scope="row">
+        <div class="grid-name" data-sort-source>
+          <Grip label={habit.name} fixed={item.fixed} {...names.grab(item)} />
+          <button
+            type="button"
+            data-row
+            class="grid-habit"
+            title={habit.name}
+            onKeyDown={moveByKeys(habit.name, (step) =>
+              nudgeHabit(habit.id, step, inPeriod(dates)),
+            )}
+            {...names.press(item, () => openMenu(item))}
+          >
+            <span aria-hidden="true">{habit.emoji}</span>
+            <span>
+              <span class="habit-name" dir="auto">
+                {habit.name}
+              </span>
+              <span class="grid-sub" aria-hidden="true">
+                <Total list={[habit]} dates={dates} />
+              </span>
+            </span>
+          </button>
+          <MoreButton label={habit.name} onClick={() => openMenu(item)} />
+        </div>
+      </th>
+      {dates.map((date, i) => {
+        const state = cellState(habit, date, now, getEntry(habit.id, date));
+        const className = `cell is-${state} ${date === now ? "is-today" : ""}`;
+        if (state === "none" || date > now)
+          return (
+            <td key={date} class={className}>
+              <span class="cell-box" />
+            </td>
+          );
+        return (
+          <td key={date} class={className}>
+            <button
+              type="button"
+              class="cell-box"
+              data-sort-source
+              tabIndex={date === tabStop ? 0 : -1}
+              aria-pressed={state === "done" || state === "extra"}
+              aria-label={`${habit.name}, ${labels[i]}, ${CELL_WORDS[state]}`}
+              {...cells.press({ kind: "cell", id: habit.id, date }, () => {
+                void toggleHabit(habit, date, planOn(habit, date).doses);
+              })}
+            >
+              {(state === "done" || state === "extra") && <Icon name="check" size={18} />}
+            </button>
+          </td>
+        );
+      })}
+      <td class="grid-total">
+        <Total list={[habit]} dates={dates} />
+      </td>
+    </tr>
+  );
+}
+
+/** Done of planned up to today, like the page chips. */
+function Total({ list, dates }: { list: Habit[]; dates: ISODate[] }) {
+  const past = dates.filter((d) => d <= today.value);
+  const { done, planned } = rangeScore(list, past, getEntry);
+  return (
+    <>
+      {done}/{planned}
+    </>
+  );
+}
+
+function ScoreRow({ list, dates }: { list: Habit[]; dates: ISODate[] }) {
+  const now = today.value;
+  const total = rangeScore(
+    list,
+    dates.filter((d) => d <= now),
+    getEntry,
+  );
+  return (
+    <tfoot>
+      <tr>
+        <th scope="row">Done %</th>
+        {dates.map((d) => {
+          const { percent } = rangeScore(list, d <= now ? [d] : [], getEntry);
+          return <td key={d}>{percent ?? ""}</td>;
+        })}
+        <td class="grid-total">{total.percent === null ? "" : `${total.percent}%`}</td>
+      </tr>
+    </tfoot>
+  );
+}

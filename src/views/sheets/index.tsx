@@ -1,9 +1,13 @@
 import { sheet } from "../../state/sheet";
 import { AddSheet } from "./AddSheet";
+import { CalendarSheet } from "./CalendarSheet";
+import { CellActions } from "./CellActions";
 import { HabitActions } from "./HabitActions";
 import { EditHabit, NewHabit } from "./HabitForm";
+import { NoteSheet } from "./NoteSheet";
 import { EditPage, NewPage, PageActions } from "./PageSheets";
 import { EditSection, NewSection, SectionActions } from "./SectionSheets";
+import { TodoSheet } from "./TodoSheet";
 
 /** Shows whichever sheet is open. One at a time, so each opens fresh. */
 export default function Sheets() {
@@ -19,6 +23,14 @@ export default function Sheets() {
       return <EditHabit key={s.id} id={s.id} focus={s.focus} />;
     case "habit":
       return <HabitActions key={s.id} id={s.id} date={s.date} />;
+    case "cell":
+      return <CellActions id={s.id} date={s.date} />;
+    case "calendar":
+      return <CalendarSheet scope={s.scope} periodKey={s.key} />;
+    case "note":
+      return <NoteSheet key={s.id ?? "new"} scope={s.scope} noteKey={s.key} id={s.id} />;
+    case "todo":
+      return <TodoSheet key={s.id} id={s.id} />;
     case "new-section":
       return <NewSection pageId={s.pageId} afterId={s.afterId} atHabitId={s.atHabitId} />;
     case "edit-section":

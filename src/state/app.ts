@@ -7,9 +7,11 @@ import {
   entryKey,
   type Habit,
   type ISODate,
+  type Note,
   type Page,
   type Section,
   type Settings,
+  type Todo,
 } from "../domain/types";
 import { showToast } from "../ui/toast";
 
@@ -21,12 +23,17 @@ export const pages = signal<Page[]>([]);
 export const sections = signal<Section[]>([]);
 export const habits = signal<Habit[]>([]);
 export const entries = signal<Map<string, Entry>>(new Map());
+export const notes = signal<Note[]>([]);
+export const todos = signal<Todo[]>([]);
 export const settings = signal<Settings>(DEFAULT_SETTINGS);
 export const meta = signal<Meta>({});
 /** The real today; refreshed when the app comes back to the foreground. */
 export const today = signal<ISODate>(todayISO());
 /** The page shown in Today; "all" shows every page. Defaults to the first page. */
 export const selectedPageId = signal<string | "all" | null>(null);
+
+/** The signals that hold plain lists, by store. Ticks are a map instead, for fast lookups. */
+const lists = { pages, sections, habits, notes, todos };
 
 const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
 
@@ -62,6 +69,14 @@ export const currentPageId = computed(() => {
   if (sel && list.some((p) => p.id === sel)) return sel;
   return list[0]?.id ?? null;
 });
+
+/** The pages to show from `from` on. An archived page still shows on the days it was in use. */
+export const pagesFrom = (from: ISODate) => {
+  const id = currentPageId.value;
+  return pages.value
+    .filter((p) => (id === "all" ? !p.archivedAt || from < p.archivedAt : p.id === id))
+    .sort(byOrder);
+};
 
 /** Where a new habit goes unless told otherwise: the page being shown, or the first one. */
 export const defaultSectionId = (end: "first" | "last" = "first"): string | null => {
@@ -111,6 +126,8 @@ async function reload(): Promise<void> {
     sections.value = snap.sections;
     habits.value = snap.habits;
     entries.value = new Map(snap.entries.map((e) => [entryKey(e.habitId, e.date), e]));
+    notes.value = snap.notes;
+    todos.value = snap.todos;
     settings.value = { ...DEFAULT_SETTINGS, ...snap.settings };
     meta.value = snap.meta;
   });
@@ -120,7 +137,6 @@ async function reload(): Promise<void> {
 
 /** Bring the signals in step with `ops`, exactly as the store will be. */
 function applyToMemory(ops: Op[]): void {
-  const lists = { pages, sections, habits };
   batch(() => {
     let nextEntries: Map<string, Entry> | null = null;
     for (const op of ops) {
@@ -130,7 +146,7 @@ function applyToMemory(ops: Op[]): void {
         nextEntries ??= new Map(entries.value);
         if (op.type === "put") nextEntries.set(entryKey(op.value.habitId, op.value.date), op.value);
         else nextEntries.delete(entryKey(...op.key));
-      } else if (op.store !== "notes") {
+      } else {
         const list = lists[op.store] as Signal<{ id: string }[]>;
         const id = op.type === "put" ? op.value.id : op.key;
         const at = list.value.findIndex((x) => x.id === id);
@@ -145,7 +161,6 @@ function applyToMemory(ops: Op[]): void {
 
 /** The operations that put back what `ops` is about to change. Call before applying them. */
 function inverse(ops: Op[]): Op[] {
-  const lists = { pages, sections, habits };
   const back = ops.flatMap((op): Op[] => {
     if (op.type === "settings" || op.type === "meta") {
       const old: Record<string, unknown> =
@@ -153,7 +168,6 @@ function inverse(ops: Op[]): Op[] {
       const patch = Object.fromEntries(Object.keys(op.patch).map((k) => [k, old[k]]));
       return [{ type: op.type, patch } as Op];
     }
-    if (op.store === "notes") return [];
     if (op.store === "entries") {
       const key: [string, string] = op.type === "put" ? [op.value.habitId, op.value.date] : op.key;
       const old = entries.value.get(entryKey(...key));

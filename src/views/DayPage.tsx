@@ -8,8 +8,8 @@ import type { Habit, ISODate, Page, Section } from "../domain/types";
 import { nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
 import { getEntry, habits, habitsBySection, sectionsByPage } from "../state/app";
 import { openMenu, openSheet } from "../state/sheet";
-import { announce } from "../ui/announce";
 import { Icon } from "../ui/Icon";
+import { Grip, MoreButton, moveByKeys } from "../ui/moving";
 import { dragging, type Sortable } from "../ui/sortable";
 
 /** Pages folded in the All view. Kept until the app closes. */
@@ -143,13 +143,9 @@ function DaySection(
             type="button"
             class="section-toggle"
             aria-expanded={!collapsed}
-            onKeyDown={(e) => {
-              const step = altArrow(e);
-              if (step)
-                void nudgeSection(section.id, step, (h) => isPlannedOn(h, date)).then((moved) =>
-                  settle(e, section.name, moved && step),
-                );
-            }}
+            onKeyDown={moveByKeys(section.name, (step) =>
+              nudgeSection(section.id, step, (h) => isPlannedOn(h, date)),
+            )}
             {...sortable.press(item, () => {
               void updateSection(section, { collapsed: !section.collapsed });
             })}
@@ -214,26 +210,25 @@ function NotToday({ list, ...rest }: DayProps & { list: Habit[]; open: boolean }
 function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
   const { habit, date, sortable, disabled } = props;
   const plan = planOn(habit, date);
-  const done = dayValue(getEntry(habit.id, date), plan) === 1;
+  const value = dayValue(getEntry(habit.id, date), plan);
+  const done = value === 1;
+  const skipped = value === null;
   const planned = isPlannedOn(habit, date);
-  const item = { kind: "habit", id: habit.id, fixed: !props.open } as const;
+  const item = { kind: "habit", id: habit.id, date, fixed: !props.open } as const;
   const when = planned ? "" : `, not planned (${daysLabel(plan.days)})`;
   return (
     <li class="habit-item" data-sort-source data-sort-habit={habit.id}>
       <Grip label={habit.name} fixed={item.fixed} {...sortable.grab(item)} />
       <button
         type="button"
+        data-row
         class={`habit-row c-${habit.color} ${done ? "is-done" : ""}`}
         aria-pressed={done}
         aria-disabled={disabled}
-        aria-label={`${habit.name}, ${formatLong(date)}, ${done ? "done" : "not done"}${when}`}
-        onKeyDown={(e) => {
-          const step = altArrow(e);
-          if (step)
-            void nudgeHabit(habit.id, step, (h) => isPlannedOn(h, date)).then((moved) =>
-              settle(e, habit.name, moved && step),
-            );
-        }}
+        aria-label={`${habit.name}, ${formatLong(date)}, ${done ? "done" : skipped ? "skipped" : "not done"}${when}`}
+        onKeyDown={moveByKeys(habit.name, (step) =>
+          nudgeHabit(habit.id, step, (h) => isPlannedOn(h, date)),
+        )}
         {...sortable.press(item, () => {
           if (!disabled) void toggleHabit(habit, date, plan.doses);
         })}
@@ -244,6 +239,7 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
         <span class="habit-name" dir="auto">
           {habit.name}
         </span>
+        {skipped && <span class="muted small">skipped</span>}
         <span class="tick" aria-hidden="true">
           {done && <Icon name="check" size={22} />}
         </span>
@@ -251,56 +247,4 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
       <MoreButton label={habit.name} onClick={() => openMenu(item, date)} />
     </li>
   );
-}
-
-// ---- moving with a mouse or a keyboard ------------------------------------------------------
-
-/** ⋮⋮: drags at once. Only shown with a mouse; the keyboard uses Alt+↑ and Alt+↓. */
-const Grip = ({
-  label,
-  fixed,
-  ...handlers
-}: {
-  label: string;
-  fixed: boolean;
-  onPointerDown: (e: PointerEvent) => void;
-}) =>
-  fixed ? (
-    <span class="grip" />
-  ) : (
-    <span class="grip" title={`Drag to move ${label}`} aria-hidden="true" {...handlers}>
-      <Icon name="grip" size={18} />
-    </span>
-  );
-
-const MoreButton = (props: { label: string; onClick: () => void }) => (
-  <button
-    type="button"
-    class="icon-btn more-btn"
-    aria-label={`More for ${props.label}`}
-    onClick={props.onClick}
-  >
-    <Icon name="more" size={20} />
-  </button>
-);
-
-function altArrow(e: KeyboardEvent): -1 | 1 | null {
-  if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return null;
-  e.preventDefault();
-  return e.key === "ArrowUp" ? -1 : 1;
-}
-
-/** Keep the keyboard on the row that moved: a new section means a new element. */
-function settle(e: KeyboardEvent, name: string, step: -1 | 1 | false) {
-  announce(step ? `${name} moved ${step === -1 ? "up" : "down"}` : `${name} cannot move further`);
-  const row = (e.target as HTMLElement).closest<HTMLElement>("[data-sort-source]");
-  const id = row?.dataset.sortHabit;
-  if (!id) return (e.target as HTMLElement).focus();
-  const again = document.querySelector<HTMLElement>(
-    `[data-sort-habit="${CSS.escape(id)}"] .habit-row`,
-  );
-  // Moved into a folded section: its header is the closest place left.
-  const sectionId = habits.value.find((h) => h.id === id)?.sectionId ?? "";
-  const header = `[data-sort-section="${CSS.escape(sectionId)}"] .section-toggle`;
-  (again ?? document.querySelector<HTMLElement>(header))?.focus();
 }
