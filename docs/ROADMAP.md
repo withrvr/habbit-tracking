@@ -54,7 +54,8 @@ stays on the device, and one file backs it all up.
 | 0.7.0 | Browser reminders and reports | done |
 | 0.8.0 | Print and share | done |
 | 0.9.0 | Polish and hardening | done |
-| 1.0.0 | Stable for daily use | — |
+| 0.10.0 | What daily use of 0.9.0 brings up | next |
+| 1.0.0 | Stable for daily use | on hold |
 
 ---
 
@@ -198,9 +199,20 @@ and long-name checks, performance pass, Lighthouse targets, README screenshots.
 
 **Done when:** every quality gate in ARCHITECTURE §11 passes. **Done** in 0.9.0.
 
+## 0.10.0: What daily use of 0.9.0 brings up
+
+The owner uses 0.9.0 every day on Android and Windows. Every problem, change or wish found
+there becomes an issue, and those issues are the scope of this version. More versions follow
+in the same way (0.11.0, 0.12.0, …) for as long as they are needed.
+
+**Done when:** every issue chosen for it is closed.
+
 ## 1.0.0: Stable for daily use
 
-Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
+On hold (#27) until the owner has used the app daily and is satisfied with it. No date, and no
+fixed number of versions before it.
+
+**Done when:** the owner says so, with no P0 or P1 issues open.
 
 ---
 
