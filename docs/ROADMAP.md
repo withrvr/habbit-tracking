@@ -196,7 +196,7 @@ a compare card shares to WhatsApp from Android.
 Accessibility pass, keyboard shortcuts, app-icon shortcuts, install UX, Devanagari
 and long-name checks, performance pass, Lighthouse targets, README screenshots.
 
-**Done when:** every quality gate in ARCHITECTURE §11 passes.
+**Done when:** every quality gate in ARCHITECTURE §11 passes. **Done** in 0.9.0.
 
 ## 1.0.0: Stable for daily use
 
