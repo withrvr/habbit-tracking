@@ -48,6 +48,9 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
   const showHeaders = sections.length > 1 || sections.some((s) => s.name !== GENERAL_SECTION);
   const active = (s: Section) =>
     (habitsBySection.value.get(s.id) ?? []).filter((h) => isActiveOn(h, date));
+  const plannedIn = (s: Section) => active(s).filter((h) => isPlannedOn(h, date));
+  const rests = (s: Section) =>
+    habitsBySection.value.get(s.id)?.some((h) => !h.archivedAt || isActiveOn(h, date)) === true;
   const everyone = sections.flatMap(active);
   const others = everyone.filter((h) => !isPlannedOn(h, date));
   const folded = showTitle && foldedPages.value.has(page.id);
@@ -79,22 +82,24 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
         <>
           <TwoColumns
             items={sections}
-            size={(s) => 1.5 + (habitsBySection.value.get(s.id)?.length ?? 0)}
+            size={(s) => {
+              const { length } = plannedIn(s);
+              // One that only rests today takes no room, also while a drag brings it out.
+              return length > 0 || !rests(s) ? 1.5 + length : 0;
+            }}
           >
             {(section) => {
-              const planned = active(section).filter((h) => isPlannedOn(h, date));
+              const planned = plannedIn(section);
               // Shown when it has something to do, or when it is empty and waiting for habits.
               // One that only rests today comes out while a habit is dragged, to drop into.
-              const rests = habitsBySection.value
-                .get(section.id)
-                ?.some((h) => !h.archivedAt || isActiveOn(h, date));
-              if (planned.length === 0 && (!open || (rests && !draggingHabit.value))) return null;
+              const resting = rests(section);
+              if (planned.length === 0 && (!open || (resting && !draggingHabit.value))) return null;
               return (
                 <DaySection
                   key={section.id}
                   section={section}
                   list={planned}
-                  rests={rests === true}
+                  rests={resting}
                   showHeader={showHeaders}
                   open={open}
                   date={date}

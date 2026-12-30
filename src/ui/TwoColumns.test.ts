@@ -10,5 +10,8 @@ it("cuts a list where both columns are closest in length", () => {
 
 it("leaves one thing, or nothing, in one column", () => {
   expect(halfAt([5])).toBe(1);
+  // The first takes no room: it must not get a column of its own.
+  expect(halfAt([0, 5])).toBe(2);
+  expect(halfAt([0, 5, 0, 5])).toBe(2);
   expect(halfAt([])).toBe(0);
 });

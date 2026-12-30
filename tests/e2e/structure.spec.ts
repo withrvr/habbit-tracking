@@ -623,3 +623,15 @@ test("Undo stays for both of two habits with the same name", async ({ page }) =>
   await page.getByRole("button", { name: "Undo" }).first().click();
   await expect(row(page, "Protein")).toHaveCount(2);
 });
+
+test("a section that only rests that day leaves no empty column", async ({ page }) => {
+  // The first section of the page has nothing to do on this Wednesday.
+  await openDemo(page, (data) => {
+    for (const h of data.habits)
+      if (h.sectionId === "morning") h.plan = h.plan.map((v) => ({ ...v, days: [6] }));
+  });
+  await expect(section(page, "Morning")).toHaveCount(0);
+  const first = await section(page, "Before office").boundingBox();
+  const next = await page.getByRole("region", { name: "Next" }).boundingBox();
+  expect(first?.x).toBe(next?.x);
+});

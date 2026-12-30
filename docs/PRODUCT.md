@@ -146,7 +146,8 @@ and at the top of a sheet while one is open.
 - Ticking today records the time (used for "on time" in Stats).
 - Swipe left or right anywhere but on the chips or a text field to change the day. On other days a
   **Back to today** button shows in the header.
-- On a wide screen, sections stand in two columns and to-dos beside notes.
+- On a wide screen, sections stand in two columns and to-dos beside notes. A section with nothing
+  to do that day takes no room.
 - **While the app was closed** lists the reminders that came in the meantime and are still to
   do, each with **Done**. It is gone once they are done, or with **Hide**.
 - Habits not scheduled on this weekday are hidden under **Not today**, where they
