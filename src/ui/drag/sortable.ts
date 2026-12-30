@@ -88,9 +88,17 @@ function pageSlots(root: HTMLElement): Slot[] {
 
 const SLOTS = { habit: habitSlots, section: sectionSlots, page: pageSlots, cell: () => [] };
 
-const holds = (el: Element | null, y: number) => {
+interface Point {
+  x: number;
+  y: number;
+}
+
+/** How far `x` is from the sides of a box: 0 inside it. */
+const beside = (box: DOMRect, x: number) => Math.max(box.left - x, x - box.right, 0);
+
+const holds = (el: Element | null, { x, y }: Point) => {
   const box = el?.getBoundingClientRect();
-  return box !== undefined && y >= box.top && y <= box.bottom;
+  return box !== undefined && beside(box, x) === 0 && y >= box.top && y <= box.bottom;
 };
 
 /**
@@ -101,13 +109,17 @@ function findTarget(
   root: HTMLElement,
   source: HTMLElement,
   item: SortItem,
-  y: number,
+  at: Point,
 ): DropTarget | null {
   const own = (item.kind === "section" && source.querySelector(".section-head")) || source;
-  if (holds(own, y) || all(root, "[data-sort-none]").some((el) => holds(el, y))) return null;
+  if (holds(own, at) || all(root, "[data-sort-none]").some((el) => holds(el, at))) return null;
+  // The column under the pointer first, then the closest place in it.
+  const slots = SLOTS[item.kind](root);
+  const nearest = Math.min(...slots.map((s) => beside(s.box, at.x)));
   let best: Slot | null = null;
-  for (const slot of SLOTS[item.kind](root)) {
-    if (!best || Math.abs(slot.y - y) < Math.abs(best.y - y)) best = slot;
+  for (const slot of slots) {
+    if (beside(slot.box, at.x) > nearest) continue;
+    if (!best || Math.abs(slot.y - at.y) < Math.abs(best.y - at.y)) best = slot;
   }
   if (!best) return null;
   return {
@@ -168,12 +180,13 @@ export function useSortable(options: Options) {
     const root = ref.current;
     const source = (e.currentTarget as HTMLElement).closest<HTMLElement>("[data-sort-source]");
     if (!source || (!root && latest.current.onDrop)) return;
-    const target = (y: number) =>
-      root && latest.current.onDrop ? findTarget(root, source, item, y) : null;
+    const target = () =>
+      root && latest.current.onDrop ? findTarget(root, source, item, pointer) : null;
     const start = { x: e.clientX, y: e.clientY };
     const id = e.pointerId;
     let phase: Phase = immediate ? "lifted" : "waiting";
-    let pointerY = start.y;
+    let pointer: Point = start;
+    let columns = false;
     let copy: HTMLElement | null = null;
     let frame = 0;
     swallowClick.current = false;
@@ -193,6 +206,8 @@ export function useSortable(options: Options) {
       swallowClick.current = true;
       window.getSelection()?.removeAllRanges();
       const box = source.getBoundingClientRect();
+      const lefts = SLOTS[item.kind](root ?? source).map((s) => Math.round(s.box.left));
+      columns = new Set(lefts).size > 1;
       copy = source.cloneNode(true) as HTMLElement;
       copy.classList.add("drag-copy");
       copy.setAttribute("aria-hidden", "true");
@@ -219,10 +234,11 @@ export function useSortable(options: Options) {
     };
 
     const tick = () => {
-      const by = edgeScroll(pointerY, window.innerHeight);
+      const by = edgeScroll(pointer.y, window.innerHeight);
       if (by) window.scrollBy(0, by);
-      if (copy) copy.style.transform = `translateY(${pointerY - start.y}px)`;
-      dragging.value = { item, target: target(pointerY) };
+      if (copy)
+        copy.style.transform = `translate(${columns ? pointer.x - start.x : 0}px, ${pointer.y - start.y}px)`;
+      dragging.value = { item, target: target() };
       frame = requestAnimationFrame(tick);
     };
 
@@ -239,7 +255,7 @@ export function useSortable(options: Options) {
       document.removeEventListener("touchmove", hold);
       cancel.current = null;
       if (outcome === "cancel") noTap.disarm();
-      const to = phase === "dragging" ? target(pointerY) : null;
+      const to = phase === "dragging" ? target() : null;
       document.body.style.paddingBottom = "";
       dragging.value = null;
       if (outcome === "cancel") return;
@@ -249,7 +265,7 @@ export function useSortable(options: Options) {
 
     const move = (m: PointerEvent) => {
       if (m.pointerId !== id) return;
-      pointerY = m.clientY;
+      pointer = { x: m.clientX, y: m.clientY };
       if (phase === "dragging") return;
       const moved = Math.hypot(m.clientX - start.x, m.clientY - start.y) > SLOP_PX;
       if (!moved) return;

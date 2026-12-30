@@ -8,10 +8,10 @@ import { toggleHabit } from "../../state/actions";
 import { canTick, settings, today } from "../../state/app";
 import { evening, morning } from "../../state/reports";
 import { DoseCount } from "../../ui/DoseCount";
-import { ProgressRing } from "../../ui/ProgressRing";
 import { SubPage } from "../../ui/SubPage";
 import { NotesCard } from "../notes/NotesCard";
 import { ChangeMark } from "../stats/ChangeMark";
+import { BigBar } from "../stats/Tiles";
 
 /** The morning brief and the end-of-day report as a screen (PRODUCT §15). */
 export default function Report({ kind, date }: { kind: "morning" | "eod"; date: ISODate }) {
@@ -30,29 +30,26 @@ const clock = (at: number) => clockText(toTime(at), settings.value.clock);
 function Result(props: { label: string; day: ReturnType<typeof evening>["today"] }) {
   const { score, change, than } = props.day;
   return (
-    <section class="card summary" aria-label={props.label}>
-      <ProgressRing percent={score.percent} />
-      <div>
-        <strong class="summary-big">
-          {score.percent === null ? "Nothing planned" : `${score.done}/${score.planned} done`}
+    <section class="big-bars" aria-label={props.label}>
+      <BigBar percent={score.percent}>
+        <strong>
+          {props.label}:{" "}
+          {score.percent === null ? "nothing planned" : `${score.done} of ${score.planned} done`}
         </strong>
-        <small class="muted">
-          {props.label}
-          {change.way !== "none" && (
-            <>
-              {" · "}
-              <ChangeMark change={change} pp short /> vs {than}
-            </>
-          )}
-        </small>
-      </div>
+        {change.way !== "none" && (
+          <>
+            {" · "}
+            <ChangeMark change={change} pp short /> vs {than}
+          </>
+        )}
+      </BigBar>
     </section>
   );
 }
 
 const Card = (props: { title: string; empty?: string; lines: preact.ComponentChildren[] }) =>
   props.lines.length === 0 && !props.empty ? null : (
-    <section class="card menu-card" aria-label={props.title}>
+    <section class="block" aria-label={props.title}>
       <h2>{props.title}</h2>
       {props.lines.length === 0 ? (
         <p class="muted">{props.empty}</p>
@@ -73,7 +70,7 @@ function Morning({ date }: { date: ISODate }) {
   const m = morning(date);
   return (
     <>
-      <section class="card menu-card" aria-label="Today">
+      <section class="block" aria-label="Today">
         <h2>
           {m.planned.length === 0
             ? "Nothing is planned"

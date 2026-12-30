@@ -8,6 +8,7 @@ import { timeLabel } from "../../domain/times";
 import type { Template } from "../../domain/types";
 import { applyTemplate, deleteTemplate } from "../../state/actions";
 import { settings } from "../../state/app";
+import { Icon } from "../../ui/Icon";
 import { Sheet } from "../../ui/Sheet";
 import { showToast } from "../../ui/toast";
 
@@ -54,9 +55,7 @@ const Items = ({ list, onOpen }: { list: Template[]; onOpen: (t: Template) => vo
                 {t.description}
               </small>
             </span>
-            <span class="chev" aria-hidden="true">
-              ›
-            </span>
+            <Icon name="right" size={18} />
           </button>
         </li>
       );

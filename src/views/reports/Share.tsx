@@ -2,18 +2,19 @@ import "../../styles/charts.css";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { canShare, download, share } from "../../app/files";
 import { back, go, type ShareCard, summaryHash } from "../../app/router";
-import { effectiveTheme } from "../../app/theme";
+import { effectiveTheme, paletteOf } from "../../app/theme";
 import type { Pick } from "../../domain/analysis";
+import type { ThemeName } from "../../domain/colors";
 import { meta, updateMeta } from "../../state/app";
 import { type Card, cardText, compareCard, streakCard, summaryCard } from "../../state/cards";
-import { CARD, type CardTheme, drawCard } from "../../ui/drawCard";
+import { CARD, CARD_FONT, drawCard } from "../../ui/drawCard";
 import { Icon } from "../../ui/Icon";
 import { showToast } from "../../ui/toast";
 import { picksLabel, RangeBar, rangeOr, ScopeButton } from "../stats/Filters";
 
 /** A picture of a month, a comparison or a streak, to keep or to send (PRODUCT §18). */
 export default function Share({ card: what, picks }: { card: ShareCard; picks: Pick[] }) {
-  const [theme, setTheme] = useState<CardTheme>(effectiveTheme.value);
+  const [theme, setTheme] = useState<ThemeName>(effectiveTheme.value);
   // Kept: whoever switched the names off once never sends them by mistake.
   const habitNames = !meta.value.hideNames;
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -25,12 +26,21 @@ export default function Share({ card: what, picks }: { card: ShareCard; picks: P
       : what.kind === "compare"
         ? compareCard(what.a, what.b, what.sameDays, options)
         : streakCard(what.id, habitNames);
+  const colors = paletteOf(theme);
   // Drawn again only when something on it changed.
   const content = JSON.stringify(card);
   useEffect(() => {
-    const ctx = canvas.current?.getContext("2d");
-    if (ctx && card) drawCard(ctx, card, theme);
-  }, [content, theme]);
+    let current = true;
+    const draw = () => {
+      const ctx = canvas.current?.getContext("2d");
+      if (current && ctx && card) drawCard(ctx, card, colors);
+    };
+    // The font is there already, except for a sign that no screen has shown yet.
+    void document.fonts.load(CARD_FONT, content).then(draw, draw);
+    return () => {
+      current = false;
+    };
+  }, [content, JSON.stringify(colors)]);
 
   return (
     <div class="stats-view">
@@ -57,7 +67,7 @@ export default function Share({ card: what, picks }: { card: ShareCard; picks: P
         </p>
       ) : (
         <>
-          <section class="card menu-card share-options" aria-label="The picture">
+          <section class="block share-options" aria-label="The picture">
             <label class="switch-line">
               <span>
                 Names of habits
@@ -74,7 +84,7 @@ export default function Share({ card: what, picks }: { card: ShareCard; picks: P
               />
             </label>
             <label class="switch-line">
-              <span>Dark</span>
+              <span>Dark picture</span>
               <input
                 type="checkbox"
                 role="switch"

@@ -70,7 +70,7 @@ export default function Print(props: PrintOptions) {
   return (
     <SubPage title="Print a sheet">
       <style>{`@page { size: A4 ${scope === "month" ? "landscape" : "portrait"}; margin: 10mm }`}</style>
-      <section class="card menu-card print-options" aria-label="What to print">
+      <section class="block print-options" aria-label="What to print">
         <div class="range-bar">
           <button
             type="button"

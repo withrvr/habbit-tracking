@@ -1,8 +1,17 @@
+import "../../styles/grid.css";
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
 import { dayHash, type GridScope, periodHash, printHash, summaryHash } from "../../app/router";
 import { CELL_WORDS, cellState } from "../../domain/cells";
-import { formatLong, periodDates, periodLabel, periodOf, weekday } from "../../domain/dates";
+import {
+  formatLong,
+  periodDates,
+  periodLabel,
+  periodOf,
+  relativePeriod,
+  shiftPeriod,
+  weekday,
+} from "../../domain/dates";
 import { GENERAL_SECTION } from "../../domain/factory";
 import { doneOver, targetOver } from "../../domain/goals";
 import { isActiveOn } from "../../domain/plan";
@@ -27,13 +36,13 @@ import { DropLine } from "../../ui/drag/DropLine";
 import { Grip, MoreButton, moveByKeys } from "../../ui/drag/moving";
 import { type Sortable, useSortable } from "../../ui/drag/sortable";
 import { Icon } from "../../ui/Icon";
-import { PeriodHeader } from "../../ui/PeriodHeader";
-import { ProgressRing } from "../../ui/ProgressRing";
+import { BackToNow, PeriodHeader } from "../../ui/PeriodHeader";
 import { StreakBadge } from "../../ui/StreakBadge";
 import { NotesCard } from "../notes/NotesCard";
 import { ScoreChart } from "../stats/charts";
-import { Onboarding } from "../today/Onboarding";
+import Onboarding from "../today/Onboarding";
 import { PageChips } from "../today/PageChips";
+import { MonthDays, WeekDays } from "./Days";
 
 /** Tracked on at least one of the days. */
 const inPeriod = (dates: readonly ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));
@@ -63,7 +72,10 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   });
   const parts: GridParts = { dates, labels: dates.map((d) => formatLong(d)), names, cells };
   const total = score(habits.value, past);
-  const last = dates.at(-1) ?? now;
+  const before = score(
+    habits.value,
+    periodDates(scope, shiftPeriod(scope, key, -1)).filter((d) => d <= now),
+  ).percent;
   const shown = pagesFrom(dates[0] ?? now);
   if (activePages.value.length === 0 && shown.length === 0)
     return <Onboarding period={{ scope, periodKey: key }} />;
@@ -72,7 +84,16 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
 
   return (
     <div class={`grid-view is-${scope}`}>
-      <PeriodHeader scope={scope} periodKey={key} />
+      <PeriodHeader
+        scope={scope}
+        periodKey={key}
+        title={
+          total.percent === null
+            ? undefined
+            : `${total.percent}% ${relativePeriod(scope, key, now)?.toLowerCase() ?? `that ${scope}`}`
+        }
+        sub={before !== null && ` · ${before}% before`}
+      />
       <div class="grid-tools">
         <div class="segmented scope-switch">
           {(["week", "month"] as const).map((s) => (
@@ -86,6 +107,7 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
             </a>
           ))}
         </div>
+        <BackToNow scope={scope} periodKey={key} />
         <a
           class="icon-btn"
           aria-label="Print"
@@ -103,19 +125,19 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
           <Icon name="share" />
         </a>
       </div>
-      <section class="card summary" aria-label="Progress">
-        <ProgressRing percent={total.percent} />
-        <div>
-          <strong class="summary-big">
-            {total.done}/{total.planned} done
-          </strong>
-          <small class="muted">
-            {last > now && past.length > 0 ? "So far, all pages" : "All pages"}
-            {total.bonus > 0 && ` · +${total.bonus} extra`}
-          </small>
-        </div>
+      {scope === "week" ? (
+        <WeekDays dates={dates} noted={noted} />
+      ) : (
+        <MonthDays dates={dates} noted={noted} />
+      )}
+      <section class="grid-sum" aria-label="Progress">
+        <h2>Habits</h2>
+        <p class="muted">
+          {total.done} of {total.planned} done
+          {total.bonus > 0 && ` · +${total.bonus} extra`}
+        </p>
       </section>
-      <PageChips dates={past} addTo={now} />
+      <PageChips dates={past} />
       <div ref={names.ref}>
         <GridTable focus={dates.includes(now) ? now : null} scrollKey={`${scope}${key}`}>
           <thead>
@@ -157,7 +179,7 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
           {shown.map((page) => (
             <PageRows key={page.id} page={page} showTitle={pageId === "all"} {...parts} />
           ))}
-          <ScoreRow list={inView} dates={dates} />
+          {scope === "month" && <ScoreRow list={inView} dates={dates} />}
         </GridTable>
       </div>
       <DropLine />
@@ -188,7 +210,7 @@ function GridTable(props: {
   }, [props.scrollKey]);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: keys move between the buttons inside.
-    <div class="card grid-scroll" ref={ref} onKeyDown={walk}>
+    <div class="grid-scroll" ref={ref} onKeyDown={walk}>
       <table class="grid">{props.children}</table>
     </div>
   );
@@ -376,7 +398,7 @@ function HabitCells(props: GridParts & { habit: Habit; open: boolean }) {
                 void toggleHabit(habit, date);
               })}
             >
-              {(state === "done" || state === "extra") && <Icon name="check" size={18} />}
+              {(state === "done" || state === "extra") && <Icon name="check" size={14} />}
             </button>
           </td>
         );

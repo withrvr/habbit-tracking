@@ -1,7 +1,6 @@
 import type { SettingField } from "../../domain/settings";
-import type { HabitColor, Settings } from "../../domain/types";
+import type { Settings } from "../../domain/types";
 import { saveSettings, settings } from "../../state/app";
-import { ColorField } from "./fields";
 import { Choices } from "./planFields";
 
 /** Settings, drawn from what `domain/settings.ts` says about them. Every change is saved at once. */
@@ -68,8 +67,8 @@ function Field(props: {
         />
       </div>
     );
-  if (f.kind === "color")
-    return <ColorField legend={f.label} value={value as HabitColor} onChange={set} />;
+  // Colours have a place of their own (views/menu/Colors.tsx).
+  if (f.kind === "color") return null;
   const options = f.options as readonly (readonly [string | number, string])[];
   if (options.length > 4)
     return (

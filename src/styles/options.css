@@ -1,0 +1,100 @@
+/* What Settings → Appearance changes, as attributes on <html> (app/theme.ts). */
+
+[data-density="compact"] :is(.habit-row, .todo-tick) {
+  min-height: 46px;
+  padding-block: var(--s1);
+}
+
+/* A name of two lines still makes its row taller. */
+[data-density="compact"] .grid-habit {
+  min-height: 38px;
+}
+
+[data-cells="square"] :is(.tick, .cell-box, .todo-box) {
+  border-radius: 8px;
+}
+
+[data-emoji="off"] .habit-emoji {
+  display: none;
+}
+
+[data-weekend="on"] :is(.cell, .grid-day).is-weekend {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+/* Windows high contrast takes every background away, and the state of these is a background. */
+@media (forced-colors: active) {
+  .tick,
+  .todo-box,
+  .cell-box,
+  .cal-day i,
+  .fill,
+  [role="switch"] {
+    --bg: Canvas;
+    --soft: Canvas;
+    --line: GrayText;
+    --off: Canvas;
+    --edge: CanvasText;
+    --muted: CanvasText;
+    --text: CanvasText;
+    --hc: Highlight;
+    --on-hc: HighlightText;
+    --accent: Highlight;
+    --on-accent: HighlightText;
+    --strong: Highlight;
+    --knob: CanvasText;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+  .fill,
+  .cell-box,
+  [role="switch"] {
+    border: 1px solid CanvasText;
+  }
+  .fill a,
+  .fill button {
+    color: inherit;
+    forced-color-adjust: none;
+  }
+  .is-done :is(.tick, .todo-box),
+  .is-done > .cell-box {
+    color: HighlightText;
+  }
+  .is-future > .cell-box {
+    border-color: GrayText;
+    box-shadow: none;
+  }
+  [role="switch"]:checked {
+    --knob: HighlightText;
+  }
+  .tabbar {
+    border: 1px solid CanvasText;
+  }
+  .panel .tabbar {
+    border: 0;
+  }
+  .panel .tabbar a.is-on {
+    border: 2px solid currentColor;
+    border-radius: var(--r-s);
+  }
+  :not(.panel *) > a.is-on,
+  .segmented .is-on,
+  .weekdays button.is-on,
+  .cal-week.is-on,
+  .cal-day.is-on span,
+  .is-today .grid-date,
+  .drop-line,
+  .chip.is-on {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  /* These are colours, and nothing else. */
+  .swatch,
+  .key,
+  .key-box,
+  .heat-key,
+  .preview {
+    forced-color-adjust: none;
+  }
+}

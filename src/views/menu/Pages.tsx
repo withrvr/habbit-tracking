@@ -25,7 +25,7 @@ export default function Pages() {
       <p class="hint">
         Today opens on the first page. Drag to change the order; tap a page to edit it.
       </p>
-      <div class="card page-list" ref={sortable.ref}>
+      <div class="page-list" ref={sortable.ref}>
         <ul class="habit-list">
           {activePages.value.map((p) => {
             const parts = sectionsIn(sections.value, p.id);
@@ -44,12 +44,14 @@ export default function Pages() {
                   <span class="habit-emoji" aria-hidden="true">
                     {p.emoji}
                   </span>
-                  <span class="habit-name" dir="auto">
-                    {p.name}
-                  </span>
-                  <span class="muted small">
-                    {count} habit{count === 1 ? "" : "s"}
-                    {parts.length > 1 && ` · ${parts.length} sections`}
+                  <span class="habit-text">
+                    <span class="habit-name" dir="auto">
+                      {p.name}
+                    </span>
+                    <span class="habit-facts">
+                      {count} habit{count === 1 ? "" : "s"}
+                      {parts.length > 1 && ` · ${parts.length} sections`}
+                    </span>
                   </span>
                   <Icon name="right" size={18} />
                 </button>
@@ -78,7 +80,7 @@ export default function Pages() {
           Nothing archived. Archiving hides a habit or page from that day on and keeps its history.
         </p>
       ) : (
-        <ul class="card plain-list archived">
+        <ul class="plain-list archived">
           {archivedPages.map((p) => (
             <li key={p.id}>
               <span dir="auto">

@@ -1,9 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
-import { demoData } from "../../scripts/demo-data.ts";
-import { chip, hold, NOW, openAt, openDemo, row, TODAY } from "./helpers.ts";
-
-const summary = (page: Page) => page.getByRole("region", { name: "Progress" });
+import { chip, hold, openAt, openDemo, row, summary, TODAY } from "./helpers.ts";
 
 /** Presses a button that saves a file, and returns the file. */
 async function saved(page: Page, press: () => Promise<void>) {
@@ -167,22 +164,35 @@ test("a page becomes a template, and a file for someone else", async ({ page }) 
   await expect(row(page, "Metformin")).toHaveAccessibleName(/08:00, 20:00/);
 });
 
+/** The colours on the page now, as the styles see them. */
+const colors = (page: Page) =>
+  page.evaluate(() => {
+    const css = getComputedStyle(document.documentElement);
+    return [css.getPropertyValue("--accent"), css.getPropertyValue("--bg")];
+  });
+const theme = (page: Page, name: "In light" | "In dark") => page.getByRole("region", { name });
+
 test("settings only: another device looks the same and keeps its habits", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/settings");
-  await button(page, "Simple").click();
+  await theme(page, "In light").getByRole("button", { name: "Teal" }).click();
+  await theme(page, "In dark").getByRole("button", { name: "Night" }).click();
+  await button(page, "Dark").click();
   await page.goto("./#/backup");
   const file = await saved(page, () => button(page, "Settings only").click());
   await page.goto("./#/settings");
   await button(page, "Reset settings…").click();
   await button(page, "Reset settings").click();
-  await expect(page.locator("html")).toHaveAttribute("data-look", "soft");
+  await expect.poll(() => colors(page)).toEqual(["#ffd23f", "#ffffff"]);
   await page.goto("./#/backup");
   await choose(page, file.text);
   await button(page, "Use these settings").click();
-  await expect(page.locator("html")).toHaveAttribute("data-look", "simple");
-  // Its accent is a setting of its own.
-  await expect(page.locator("html")).toHaveAttribute("data-accent", "indigo");
+  await expect.poll(() => colors(page)).toEqual(["#ffd23f", "#11151f"]);
+  await page.goto("./#/settings");
+  await button(page, "Light").click();
+  await expect.poll(() => colors(page)).toEqual(["#56d3c4", "#ffffff"]);
+  await page.goto("./#/today");
+  await expect(row(page, "Wake")).toBeVisible();
 });
 
 test("settings from another device leave your templates and parts of the day alone", async ({
@@ -347,6 +357,9 @@ test("a new habit starts with the defaults from Settings", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/settings");
   const card = page.getByRole("region", { name: "New habits" });
+  // One colour for everything, until each habit may have its own.
+  await expect(card.getByRole("button", { name: "pink" })).toHaveCount(0);
+  await page.getByText("A colour for each habit").click();
   await card.getByLabel(/Emoji/).fill("⭐");
   await card.getByRole("button", { name: "Weekdays" }).click();
   await card.getByRole("button", { name: "pink" }).click();
@@ -384,7 +397,7 @@ test("without the question, a deleted habit still comes back with Undo", async (
   await expect(row(page, "Wake")).toHaveCount(0);
   await button(page, "Undo").click();
   await expect(row(page, "Wake")).toBeVisible();
-  await expect(summary(page)).toContainText("0/9 done");
+  await expect(summary(page)).toContainText("0 of 9 done");
 });
 
 test("a browser without automatic backup is reminded after two weeks", async ({ page }) => {
@@ -407,24 +420,22 @@ test("looks: every appearance setting changes the screen and survives a reload",
   page,
 }) => {
   await openDemo(page);
-  const html = page.locator("html");
   const look = (el: string, property: string) =>
     page
       .locator(el)
       .first()
       .evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), property);
   const height = await look(".habit-row", "height");
+  expect(await look(".tick", "border-radius")).toBe("15px");
   await page.goto("./#/settings");
   const card = page.getByRole("region", { name: "Appearance" });
-  for (const name of ["Simple", "Compact", "Round", "teal"])
-    await button(page, name).first().click();
+  for (const name of ["Compact", "Square"]) await card.getByRole("button", { name }).click();
   await card.getByText("Show the emoji of habits").click();
   await card.getByText("Shade weekends in the grid").click();
   await page.reload();
   await page.goto("./#/today");
-  await expect(html).toHaveAttribute("data-look", "simple");
-  await expect(html).toHaveAttribute("data-accent", "teal");
-  expect(await look(".tick", "border-radius")).toBe("50%");
+  await row(page, "Wake").waitFor();
+  expect(Number.parseFloat(await look(".tick", "border-radius"))).toBeLessThan(10);
   expect(await look(".habit-emoji", "display")).toBe("none");
   expect(Number.parseFloat(await look(".habit-row", "height"))).toBeLessThan(
     Number.parseFloat(height),
@@ -436,53 +447,76 @@ test("looks: every appearance setting changes the screen and survives a reload",
   );
 });
 
-test("text is readable in every accent, look and theme", async ({ page, isMobile }) => {
-  test.skip(isMobile, "the colours are the same on every device");
-  await openAt(page, NOW);
-  const data = demoData(TODAY);
-  expect(data.habits.length).toBeGreaterThan(0);
-  const poor = await page.evaluate(() => {
-    const canvas = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-    if (!canvas) throw new Error("no canvas");
-    const root = document.documentElement;
-    const probe = document.body.appendChild(document.createElement("i"));
-    const light = (name: string) => {
-      probe.style.color = `var(${name})`;
-      canvas.fillStyle = getComputedStyle(probe).color;
-      canvas.fillRect(0, 0, 1, 1);
-      const [r = 0, g = 0, b = 0] = [...canvas.getImageData(0, 0, 1, 1).data].map((v) => {
-        const c = v / 255;
-        return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-      });
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    };
-    const contrast = (a: string, b: string) => {
-      const [x = 0, y = 0] = [light(a), light(b)].sort((p, q) => q - p);
-      return (x + 0.05) / (y + 0.05);
-    };
-    const pairs = [
-      ["--on-accent", "--accent"],
-      ["--accent-text", "--card"],
-      ["--accent-text", "--bg"],
-      ["--accent-text", "--accent-soft"],
-      ["--text", "--bg"],
-      ["--muted", "--bg"],
-      ["--muted", "--card"],
-      ["--danger", "--card"],
-    ] as const;
-    const bad: string[] = [];
-    for (const theme of ["light", "dark"])
-      for (const look of ["soft", "simple"])
-        for (const accent of "green blue purple pink teal orange red indigo amber cyan".split(
-          " ",
-        )) {
-          Object.assign(root.dataset, { theme, look, accent });
-          for (const [a, b] of pairs) {
-            const c = contrast(a, b);
-            if (c < 4.5) bad.push(`${theme} ${look} ${accent}: ${a} on ${b} ${c.toFixed(2)}`);
-          }
-        }
-    return bad;
+test("light and dark have their own colours, seen before they are saved", async ({ page }) => {
+  await openDemo(page);
+  await expect.poll(() => colors(page)).toEqual(["#ffd23f", "#ffffff"]);
+  await page.goto("./#/settings");
+  const [light, dark] = [theme(page, "In light"), theme(page, "In dark")];
+  const shown = (of: typeof light) =>
+    of
+      .locator(".preview")
+      .evaluate((el) =>
+        ["--accent", "--bg"].map((name) => getComputedStyle(el).getPropertyValue(name)),
+      );
+  await expect(light.getByRole("button", { name: "Yellow" })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(light.getByRole("button", { name: /^Back to/ })).toHaveCount(0);
+
+  await light.getByRole("button", { name: "Blue" }).click();
+  await light.getByRole("button", { name: "Cream" }).click();
+  await expect.poll(() => colors(page)).toEqual(["#7fb5ff", "#faf6ee"]);
+  // The other theme keeps its own.
+  expect(await shown(light)).toEqual(["#7fb5ff", "#faf6ee"]);
+  expect(await shown(dark)).toEqual(["#ffd23f", "#141414"]);
+
+  // Any colour at all: the example follows the picker, the app waits until it closes.
+  const picker = dark.getByLabel("Any other colour", { exact: true });
+  await picker.evaluate((el: HTMLInputElement) => {
+    el.value = "#00aa55";
+    el.dispatchEvent(new Event("input", { bubbles: true }));
   });
-  expect(poor).toEqual([]);
+  await expect.poll(() => shown(dark)).toEqual(["#00aa55", "#141414"]);
+  await button(page, "Dark").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  expect(await colors(page)).toEqual(["#ffd23f", "#141414"]);
+  await picker.fill("#00aa55");
+  await expect.poll(() => colors(page)).toEqual(["#00aa55", "#141414"]);
+
+  await page.reload();
+  await expect.poll(() => colors(page)).toEqual(["#00aa55", "#141414"]);
+  await button(page, "Light").click();
+  await expect.poll(() => colors(page)).toEqual(["#7fb5ff", "#faf6ee"]);
+
+  // Back to how it came, for one of them only.
+  await light.getByRole("button", { name: "Back to yellow on white" }).click();
+  await expect.poll(() => colors(page)).toEqual(["#ffd23f", "#ffffff"]);
+  expect(await shown(dark)).toEqual(["#00aa55", "#141414"]);
+});
+
+test("a colour that would hide the words or the ticks is said to be one", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/settings");
+  const light = theme(page, "In light");
+  await light.getByLabel("Any other background").fill("#333333");
+  await expect(light).toContainText("The background is made a little lighter");
+  const [, bg = ""] = await colors(page);
+  expect(Number.parseInt(bg.slice(1, 3), 16)).toBeGreaterThan(0xa0);
+  await light.getByRole("button", { name: "White", exact: true }).click();
+  await light.getByLabel("Any other colour", { exact: true }).fill("#f0f0ee");
+  await expect(light).toContainText("This colour is close to the background");
+});
+
+test("a habit's own colour is only used when that is switched on", async ({ page }) => {
+  await openDemo(page);
+  const tick = () =>
+    row(page, "Wake")
+      .locator(".tick")
+      .evaluate((el) => getComputedStyle(el).getPropertyValue("--hc"));
+  const accent = await tick();
+  await page.goto("./#/settings");
+  await page.getByText("A colour for each habit").click();
+  await page.goto("./#/today");
+  await expect.poll(tick).not.toBe(accent);
 });

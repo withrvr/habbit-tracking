@@ -1,0 +1,109 @@
+/* A block that fills with the accent colour (ui/Fill.tsx), and the number of the day on it. */
+
+.fill {
+  position: relative;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.fill-over {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--accent);
+  color: var(--on-accent);
+  clip-path: inset(calc(100% - var(--fill)) 0 0 0);
+  transition: clip-path 0.5s var(--ease);
+  pointer-events: none;
+}
+
+.is-across > .fill-over {
+  clip-path: inset(0 calc(100% - var(--fill)) 0 0);
+}
+
+.fill-over .icon-btn {
+  color: inherit;
+}
+
+.fill-over .add-btn {
+  background: var(--on-accent);
+  color: var(--accent);
+}
+
+/* The one with the focus comes to the front, whole. */
+.fill-in :focus-visible {
+  position: relative;
+  z-index: 2;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.panel .theme-btn:focus-visible {
+  position: absolute;
+}
+
+.score p {
+  margin: 0;
+}
+
+.score .score-number {
+  margin-left: -0.04em;
+  font-size: 180px;
+  font-weight: 700;
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.score-number small {
+  font-size: 80px;
+  letter-spacing: 0;
+}
+
+/* 100% on a small phone. */
+@media (max-width: 399.98px) {
+  .score .score-number {
+    font-size: 40vw;
+  }
+
+  .score-number small {
+    font-size: 17vw;
+  }
+}
+
+@media (min-width: 700px) {
+  .score .score-number {
+    font-size: 260px;
+  }
+
+  .score-number small {
+    font-size: 110px;
+  }
+}
+
+.panel .score-number {
+  font-size: 150px;
+}
+
+.panel .score-number small {
+  font-size: 64px;
+}
+
+.score .score-words {
+  display: grid;
+  align-content: center;
+  /* Two lines, also when there is one: the number does not jump. */
+  min-height: 3rem;
+  margin-top: 18px;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+}
+
+.score-words strong {
+  font-weight: 600;
+}
+
+.score-words span {
+  font-size: 0.9375rem;
+}

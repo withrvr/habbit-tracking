@@ -2,7 +2,7 @@ import { computed } from "@preact/signals";
 import { addDays } from "../domain/dates";
 import { goalProgress, isNeededOn } from "../domain/goals";
 import { isPlannedOn, planOn } from "../domain/plan";
-import { type Timing, timing } from "../domain/times";
+import { startOf, type Timing, timing } from "../domain/times";
 import type { Habit, ISODate } from "../domain/types";
 import { getEntry, habitsInOrder, minutes, settings, today } from "./app";
 
@@ -45,4 +45,33 @@ export const waiting = computed(() => {
   return due.length > 0
     ? { timing: "due" as const, list: due }
     : { timing: "overdue" as const, list: on(today.value, "overdue") };
+});
+
+export type NextUp =
+  | { habit: Habit; date: ISODate; when: "due" | "overdue" | "later"; waiting: number }
+  | "done"
+  | null;
+
+/**
+ * The one habit to do next: what waits right now, then what comes later today by its time, then
+ * what has no time. "done" when nothing is left, and null when nothing was planned.
+ */
+export const nextUp = computed((): NextUp => {
+  const { list, timing: when } = waiting.value;
+  const first = list[0];
+  if (first) return { ...first, when, waiting: list.length };
+  const date = today.value;
+  const planned = habitsInOrder.value.filter((h) => isPlannedOn(h, date));
+  const open = planned.flatMap((habit) => {
+    const plan = planOn(habit, date);
+    const entry = getEntry(habit.id, date);
+    const goal = goalProgress(habit, date, getEntry);
+    if (entry?.skipped || (entry?.count ?? 0) >= plan.doses) return [];
+    if (goal && goal.done >= goal.target) return [];
+    const at = startOf(plan, entry?.count ?? 0, settings.value) ?? Number.POSITIVE_INFINITY;
+    return [{ habit, at }];
+  });
+  const [next] = open.toSorted((a, b) => (a.at === b.at ? 0 : a.at - b.at));
+  if (next) return { habit: next.habit, date, when: "later", waiting: 1 };
+  return planned.length > 0 ? "done" : null;
 });

@@ -48,7 +48,7 @@ test("the month as a picture has the numbers of Stats, and is saved as a PNG", a
   await expect(picture(page)).toHaveAttribute("aria-label", /80%, 14 of 17 done/);
   await expect
     .poll(() => texts(page))
-    .toEqual(expect.arrayContaining(["80%", "14 of 17", "4 of 7"]));
+    .toEqual(expect.arrayContaining(["80%", "14 of 17 done", "4 of 7"]));
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save" }).click();
   const file = await saved;
@@ -172,6 +172,7 @@ test("nothing runs off the picture, however long the names", async ({ page }) =>
     for (const p of data.pages) p.name = "Averylongpagenamewithoutanyspaces".repeat(3);
   });
   await watch(page);
+  // The margin is 72. A large number starts a little before it, so that its ink stands on it.
   for (const hash of [
     "share/summary/month",
     "share/summary/year?show=p.daily",
@@ -186,7 +187,7 @@ test("nothing runs off the picture, however long the names", async ({ page }) =>
     const list = await written(page);
     expect(list.length, hash).toBeGreaterThan(8);
     for (const w of list) {
-      expect(w.left, `${hash} ${w.text}`).toBeGreaterThanOrEqual(72);
+      expect(w.left, `${hash} ${w.text}`).toBeGreaterThanOrEqual(52);
       expect(w.right, `${hash} ${w.text}`).toBeLessThanOrEqual(1080 - 72);
       expect(w.y, `${hash} ${w.text}`).toBeLessThan(1920 - 72);
     }

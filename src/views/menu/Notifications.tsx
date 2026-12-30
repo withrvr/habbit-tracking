@@ -47,7 +47,7 @@ export default function Notifications() {
   }, []);
   return (
     <SubPage title="Notifications">
-      <section class="card menu-card" aria-label="Permission">
+      <section class="block" aria-label="Permission">
         <h2>On this device</h2>
         <p class="muted">{STATE[permission.value]}</p>
         {permission.value === "default" && (
@@ -63,7 +63,7 @@ export default function Notifications() {
         <Next />
       </section>
 
-      <section class="card menu-card settings" aria-label="What reminds">
+      <section class="block settings" aria-label="What reminds">
         <Fields
           fields={FIELDS}
           // Asked when a reminder is switched on, never before.
@@ -74,7 +74,7 @@ export default function Notifications() {
       </section>
 
       {settings.value.habitReminders && (
-        <section class="card menu-card settings" aria-label="Which habits">
+        <section class="block settings" aria-label="Which habits">
           <h2>Which habits</h2>
           {activePages.value.map((p) => (
             <PageReminders key={p.id} page={p} />
@@ -82,7 +82,7 @@ export default function Notifications() {
         </section>
       )}
 
-      <section class="card menu-card" aria-label="Tips">
+      <section class="block" aria-label="Tips">
         <h2>So that they arrive</h2>
         <ul class="tips muted">
           <li>

@@ -1,8 +1,9 @@
 import "../../styles/charts.css";
+import { useState } from "preact/hooks";
 import { compareHash, dayHash, go, habitHash, statsHash, summaryHash } from "../../app/router";
 import { type Change, change, inScope, type Pick } from "../../domain/analysis";
 import { addDays, later } from "../../domain/dates";
-import { datesIn, type RangeKey, shiftRange } from "../../domain/ranges";
+import { type DateRange, datesIn, type RangeKey, shiftRange } from "../../domain/ranges";
 import type { Streak } from "../../domain/streaks";
 import type { Habit, ISODate, Page } from "../../domain/types";
 import { habits, pages, sectionsByPage, today } from "../../state/app";
@@ -12,11 +13,11 @@ import { Bars } from "../../ui/charts/Bars";
 import { ChartCard } from "../../ui/charts/ChartCard";
 import { Heatmap } from "../../ui/charts/Heatmap";
 import { Icon } from "../../ui/Icon";
-import { Onboarding } from "../today/Onboarding";
+import Onboarding from "../today/Onboarding";
 import { ChangeMark } from "./ChangeMark";
-import { PeriodBars, ScoreChart, WeekdayBars } from "./charts";
+import { PeriodBars, ScoreChart, Switcher, WeekdayBars } from "./charts";
 import { RangeBar, rangeOr, ScopeButton } from "./Filters";
-import { type Tile, Tiles } from "./Tiles";
+import { BigBar, type Tile, Tiles } from "./Tiles";
 import { type Column, STREAK_COLUMN, Tree } from "./Tree";
 import { pct } from "./words";
 
@@ -56,11 +57,11 @@ export default function Stats(props: { range: string; picks: Pick[] }) {
         </p>
       ) : (
         <>
-          <Dashboard list={list} past={past} before={before} />
+          <Dashboard list={list} past={past} before={before} range={range} />
           <ScoreChart habits={list} dates={charted} name={range.name.toLowerCase()} />
+          <SideBySide list={list} past={past} range={key} />
           <Breakdown list={list} past={past} before={before} range={key} />
           <PeriodBars habits={list} end={past.at(-1) ?? now} />
-          <PageBars list={list} past={past} />
           <WeekdayBars habits={list} dates={past} />
           <YearMap habits={list} end={past.at(-1) ?? now} onPick={(d) => go(dayHash(d, now))} />
         </>
@@ -83,7 +84,7 @@ const since = (c: Change, than: string, pp = true) =>
     </>
   );
 
-function Dashboard({ list, past, before }: Spans) {
+function Dashboard({ list, past, before, range }: Spans & { range: DateRange }) {
   const now = today.value;
   const at = (key: RangeKey) => score(list, pastDays(key, list)).percent;
   const day = (d: ISODate) => score(list, [d]).percent;
@@ -92,21 +93,23 @@ function Dashboard({ list, past, before }: Spans) {
   const was = figures(list, before);
   // Days are counted against as many days of the range before.
   const wasPerfect = figures(list, before.slice(0, past.length)).perfect;
+  // The week and the month are there already when one of them is the range.
+  const bars: [string, number | null, Change, string][] = [
+    ["This week", at("week"), change(at("week"), at("week-1")), "last week"],
+    ["This month", at("month"), change(at("month"), at("month-1")), "last month"],
+  ];
+  if (!bars.some(([name]) => name === range.name))
+    bars.push([
+      range.name,
+      mine.score.percent,
+      change(mine.score.percent, was.score.percent),
+      "the time before",
+    ]);
   const tiles: Tile[] = [
     {
       name: "Today",
       value: pct(day(now)),
       note: since(change(day(now), day(addDays(now, -1))), "yesterday"),
-    },
-    {
-      name: "This week",
-      value: pct(at("week")),
-      note: since(change(at("week"), at("week-1")), "last week"),
-    },
-    {
-      name: "This month",
-      value: pct(at("month")),
-      note: since(change(at("month"), at("month-1")), "last month"),
     },
     {
       name: "Good days in a row",
@@ -127,7 +130,18 @@ function Dashboard({ list, past, before }: Spans) {
           : since(change(mine.onTime.percent, was.onTime.percent), "the time before"),
     },
   ];
-  return <Tiles list={tiles} />;
+  return (
+    <>
+      <div class="big-bars">
+        {bars.map(([name, percent, diff, than]) => (
+          <BigBar key={name} percent={percent}>
+            <strong>{name}</strong> {since(diff, than)}
+          </BigBar>
+        ))}
+      </div>
+      <Tiles list={tiles} />
+    </>
+  );
 }
 
 interface Row {
@@ -173,33 +187,46 @@ function Breakdown({ list, past, before, range }: Spans & { range: RangeKey }) {
   );
 }
 
-/** One bar for each page, or for each section when a single page is left. */
-function PageBars({ list, past }: Omit<Spans, "before">) {
-  const ofPage = (p: Page) => list.filter((h) => h.pageId === p.id);
-  const shown = pages.value
-    .filter((p) => score(ofPage(p), past).percent !== null)
-    .sort((p, q) => p.order - q.order);
-  const [only] = shown;
+type Group = "habits" | "pages";
+
+/** The best first: every habit, or every page (the sections of the only one). */
+function SideBySide({ list, past, range }: Omit<Spans, "before"> & { range: RangeKey }) {
+  const [by, setBy] = useState<Group>("habits");
+  const name = (x: { emoji: string; name: string }) => `${x.emoji} ${x.name}`.trim();
+  const inPage = (p: Page) => list.filter((h) => h.pageId === p.id);
+  const used = pages.value.filter((p) => inPage(p).length > 0).sort((p, q) => p.order - q.order);
+  const [only] = used;
   const groups =
-    shown.length === 1 && only
-      ? (sectionsByPage.value.get(only.id) ?? []).map((s) => ({
-          item: s,
-          habits: list.filter((h) => h.sectionId === s.id),
-        }))
-      : shown.map((p) => ({ item: p, habits: ofPage(p) }));
+    by === "habits"
+      ? list.map((h) => ({ id: h.id, name: name(h), habits: [h], href: habitHash(h.id, range) }))
+      : used.length === 1 && only
+        ? (sectionsByPage.value.get(only.id) ?? []).map((s) => ({
+            id: s.id,
+            name: name(s),
+            habits: list.filter((h) => h.sectionId === s.id),
+          }))
+        : used.map((p) => ({ id: p.id, name: name(p), habits: inPage(p) }));
   const rows = groups
-    .map(({ item, habits }) => ({
-      id: item.id,
-      name: `${item.emoji} ${item.name}`.trim(),
-      now: score(habits, past).percent,
-    }))
-    .filter((r) => r.now !== null);
-  if (rows.length < 2) return null;
+    .map((g) => ({ ...g, now: score(g.habits, past).percent }))
+    .filter((g) => g.now !== null)
+    .sort((a, b) => (by === "habits" ? (b.now ?? 0) - (a.now ?? 0) : 0));
+  const pageWord = used.length === 1 ? "Sections" : "Pages";
   return (
     <ChartCard
-      title={shown.length === 1 ? "Sections side by side" : "Pages side by side"}
+      title="Side by side"
+      controls={
+        <Switcher
+          label="Compare"
+          value={by}
+          options={[
+            ["habits", "Habits"],
+            ["pages", pageWord],
+          ]}
+          onChange={setBy}
+        />
+      }
       table={{
-        head: [shown.length === 1 ? "Section" : "Page", "Done"],
+        head: [by === "habits" ? "Habit" : pageWord.slice(0, -1), "Done"],
         rows: rows.map((r) => [r.name, pct(r.now)]),
       }}
     >

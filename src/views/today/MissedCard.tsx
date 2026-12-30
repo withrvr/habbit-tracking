@@ -9,7 +9,7 @@ export default function MissedCard() {
   const list = missed.value.filter(wanted);
   if (list.length === 0) return null;
   return (
-    <section class="card extras missed" aria-label="While the app was closed">
+    <section class="extras missed" aria-label="While the app was closed">
       <h3 class="section-head">
         <span class="section-name">While the app was closed</span>
         <button type="button" class="btn btn-small" onClick={() => void updateMeta({ missed: [] })}>

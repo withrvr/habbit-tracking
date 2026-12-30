@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { chip, drag, layout, NOW, openDemo, pointer, row, section } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
@@ -35,9 +35,13 @@ test("the days of an archived page can still be looked at", async ({ page }) => 
   await chip(page, "All").click();
   await expect(row(page, "Metformin")).toBeVisible();
 
+  // With one page left there are no chips to choose from; Pages has them all.
   await page.goto("./#/today");
-  await chip(page, "Daily").click({ button: "right" });
+  await expect(page.getByRole("navigation", { name: "Pages" })).toHaveCount(0);
+  await page.goto("./#/pages");
+  await page.getByRole("button", { name: /Daily/ }).click();
   await page.getByRole("button", { name: "Archive page" }).click();
+  await page.goto("./#/today");
   await expect(page.getByRole("button", { name: /Add my first habit/ })).toBeVisible();
   await page.getByRole("button", { name: "Previous day" }).click();
   await expect(row(page, "Metformin")).toBeVisible();
@@ -157,8 +161,8 @@ test("a swipe over the summary changes the day, over the chips it does not", asy
   test.skip(!isMobile, "a swipe needs a finger");
   await openDemo(page);
   const title = page.getByRole("heading", { level: 1 });
-  const swipe = async (name: string) => {
-    const box = await page.getByLabel(name, { exact: true }).boundingBox();
+  const swipe = async (over: Locator) => {
+    const box = await over.boundingBox();
     if (!box) throw new Error("not visible");
     const finger = await pointer(page);
     const y = box.y + box.height / 2;
@@ -169,9 +173,9 @@ test("a swipe over the summary changes the day, over the chips it does not", asy
     }
     await finger.up();
   };
-  await swipe("Pages");
+  await swipe(page.getByRole("navigation", { name: "Pages" }));
   await expect(title).toContainText("9 Dec");
-  await swipe("Progress");
+  await swipe(page.getByRole("region", { name: "Progress" }));
   await expect(title).toContainText("8 Dec");
 });
 

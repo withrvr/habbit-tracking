@@ -41,7 +41,7 @@ export default function Backup() {
   const empty = isEmpty(allData());
   return (
     <SubPage title="Backup and data">
-      <section class="card menu-card">
+      <section class="block">
         <h2>Backup</h2>
         <p class="muted">
           Every tick is saved on this device straight away; there is no save button. A backup file
@@ -100,7 +100,7 @@ function ImportCard() {
   const content = read?.content;
 
   return (
-    <section class="card menu-card">
+    <section class="block">
       <h2>Import</h2>
       <p class="muted">
         A backup, an automatic backup, settings or a template. You see what is in the file before
@@ -275,7 +275,7 @@ function StorageCard() {
   }, []);
   const { entries, habits } = allData();
   return (
-    <section class="card menu-card">
+    <section class="block">
       <h2>Storage</h2>
       <p class="small">
         {plural(habits.length, "habit")} and {plural(entries.length, "tick")}
@@ -317,7 +317,7 @@ function EraseCard({ empty }: { empty: boolean }) {
     if (await eraseAll()) go("#/today");
   };
   return (
-    <section class="card menu-card">
+    <section class="block">
       <h2>Erase everything</h2>
       {asking ? (
         <Confirm

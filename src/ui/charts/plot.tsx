@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 /** What the line and column charts share: size, axis, crosshair, tooltip and keys. */
 
 export const HEIGHT = 200;
-const PAD = { top: 12, right: 12, bottom: 26, left: 38 };
+const PAD = { top: 12, right: 18, bottom: 26, left: 46 };
 
 export interface Series {
   name: string;
@@ -68,6 +68,8 @@ export function Plot(props: {
   const [active, setActive] = useState<number | null>(null);
   const count = ticks.length;
   const slot = Math.max(0, width - PAD.left - PAD.right) / Math.max(1, count);
+  // What the longest name takes, with some air.
+  const room = 14 + 7 * Math.max(...ticks.map((t) => t.length));
   const inner = HEIGHT - PAD.top - PAD.bottom;
   const frame: Frame = {
     x: (i) => PAD.left + slot * (i + 0.5),
@@ -128,7 +130,7 @@ export function Plot(props: {
                 )}
               </g>
             ))}
-            {spreadLabels(count, (width - PAD.left) / 58).map((i) => (
+            {spreadLabels(count, (width - PAD.left) / room).map((i) => (
               <text key={i} class="axis" x={frame.x(i)} y={HEIGHT - 8} text-anchor="middle">
                 {ticks[i]}
               </text>

@@ -19,7 +19,7 @@ export function NotesCard({ scope, periodKey }: { scope: Scope; periodKey: strin
     "",
   );
   return (
-    <section class="card extras" aria-label={TITLES[scope]}>
+    <section class="extras" aria-label={TITLES[scope]}>
       <h3 class="section-head">
         <span class="section-name">{TITLES[scope]}</span>
         <button

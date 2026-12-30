@@ -377,7 +377,7 @@ test("the brief counts what Today counts, and the report knows archived pages", 
     data.entries = data.entries.filter((e) => e.habitId !== "metformin");
   });
   const text = await page.getByRole("region", { name: "Progress" }).innerText();
-  const planned = /\/(\d+) done/.exec(text)?.[1];
+  const planned = /of (\d+) done/.exec(text)?.[1];
   await page.goto("./#/report/morning");
   await expect(page.getByRole("heading", { name: `${planned} habits planned` })).toBeVisible();
   await page.goto("./#/report/eod/2026-12-08");
@@ -493,7 +493,7 @@ test.describe("daylight saving", () => {
   test("an hour that comes twice in autumn reminds once", async ({ page }) => {
     await openOn(page, "2027-10-31T00:29:00Z", "02:30");
     await page.clock.runFor("01:30");
-    await expect.poll(async () => (await shown(page)).length).toBe(1);
+    await expect.poll(() => shown(page)).toEqual([expect.stringContaining("Vitamins")]);
     await press(page, "");
     await page.clock.runFor("01:01:00");
     expect(await shown(page)).toEqual([]);

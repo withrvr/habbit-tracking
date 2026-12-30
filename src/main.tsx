@@ -4,9 +4,17 @@ import { setupAutoBackup } from "./app/backup";
 import { setupPwa } from "./app/pwa";
 import { applyTheme } from "./app/theme";
 import { init, ready, watchToday } from "./state/app";
+import "./styles/fonts.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
-import "./styles/looks.css";
+import "./styles/layout.css";
+import "./styles/fill.css";
+import "./styles/controls.css";
+import "./styles/sheet.css";
+import "./styles/today.css";
+import "./styles/menu.css";
+import "./styles/drag.css";
+import "./styles/options.css";
 
 applyTheme();
 setupPwa();

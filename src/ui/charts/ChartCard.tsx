@@ -25,7 +25,7 @@ export function ChartCard(props: {
   const [asTable, setAsTable] = useState(false);
   const { legend = [], table } = props;
   return (
-    <section class="card chart-card" aria-label={props.title}>
+    <section class="chart-card" aria-label={props.title}>
       <header class="chart-head">
         <h2>{props.title}</h2>
         <button

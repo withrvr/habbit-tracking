@@ -20,7 +20,7 @@ export default function Parts() {
         A habit planned for a part is due while that part lasts. Changes here move those habits too.
       </p>
       {parts.map((p) => (
-        <section key={p.id} class="card menu-card part" aria-label={p.name}>
+        <section key={p.id} class="block part" aria-label={p.name}>
           <div class="field-row">
             <EmojiField value={p.emoji} onChange={(emoji) => change(p.id, { emoji })} />
             <PartName part={p} onChange={(name) => change(p.id, { name })} />

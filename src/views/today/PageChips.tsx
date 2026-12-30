@@ -1,20 +1,22 @@
-import type { ComponentChildren } from "preact";
 import { useLayoutEffect } from "preact/hooks";
 import type { ISODate } from "../../domain/types";
-import { activePages, currentPageId, habits, pagesFrom, selectedPageId } from "../../state/app";
+import {
+  activePages,
+  currentPageId,
+  habits,
+  pagesFrom,
+  selectedPageId,
+  today,
+} from "../../state/app";
 import { score } from "../../state/scores";
 import { openSheet } from "../../state/sheet";
 import { useSortable } from "../../ui/drag/sortable";
-import { Icon } from "../../ui/Icon";
 
 /** Page switcher, with each page's count over `dates`. Long-press or right-click a page for its actions. */
-export function PageChips(props: {
-  dates: readonly ISODate[];
-  addTo: ISODate;
-  children?: ComponentChildren;
-}) {
-  const { dates, addTo } = props;
+export function PageChips(props: { dates: readonly ISODate[] }) {
+  const { dates } = props;
   const current = currentPageId.value;
+  const several = pagesFrom(dates[0] ?? today.value, "all").length > 1;
   const hold = useSortable({
     onMenu: (item) => openSheet({ kind: "page", id: item.id }),
   });
@@ -27,11 +29,12 @@ export function PageChips(props: {
     if (own.left < box.left || own.right > box.right)
       chips.scrollLeft += own.left - box.left - (box.width - own.width) / 2;
   }, [current]);
+  // One page needs no choice.
+  if (!several) return null;
   return (
     <div class="chip-row">
       <nav class="chips" aria-label="Pages">
         <div class="chips-inner" ref={hold.ref}>
-          {props.children}
           {activePages.value.map((p) => {
             const s = score(
               habits.value.filter((h) => h.pageId === p.id),
@@ -56,7 +59,7 @@ export function PageChips(props: {
             );
           })}
           {/* A page archived since still has its days. */}
-          {pagesFrom(dates[0] ?? addTo, "all").length > 1 && (
+          {several && (
             <button
               type="button"
               class={`chip ${current === "all" ? "is-on" : ""}`}
@@ -70,14 +73,6 @@ export function PageChips(props: {
           )}
         </div>
       </nav>
-      <button
-        type="button"
-        class="icon-btn add-btn"
-        aria-label="Add a habit, section or page"
-        onClick={() => openSheet({ kind: "add", date: addTo })}
-      >
-        <Icon name="plus" />
-      </button>
     </div>
   );
 }

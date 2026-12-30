@@ -13,7 +13,7 @@ import { Bars } from "../../ui/charts/Bars";
 import { ChartCard, type LegendItem } from "../../ui/charts/ChartCard";
 import { LineChart } from "../../ui/charts/LineChart";
 import { Icon } from "../../ui/Icon";
-import { Onboarding } from "../today/Onboarding";
+import Onboarding from "../today/Onboarding";
 import { ChangeMark } from "./ChangeMark";
 import { picksLabel, RangeBar, rangeOr, ScopeButton } from "./Filters";
 import { type Column, STREAK_COLUMN, Tree } from "./Tree";
@@ -197,7 +197,7 @@ function Summary({ list, mine, theirs, names }: Sides) {
     ],
   ];
   return (
-    <section class="card chart-card" aria-label="Summary">
+    <section class="chart-card" aria-label="Summary">
       <div class="table-scroll">
         <table class="data-table compare-table">
           <thead>

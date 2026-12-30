@@ -1,4 +1,5 @@
 import { APP_ID, type AppData, type FileContent, SCHEMA_VERSION } from "./backup";
+import { carryOldAccent, isHex } from "./colors";
 import { isISODate, isPeriodKey, type Scope } from "./dates";
 import { GENERAL_SECTION, newSection } from "./factory";
 import { archiveHabit } from "./plan";
@@ -288,7 +289,7 @@ const present = <T>(items: (T | null)[]): T[] => items.filter((x) => x !== null)
 /** Only known settings with values the app offers; the rest keeps its default. */
 function readSettings(raw: unknown, problems: Problems): Partial<Settings> {
   if (!isRaw(raw)) return {};
-  const out: Raw = {};
+  const out: Raw = carryOldAccent(raw);
   for (const field of SETTING_FIELDS) {
     const value = raw[field.key];
     if (value === undefined) continue;
@@ -296,11 +297,11 @@ function readSettings(raw: unknown, problems: Problems): Partial<Settings> {
       field.kind === "toggle"
         ? typeof value === "boolean"
         : field.kind === "color"
-          ? HABIT_COLORS.includes(value as HabitColor)
+          ? isHex(value)
           : field.kind === "time"
             ? time(value) !== null
             : field.options.some(([v]) => v === value);
-    if (allowed) out[field.key] = value;
+    if (allowed) out[field.key] = field.kind === "color" ? String(value).toLowerCase() : value;
     else problems.add(1, "setting has a value this version does not know", "keeps its default");
   }
   const read = <T>(name: string, value: unknown, by: (v: unknown) => T | null): T | null => {

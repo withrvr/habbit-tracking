@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { chip, drag, hold, layout, openDemo, pointer, row, section } from "./helpers.ts";
+import { chip, drag, hold, layout, openDemo, pointer, row, section, toMiddle } from "./helpers.ts";
 
 test("each page holds its own habits, and + adds a page, a section and a habit", async ({
   page,
@@ -114,6 +114,7 @@ test("dragging to the edge of the screen scrolls the page", async ({ page }) => 
   await openDemo(page);
   await page.getByRole("button", { name: "All", exact: true }).click();
   const from = row(page, "Wake");
+  await toMiddle(from);
   const box = await from.boundingBox();
   const height = page.viewportSize()?.height ?? 0;
   if (!box) throw new Error("not visible");
@@ -122,13 +123,21 @@ test("dragging to the edge of the screen scrolls the page", async ({ page }) => 
   await p.down({ x, y: box.y + 20 });
   await page.waitForTimeout(600);
   await p.move({ x, y: box.y + 60 });
+  const start = await page.evaluate(() => window.scrollY);
+  // Down to another page, that was out of view.
+  const strength = row(page, "Strength");
+  const top = async () => (await strength.boundingBox())?.y ?? Number.POSITIVE_INFINITY;
+  expect(await top()).toBeGreaterThan(height);
   await p.move({ x, y: height - 12 });
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
+  await expect.poll(top).toBeLessThan(height * 0.7);
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(start + 200);
   await p.move({ x, y: height / 2 });
+  await p.move({ x, y: (await top()) + 5 });
+  await page.waitForTimeout(60);
   await p.up();
-  await expect
-    .poll(async () => (await layout(page))[0])
-    .toBe("Morning: Black coffee, Walk 30 minutes");
+  await expect.poll(() => layout(page)).toContain("Morning: Black coffee, Walk 30 minutes");
+  // The only section of a page has no name on screen.
+  expect(await layout(page)).toContain(": Wake, Strength, Stretching");
 });
 
 test("scrolling or a short press never opens the menu or moves a row", async ({ page }) => {
@@ -368,6 +377,7 @@ test("a section that only rests today comes out while a habit is dragged", async
   });
   await expect(section(page, "Before office")).toHaveCount(0);
   const wake = row(page, "Wake");
+  await toMiddle(wake);
   const box = await wake.boundingBox();
   if (!box) throw new Error("not visible");
   const p = await pointer(page);
@@ -378,7 +388,7 @@ test("a section that only rests today comes out while a habit is dragged", async
   await expect(empty).toBeVisible();
   const to = await empty.boundingBox();
   if (!to) throw new Error("not visible");
-  await p.move({ x: box.x + 60, y: to.y + 4 });
+  await p.move({ x: to.x + 60, y: to.y + 4 });
   await page.waitForTimeout(60);
   await p.up();
   await expect(section(page, "Before office")).toBeVisible();
@@ -435,6 +445,7 @@ test("a second finger does not disturb a drag", async ({ page }) => {
 test("a tall section shows where it goes as soon as it moves", async ({ page }) => {
   await openDemo(page);
   const head = section(page, "Morning");
+  await toMiddle(head);
   const box = await head.boundingBox();
   if (!box) throw new Error("not visible");
   const p = await pointer(page);
@@ -544,17 +555,17 @@ test("an archived habit offers Restore, and archiving a ticked one leaves no ext
   await openDemo(page);
   const summary = page.getByRole("region", { name: "Progress" });
   await row(page, "Wake").click();
-  await expect(summary).toContainText("1/9");
+  await expect(summary).toContainText("1 of 9");
   await hold(page, row(page, "Wake"));
   await page.getByRole("button", { name: "Archive" }).click();
-  await expect(summary).toContainText("0/8");
+  await expect(summary).toContainText("0 of 8");
   await expect(summary).not.toContainText("extra");
   await page.getByRole("button", { name: "Previous day" }).click();
   await hold(page, row(page, "Wake"));
   await expect(page.getByRole("button", { name: "Archive", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Restore from the archive" }).click();
   await page.getByRole("button", { name: "Back to today" }).click();
-  await expect(summary).toContainText("1/9");
+  await expect(summary).toContainText("1 of 9");
 });
 
 test("a drag sideways moves nothing else and stays on the day", async ({ page, isMobile }) => {

@@ -1,0 +1,125 @@
+/* Handles, and what is on the way from one place to another. */
+
+.grip,
+.more-btn {
+  display: none;
+}
+
+.grip.always {
+  display: grid;
+}
+
+.grip {
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 44px;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* A to-do is not dragged, so it cannot be held either: its button is always there. */
+.todo > .more-btn {
+  display: grid;
+  margin-right: -11px;
+  color: var(--muted);
+}
+
+.hold-tip {
+  margin-top: var(--s5);
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .action.mouse-only {
+    display: none;
+  }
+}
+
+/* With a mouse: a handle to drag and a button for the menu. Touch uses hold. */
+@media (hover: hover) and (pointer: fine) {
+  .hold-tip {
+    display: none;
+  }
+
+  .grip:not(.always) {
+    display: grid;
+    width: 20px;
+    margin-left: -20px;
+    opacity: 0;
+  }
+
+  .more-btn {
+    display: grid;
+    width: 36px;
+    margin-right: -8px;
+    color: var(--muted);
+  }
+
+  :is(.habit-item, .section-head):is(:hover, :focus-within) .grip {
+    opacity: 1;
+  }
+}
+
+/* Beside the columns there is room for the button, so that the ticks stay in line. */
+@media (hover: hover) and (pointer: fine) and (min-width: 700px) {
+  :is(.habit-item, .section-head, .todo) > .more-btn {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 32px;
+    height: 32px;
+    margin: 0;
+    transform: translateY(-50%);
+    opacity: 0;
+  }
+
+  :is(.habit-item, .section-head, .todo):is(:hover, :focus-within) > .more-btn {
+    opacity: 1;
+  }
+}
+
+/* The drag code keeps the row under the finger itself. */
+.is-sorting {
+  overflow-anchor: none;
+}
+
+.is-sorting,
+.is-sorting * {
+  cursor: grabbing;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.is-lifted {
+  background: var(--soft);
+}
+
+.is-sorting .is-lifted {
+  opacity: 0.35;
+}
+
+.drag-copy {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  padding-inline: var(--s3);
+  border: 2px solid var(--text);
+  border-radius: var(--r);
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.drag-copy.section-block .habit-list {
+  display: none;
+}
+
+.drop-line {
+  position: fixed;
+  z-index: 39;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 2px;
+  background: var(--text);
+  pointer-events: none;
+}

@@ -76,7 +76,7 @@ export default function Notes(props: { search: boolean }) {
             const first = list[0];
             if (!first) return null;
             return (
-              <section key={`${first.scope}|${first.key}`} class="card extras">
+              <section key={`${first.scope}|${first.key}`} class="extras">
                 <h2 class="section-head">
                   <a class="section-name" href={periodHash(first.scope, first.key, today.value)}>
                     {periodLabel(first.scope, first.key)}

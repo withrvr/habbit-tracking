@@ -2,6 +2,7 @@ import { weekOrder } from "../../domain/dates";
 import { lastGrapheme } from "../../domain/factory";
 import { DAY_PRESETS } from "../../domain/plan";
 import { HABIT_COLORS, type Weekday } from "../../domain/types";
+import { settings } from "../../state/app";
 
 /** One emoji, any from the phone or PC keyboard. Typing a new one replaces the old one. */
 export function EmojiField(props: { value: string; onChange: (emoji: string) => void }) {
@@ -45,14 +46,12 @@ export function NameField(props: {
   );
 }
 
-export function ColorField(props: {
-  legend?: string;
-  value: string;
-  onChange: (color: string) => void;
-}) {
+/** The colour of a habit. Not asked for while one colour stands for everything. */
+export function ColorField(props: { value: string; onChange: (color: string) => void }) {
+  if (!settings.value.habitColors) return null;
   return (
     <fieldset class="field">
-      <legend>{props.legend ?? "Colour"}</legend>
+      <legend>Colour</legend>
       <div class="swatches">
         {HABIT_COLORS.map((c) => (
           <button

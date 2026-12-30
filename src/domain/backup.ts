@@ -1,7 +1,7 @@
 import type { Entry, Habit, ISODate, Note, Page, Section, Settings, Template, Todo } from "./types";
 
 export const APP_ID = "habit-tracker";
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 /** Everything the user has entered. */
 export interface AppData {

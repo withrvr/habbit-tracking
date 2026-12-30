@@ -1,5 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { SCHEMA_VERSION } from "../domain/backup";
+import { carryOldAccent } from "../domain/colors";
 import type { Notice } from "../domain/schedule";
 import type { Entry, Habit, Note, Page, Section, Settings, Todo } from "../domain/types";
 
@@ -133,6 +134,14 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
           for (const [k, v] of Object.entries(old ?? {})) await kv.put(v, `${name}.${k}`);
           await kv.delete(name);
         }
+      }
+      if (oldVersion < 3) {
+        // Each theme has a colour of its own, and there is one look (ADR-012).
+        const kv = tx.objectStore("kv");
+        const accent = await kv.get("settings.accent");
+        for (const [k, v] of Object.entries(carryOldAccent({ accent })))
+          await kv.put(v, `settings.${k}`);
+        for (const k of ["accent", "look"]) await kv.delete(`settings.${k}`);
       }
     },
     blocking() {

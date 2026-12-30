@@ -1,8 +1,8 @@
 import { computed, signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-import { formatLong, periodOf, type Scope } from "../../domain/dates";
+import { formatLong } from "../../domain/dates";
 import { GENERAL_SECTION } from "../../domain/factory";
-import { goalProgress, isNeededOn } from "../../domain/goals";
+import { isNeededOn } from "../../domain/goals";
 import { daysLabel, dayValue, isActiveOn, isPlannedOn, planOn } from "../../domain/plan";
 import { isAtRisk, streakWords } from "../../domain/streaks";
 import { timeLabel } from "../../domain/times";
@@ -24,6 +24,9 @@ import { Grip, MoreButton, moveByKeys } from "../../ui/drag/moving";
 import { dragging, type Sortable } from "../../ui/drag/sortable";
 import { Icon } from "../../ui/Icon";
 import { StreakBadge } from "../../ui/StreakBadge";
+import { Tick } from "../../ui/Tick";
+import { TwoColumns } from "../../ui/TwoColumns";
+import { factsOf } from "./facts";
 
 /** Pages folded in the All view. Kept until the app closes. */
 const foldedPages = signal<ReadonlySet<string>>(new Set());
@@ -74,27 +77,32 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
       )}
       {!folded && (
         <>
-          {sections.map((section) => {
-            const planned = active(section).filter((h) => isPlannedOn(h, date));
-            // Shown when it has something to do, or when it is empty and waiting for habits.
-            // One that only rests today comes out while a habit is dragged, to drop into.
-            const rests = habitsBySection.value
-              .get(section.id)
-              ?.some((h) => !h.archivedAt || isActiveOn(h, date));
-            if (planned.length === 0 && (!open || (rests && !draggingHabit.value))) return null;
-            return (
-              <DaySection
-                key={section.id}
-                section={section}
-                list={planned}
-                rests={rests === true}
-                showHeader={showHeaders}
-                open={open}
-                date={date}
-                {...rest}
-              />
-            );
-          })}
+          <TwoColumns
+            items={sections}
+            size={(s) => 1.5 + (habitsBySection.value.get(s.id)?.length ?? 0)}
+          >
+            {(section) => {
+              const planned = active(section).filter((h) => isPlannedOn(h, date));
+              // Shown when it has something to do, or when it is empty and waiting for habits.
+              // One that only rests today comes out while a habit is dragged, to drop into.
+              const rests = habitsBySection.value
+                .get(section.id)
+                ?.some((h) => !h.archivedAt || isActiveOn(h, date));
+              if (planned.length === 0 && (!open || (rests && !draggingHabit.value))) return null;
+              return (
+                <DaySection
+                  key={section.id}
+                  section={section}
+                  list={planned}
+                  rests={rests === true}
+                  showHeader={showHeaders}
+                  open={open}
+                  date={date}
+                  {...rest}
+                />
+              );
+            }}
+          </TwoColumns>
           {others.length > 0 && <NotToday list={others} date={date} open={open} {...rest} />}
           {everyone.length === 0 &&
             habits.value.some((h) => h.pageId === page.id && !h.archivedAt) && (
@@ -121,7 +129,7 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
 function Score({ list, date }: { list: Habit[]; date: ISODate }) {
   const s = score(list, [date]);
   return (
-    <span class="muted small score">
+    <span class="count">
       {s.done}/{s.planned}
     </span>
   );
@@ -143,14 +151,14 @@ function DaySection(
   const dropId = props.open ? section.id : undefined;
   if (!showHeader && list.length === 0) {
     return (
-      <div class="card section-card" data-sort-section={dropId} data-sort-page={section.pageId}>
+      <div class="section-block" data-sort-section={dropId} data-sort-page={section.pageId}>
         <p class="empty muted">No habits on this page yet.</p>
       </div>
     );
   }
   return (
     <div
-      class="card section-card"
+      class="section-block"
       data-sort-source
       data-sort-section={dropId}
       data-sort-page={section.pageId}
@@ -173,7 +181,7 @@ function DaySection(
               {section.emoji} {section.name}
             </span>
             {section.defaults.time && (
-              <span class="muted small section-time">
+              <span class="section-time">
                 {timeLabel({ time: section.defaults.time }, settings.value)}
               </span>
             )}
@@ -207,7 +215,7 @@ function DaySection(
 function NotToday({ list, ...rest }: DayProps & { list: Habit[]; open: boolean }) {
   const [unfolded, setUnfolded] = useState(false);
   return (
-    <div class="card section-card not-today" data-sort-none>
+    <div class="section-block not-today" data-sort-none>
       <h3 class="section-head">
         <button
           type="button"
@@ -216,7 +224,7 @@ function NotToday({ list, ...rest }: DayProps & { list: Habit[]; open: boolean }
           onClick={() => setUnfolded(!unfolded)}
         >
           <span class="section-name">Not today</span>
-          <span class="muted small score">{list.length}</span>
+          <span class="count">{list.length}</span>
           <Icon name="chevron" size={18} />
         </button>
       </h3>
@@ -242,28 +250,19 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
   const count = getEntry(habit.id, date)?.count ?? 0;
   const timing = timingOf(habit, date);
   const run = streak(habit, date);
-  const goal = goalProgress(habit, date, getEntry);
   const atRisk =
     date === today.value &&
     !skipped &&
     isAtRisk(isNeededOn(habit, date, getEntry), done, timing, minutes.value);
-  const isNow = (scope: Scope) => periodOf(scope, date) === periodOf(scope, today.value);
-  // Read by eye below the name, and by a screen reader after it.
-  const facts = [
-    timeLabel(plan, settings.value),
-    timing === "due" && "now",
-    timing === "overdue" && "overdue",
-    skipped && "skipped",
-    plan.doses > 1 &&
-      `${Math.min(count, plan.doses)} of ${plan.doses}${date === today.value ? " today" : ""}`,
-    goal && `${goal.done} of ${goal.target} ${isNow(goal.period) ? "this" : "that"} ${goal.period}`,
-  ].filter(Boolean);
+  // Read by eye beside and below the name, and by a screen reader after it.
+  const { time, rest } = factsOf(habit, date);
   const label = [
     habit.name,
     formatLong(date),
     done ? "done" : skipped ? "skipped" : "not done",
     !planned && `not planned (${daysLabel(plan.days)})`,
-    ...facts.filter((f) => f !== "skipped"),
+    time,
+    ...rest.filter((f) => f !== "skipped"),
     run.current > 0 && `streak ${streakWords(run.current, run.unit)}`,
     run.current > 0 && atRisk && "ends today if not done",
   ];
@@ -291,12 +290,19 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
           <span class="habit-name" dir="auto">
             {habit.name}
           </span>
-          {facts.length > 0 && <span class="habit-facts">{facts.join(" · ")}</span>}
+          {(rest.length > 0 || run.current > 0) && (
+            <span class="habit-facts">
+              <StreakBadge streak={run} atRisk={atRisk} />
+              <span>{rest.join(" · ")}</span>
+            </span>
+          )}
         </span>
-        <StreakBadge streak={run} atRisk={atRisk} />
-        <span class="tick" aria-hidden="true" style={`--part:${(value ?? 0) * 100}%`}>
-          {done ? <Icon name="check" size={22} /> : count > 0 && `${count}/${plan.doses}`}
-        </span>
+        {time && (
+          <span class="habit-time" aria-hidden="true">
+            {time}
+          </span>
+        )}
+        <Tick done={done} count={count} doses={plan.doses} />
       </button>
       <MoreButton label={habit.name} onClick={() => openMenu(item, date)} />
     </li>

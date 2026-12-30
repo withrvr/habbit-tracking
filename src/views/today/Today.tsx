@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { back, dayHash, go } from "../../app/router";
-import { addDays } from "../../domain/dates";
+import { wide } from "../../app/screen";
+import { addDays, formatWhole } from "../../domain/dates";
 import { isActiveOn } from "../../domain/plan";
 import type { ISODate } from "../../domain/types";
-import { drop, updateSection } from "../../state/actions";
+import { drop } from "../../state/actions";
 import {
   activePages,
   canTick,
@@ -11,30 +12,29 @@ import {
   habits,
   meta,
   pagesFrom,
-  sections,
-  selectedPageId,
   settings,
   today,
-  todos,
   updateMeta,
 } from "../../state/app";
-import { type Waiting, waiting } from "../../state/live";
 import { missed } from "../../state/notices";
-import { goodDays, score } from "../../state/scores";
+import { dayPercent, score } from "../../state/scores";
 import { openMenu, openSheet, sheet } from "../../state/sheet";
+import { DayScore } from "../../ui/DayScore";
 import { DropLine } from "../../ui/drag/DropLine";
 import { dragging, useSortable } from "../../ui/drag/sortable";
+import { Fill } from "../../ui/Fill";
 import { Icon } from "../../ui/Icon";
 import { lazy } from "../../ui/lazy";
-import { PeriodHeader } from "../../ui/PeriodHeader";
-import { ProgressRing } from "../../ui/ProgressRing";
+import { BackToNow, PeriodHeader, PeriodSteps, PeriodTitle } from "../../ui/PeriodHeader";
+import { ThemeButton } from "../../ui/ThemeButton";
 import { NotesCard } from "../notes/NotesCard";
 import { BackupBanner } from "./BackupBanner";
-import { DayPage, unfoldPage } from "./DayPage";
-import { Onboarding } from "./Onboarding";
+import { DayPage } from "./DayPage";
+import { NextUp } from "./NextUp";
 import { PageChips } from "./PageChips";
 import { TodoCard } from "./TodoCard";
 
+const Onboarding = lazy(() => import("./Onboarding"));
 const MissedCard = lazy(() => import("./MissedCard"));
 
 export function Today(props: { date: ISODate | null; add: "habit" | "note" | null }) {
@@ -68,11 +68,9 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
     return <Onboarding period={{ scope: "day", periodKey: date }} />;
 
   const pageId = currentPageId.value;
-  const isFuture = date > today.value;
   const locked = !canTick(date);
   const total = score(habits.value, [date]);
-  const todosLeft = todos.value.filter((t) => t.date === date && !t.done).length;
-  const streak = goodDays(date);
+  const period = { scope: "day", periodKey: date } as const;
   const goTo = (d: ISODate) => go(dayHash(d, today.value));
 
   return (
@@ -96,27 +94,16 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
           goTo(addDays(date, dx < 0 ? 1 : -1));
       }}
     >
-      <PeriodHeader scope="day" periodKey={date} />
+      {wide.value ? (
+        <PeriodHeader {...period}>
+          <AddButton date={date} />
+        </PeriodHeader>
+      ) : (
+        <Hero date={date} />
+      )}
 
-      <section class="card summary" aria-label="Progress">
-        <ProgressRing percent={total.percent} />
-        <div>
-          <strong class="summary-big">
-            {total.done}/{total.planned} done
-          </strong>
-          <small class="muted">
-            Whole day
-            {total.bonus > 0 && ` · +${total.bonus} extra`}
-            {isFuture && " · in the future"}
-            {streak > 1 && ` · 🔥 ${streak} good days`}
-            {todosLeft > 0 && ` · ${todosLeft} to-do${todosLeft === 1 ? "" : "s"} left`}
-          </small>
-        </div>
-      </section>
-
-      <PageChips dates={[date]} addTo={date}>
-        {date === today.value && <NowChip />}
-      </PageChips>
+      {date === today.value && <NextUp />}
+      <PageChips dates={[date]} />
       {date === today.value && missed.value.length > 0 && <MissedCard />}
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
       {locked && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
@@ -137,37 +124,50 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
         )}
       </div>
       <DropLine />
-      <TodoCard date={date} />
-      <NotesCard scope="day" periodKey={date} />
+      <div class="columns">
+        <TodoCard date={date} />
+        <NotesCard scope="day" periodKey={date} />
+      </div>
     </div>
   );
 }
 
-/** Jumps to the first habit that is due, on whichever page it is. */
-function NowChip() {
-  const { list, timing } = waiting.value;
-  const first = list[0];
-  if (!first) return null;
-  async function jump({ habit, date }: Waiting) {
-    if (date !== today.value) go(dayHash(date, today.value));
-    if (currentPageId.value !== "all") selectedPageId.value = habit.pageId;
-    unfoldPage(habit.pageId);
-    const section = sections.value.find((s) => s.id === habit.sectionId);
-    if (section?.collapsed) await updateSection(section, { collapsed: false });
-    requestAnimationFrame(() => {
-      const row = document.querySelector<HTMLElement>(
-        `[data-sort-habit="${CSS.escape(habit.id)}"] [data-row]`,
-      );
-      row?.scrollIntoView({ block: "center" });
-      row?.focus({ preventScroll: true });
-    });
-  }
+/** The day as a block that fills up. On a wide screen the panel at the left does this. */
+function Hero({ date }: { date: ISODate }) {
+  const period = { scope: "day", periodKey: date } as const;
   return (
-    <button type="button" class={`chip now-chip is-${timing}`} onClick={() => void jump(first)}>
-      <Icon name="clock" size={16} /> {timing === "due" ? "Now" : "Overdue"} {list.length}
-    </button>
+    <header class="hero">
+      <Fill percent={dayPercent(date)}>
+        <div class="hero-bar">
+          <PeriodTitle {...period}>
+            {formatWhole(date, today.value, true)}
+            <Icon name="days" size={18} />
+          </PeriodTitle>
+          <PeriodSteps {...period} />
+          <AddButton date={date} />
+        </div>
+        <section class="score" aria-label="Progress">
+          <DayScore date={date} />
+        </section>
+        <div class="hero-foot">
+          <BackToNow {...period} />
+          <ThemeButton />
+        </div>
+      </Fill>
+    </header>
   );
 }
+
+const AddButton = ({ date }: { date: ISODate }) => (
+  <button
+    type="button"
+    class="icon-btn add-btn"
+    aria-label="Add a habit, section or page"
+    onClick={() => openSheet({ kind: "add", date })}
+  >
+    <Icon name="plus" />
+  </button>
+);
 
 /** The tip shows on touch screens until a row is held once. */
 const seenHoldTip = () => {

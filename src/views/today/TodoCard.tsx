@@ -24,11 +24,11 @@ export function TodoCard({ date }: { date: ISODate }) {
   const list = todos.value.filter((t) => t.date === date).sort((a, b) => a.order - b.order);
   const old = date === today.value ? openFromBefore() : [];
   return (
-    <section class="card extras" aria-label="To-dos">
+    <section class="extras" aria-label="To-dos">
       <h3 class="section-head">
         <span class="section-name">To-dos</span>
         {list.length > 0 && (
-          <span class="muted small score">
+          <span class="count">
             {list.filter((t) => t.done).length}/{list.length}
           </span>
         )}

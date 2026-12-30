@@ -15,7 +15,8 @@ import { score, streak } from "../../state/scores";
 import { openSheet } from "../../state/sheet";
 import { Icon } from "../../ui/Icon";
 import { StreakRuns } from "../../ui/StreakRuns";
-import { Onboarding } from "../today/Onboarding";
+import { Tick } from "../../ui/Tick";
+import Onboarding from "../today/Onboarding";
 import { ChangeMark } from "./ChangeMark";
 import { PeriodBars, ScoreChart, WeekdayBars } from "./charts";
 import { RangeBar, rangeOr } from "./Filters";
@@ -137,7 +138,7 @@ export default function HabitStats(props: { id: string; range: string }) {
           <WeekdayBars habits={[habit]} dates={past} />
           <PeriodBars habits={[habit]} end={past.at(-1) ?? now} />
           {run.runs.length > 0 && (
-            <section class="card chart-card" aria-label="Streaks">
+            <section class="chart-card" aria-label="Streaks">
               <header class="chart-head">
                 <h2>Streaks</h2>
               </header>
@@ -159,7 +160,7 @@ function TickList({ habit, dates }: { habit: Habit; dates: ISODate[] }) {
   const days = dates.filter((d) => isPlannedOn(habit, d) || getEntry(habit.id, d)).toReversed();
   const { percent } = score([habit], dates);
   return (
-    <section class="card chart-card" aria-label="Ticks">
+    <section class="chart-card" aria-label="Ticks">
       <header class="chart-head">
         <h2>Ticks</h2>
         <small class="muted">
@@ -202,13 +203,7 @@ function TickList({ habit, dates }: { habit: Habit; dates: ISODate[] }) {
                   {formatLong(d)}
                   <small class="muted">{words.join(" · ")}</small>
                 </span>
-                <span class="tick" aria-hidden="true" style={`--part:${(value ?? 0) * 100}%`}>
-                  {value === 1 ? (
-                    <Icon name="check" size={20} />
-                  ) : (
-                    count > 0 && `${count}/${plan.doses}`
-                  )}
-                </span>
+                <Tick done={value === 1} count={count} doses={plan.doses} />
               </button>
             </li>
           );
