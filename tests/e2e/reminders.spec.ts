@@ -408,7 +408,8 @@ test.describe("without permission", () => {
         document.dispatchEvent(new Event("visibilitychange"));
       }, state);
     await look("hidden");
-    await page.clock.runFor("02:10");
+    // A tab in the background lets the others look at the clock first.
+    await page.clock.runFor("02:30");
     await look("visible");
     await expect(page.getByRole("region", { name: "While the app was closed" })).toContainText(
       "Vitamins",
