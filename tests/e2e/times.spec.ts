@@ -355,6 +355,8 @@ test("what is next is what comes first on the screen, and Done moves on", async 
     ];
     data.entries = [];
   });
+  const topBar = page.locator('meta[name="theme-color"]');
+  await expect(topBar).toHaveAttribute("content", "#eeeeeb");
   await expect(word(page)).toHaveText("Now · 2 waiting");
   await show(page, "First").click();
   await expect(row(page, "First")).toBeFocused();
@@ -370,6 +372,8 @@ test("what is next is what comes first on the screen, and Done moves on", async 
   await expect(next(page)).toContainText("1 to-do left");
   await page.getByRole("button", { name: "Call the dentist" }).first().click();
   await expect(next(page)).toContainText("Nothing left today");
+  // The day is full to its top, and the bar of the phone above it goes along.
+  await expect(topBar).toHaveAttribute("content", "#ffd23f");
 });
 
 test("clearing the ticks of a past day goes by that day's doses", async ({ page }) => {

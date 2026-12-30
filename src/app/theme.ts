@@ -1,7 +1,8 @@
 import { computed, effect } from "@preact/signals";
 import { type Palette, palette, type ThemeName } from "../domain/colors";
 import type { Settings } from "../domain/types";
-import { settings } from "../state/app";
+import { settings, today } from "../state/app";
+import { dayPercent } from "../state/scores";
 import { route } from "./router";
 import { media, wide } from "./screen";
 
@@ -45,8 +46,14 @@ export function applyTheme(): void {
     });
     for (const [name, value] of Object.entries(cssColors(colors)))
       root.style.setProperty(name, value);
+  });
+  effect(() => {
     // The bar goes on into what is at the top: the day that fills up, or the page.
-    const top = wide.value || route.value.name === "day" ? colors.soft : colors.bg;
+    const { bg, soft, accent } = paletteOf(effectiveTheme.value);
+    const r = route.value;
+    const date = (r.name === "day" && r.date) || today.value;
+    const onDay = wide.value || r.name === "day";
+    const top = onDay ? (dayPercent(date) === 100 ? accent : soft) : bg;
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", top);
   });
 }
