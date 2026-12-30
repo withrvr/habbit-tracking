@@ -149,6 +149,24 @@ it("on time: inside the range or the minutes around a time, also past midnight",
   });
 });
 
+it("on time: only days a habit was tracked, and also after the end of the day was moved", () => {
+  const sleep = make("sleep", { time: { kind: "at", time: "00:30" } });
+  const get = (id: string, date: ISODate): Entry => ({
+    habitId: id,
+    date,
+    count: 1,
+    skipped: false,
+    doneAt: [new Date(`${date}T00:32:00`).toISOString()],
+    updatedAt: NOW,
+  });
+  for (const dayStartHour of [0, 3]) {
+    const rules = { ...DEFAULT_SETTINGS, dayStartHour };
+    expect(onTime([sleep], LAST, get, rules).percent).toBe(100);
+    const late = { ...sleep, startDate: LAST[5] ?? "" };
+    expect(onTime([late], LAST, get, rules).timed).toBe(2);
+  }
+});
+
 describe("the filter", () => {
   const sections = [
     { ...newSection({ pageId: "p", name: "A", emoji: "", order: 0 }, NOW), id: "s" },
