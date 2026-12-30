@@ -1,43 +1,56 @@
-# Habit Tracker
+<p align="center"><img src="public/icons/icon-192.png" width="88" alt=""></p>
+<h1 align="center">Habit Tracker</h1>
+<p align="center"><strong>Your day fills up as you do it.</strong></p>
+<p align="center"><a href="https://withrvr.github.io/habbit-tracking/"><strong>Start now →</strong></a><br>Free. No account. Nothing to download.</p>
 
-A personal, offline-first habit tracker that runs entirely in your browser and installs
-as an app on Android and Windows.
-
-<p>
-  <img src="public/screenshots/phone-today.jpg" width="200" alt="Today on a phone: habits in sections, some ticked">
-  <img src="public/screenshots/phone-week.jpg" width="200" alt="A week on a phone: habits against days">
-  <img src="public/screenshots/phone-stats.jpg" width="200" alt="Stats on a phone: percentages and a chart of plan and done">
+<p align="center">
+  <img src="public/screenshots/phone-today.jpg" width="240" alt="Today: how much of the day is done, what comes next, and the habits of the morning">
+  <img src="public/screenshots/phone-week.jpg" width="240" alt="A week: every habit against seven days">
+  <img src="public/screenshots/phone-stats.jpg" width="240" alt="Stats: how the month goes, against the plan">
 </p>
-<p><img src="public/screenshots/desktop-month.jpg" width="620" alt="A month on a wide screen, with the pages in a sidebar"></p>
 
-- **Local only:** no account, no ads, no premium, no tracking. All data stays on your
-  device; one JSON file backs up everything.
-- **Pages and sections:** keep Daily, Gym, Medicine … on their own pages, split into
-  sections such as Morning / Before office / Night. Starts empty: add your own habits
-  or pick a template.
-- **Plan each habit:** weekdays, a time (anytime, part of the day, exact time or a
-  range), doses per day, and a day / week / month goal.
-- **Track:** tick and untick, drag and drop to reorder, per-habit streaks, notes per
-  day / week / month, week and month grids.
-- **Reminders:** per habit, a morning brief and an end-of-day report.
-- **Stats:** whole-day analysis filtered by page and section, a plan-vs-actual line,
-  and comparisons of any two weeks or months in percentages.
-- **Print and share** tracker sheets and summary cards.
+## One look, and you know
 
-**Status:** 0.10.0. Pages, sections, weekdays, times, doses, goals, streaks, drag and drop,
-week and month grids, a calendar, notes, one-day to-dos, archive, templates, settings, themes, stats, comparisons,
-reminders and reports, keyboard shortcuts, print sheets, pictures to share, import, offline use and automatic JSON backup work. **Open it:** <https://withrvr.github.io/habbit-tracking/>
-(then install it from the browser menu). GitHub Pages must publish the Vite
-build from GitHub Actions (`Settings → Pages → Source: GitHub Actions`). See
-[docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+Most trackers give you a wall of boxes. This one gives you your day: how much is done, and the
+one thing that comes next. Tap it, and the colour rises.
 
-| Doc | What it covers |
+## What gets better
+
+- **You stop forgetting.** Habits have a time, and the next one is always on top.
+- **You see the truth.** This week against last week, in percent, against what you had planned.
+- **A bad day stays one day.** Skip when you rest. Days off never break a streak.
+- **It stays yours.** Everything is kept on your device. No ads, no sign-up, nobody watching.
+
+## Made for
+
+| | |
 |---|---|
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Versions, scope, "Done when" lists, recommendations, future ideas |
-| [docs/PRODUCT.md](docs/PRODUCT.md) | Every screen and behaviour |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Stack, data model, domain rules, notifications, quality gates |
-| [docs/adr/](docs/adr/) | Decisions and why |
-| [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md) | Branches, pull requests, commits, issues (P0–P3) |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | What changed in each version |
+| ☀️ **A daily routine** | Morning, office and night, each with its own progress |
+| 💊 **Medicine** | Twice a day, at 8 and at 20, and you see which dose is missing |
+| 🏋️ **The gym** | Only on your days, or "4 times a week, any days" |
+| 📚 **Study** | A little every day, and a streak that shows it |
 
-[MIT License](LICENSE)
+Start with a ready template or an empty page. Notes, reminders while the app is open, sheets to
+print and pictures to share are in it too.
+
+## Make it your colour
+
+Yellow to begin with. Choose any other, one for light and one for dark.
+
+<p align="center">
+  <img src="public/screenshots/phone-dark.jpg" width="240" alt="Today in the dark theme">
+  <img src="public/screenshots/phone-colour.jpg" width="240" alt="Today in blue">
+  <img src="public/screenshots/phone-settings.jpg" width="240" alt="Choosing the colours for light and dark">
+</p>
+
+## On your phone in ten seconds
+
+1. Open **[withrvr.github.io/habbit-tracking](https://withrvr.github.io/habbit-tracking/)**
+2. **Android:** browser menu → *Install app*. **iPhone:** Share → *Add to Home Screen*.
+3. Add your first habit.
+
+It works without internet, and on tablets and computers as well.
+
+---
+
+<sub>[What's new](docs/CHANGELOG.md) · [Report a problem](https://github.com/withrvr/habbit-tracking/issues/new/choose) · [Build with us](docs/CONTRIBUTING.md) · [MIT License](LICENSE)</sub>
