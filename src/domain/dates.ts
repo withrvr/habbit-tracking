@@ -32,9 +32,12 @@ export const minutesNow = (now: Date = new Date(), startHour = 0) =>
 
 const ISO_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
+/** A date outside these years is a typing mistake, and counting its days would take ages. */
+export const FIRST_DATE = "1970-01-01";
+export const LAST_DATE = "2199-12-31";
+
 export function isISODate(s: string): boolean {
-  const m = ISO_RE.exec(s);
-  if (!m) return false;
+  if (!ISO_RE.test(s) || s < FIRST_DATE || s > LAST_DATE) return false;
   const d = parseISODate(s);
   return toISODate(d) === s;
 }

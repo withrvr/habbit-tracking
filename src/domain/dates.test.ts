@@ -56,6 +56,9 @@ describe("dates", () => {
     expect(isISODate("2026-12-07")).toBe(true);
     expect(isISODate("2026-02-30")).toBe(false);
     expect(isISODate("7/12/2026")).toBe(false);
+    // Typing mistakes in the year.
+    expect(["0202-12-02", "0026-12-02", "1202-12-02"].some(isISODate)).toBe(false);
+    expect(isISODate("2206-12-02")).toBe(false);
   });
 
   it("formats days", () => {

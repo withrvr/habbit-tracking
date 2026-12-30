@@ -13,6 +13,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
 
 - A dose ticked in a notification and one ticked in the app, or in two tabs, at the same moment
   both count. Before, the later one replaced the other.
+- A mistyped year in a date (0202 for 2026) is refused. Before, it could leave Today blank, or
+  keep a habit out of a backup that is read back.
 
 ## 0.9.0 - 2026-12-30
 

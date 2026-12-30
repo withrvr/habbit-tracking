@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { type Pick, togglePick } from "../../domain/analysis";
-import { earlier, periodOf } from "../../domain/dates";
+import { earlier, FIRST_DATE, periodOf } from "../../domain/dates";
 import { type DateRange, type RangeKey, resolveRange, shiftRange } from "../../domain/ranges";
 import type { ISODate, Page, Section } from "../../domain/types";
 import { activePages, pages, sections, sectionsByPage, today } from "../../state/app";
@@ -127,6 +127,7 @@ function RangeSheet(props: {
           From
           <input
             type="date"
+            min={FIRST_DATE}
             max={now}
             value={from}
             onInput={(e) => setFrom(e.currentTarget.value as ISODate)}
@@ -136,6 +137,7 @@ function RangeSheet(props: {
           To
           <input
             type="date"
+            min={FIRST_DATE}
             max={now}
             value={to}
             onInput={(e) => setTo(e.currentTarget.value as ISODate)}

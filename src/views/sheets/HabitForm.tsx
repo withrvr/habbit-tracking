@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { FIRST_DATE } from "../../domain/dates";
 import { cleanName, GENERAL_SECTION, NO_REMINDER } from "../../domain/factory";
 import { type PlanPatch, planDiff, planOn, tidyTerms } from "../../domain/plan";
 import {
@@ -190,6 +191,7 @@ function EditForm({ habit, focus }: { habit: Habit; focus?: "days" }) {
           <input
             type="date"
             value={startDate}
+            min={FIRST_DATE}
             max={today.value}
             onInput={(e) => setStartDate(e.currentTarget.value)}
           />
