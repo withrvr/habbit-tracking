@@ -10,6 +10,8 @@ const launchOptions = executablePath ? { executablePath } : { channel: "chromium
 const port = process.env.PORT || "4173";
 const baseURL = `http://localhost:${port}/habbit-tracking/`;
 
+const OTHERS = "browsers.spec.ts";
+
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
@@ -29,5 +31,14 @@ export default defineConfig({
   projects: [
     { name: "android", use: { ...devices["Pixel 7"], launchOptions } },
     { name: "windows", use: { ...devices["Desktop Chrome"], launchOptions } },
+    // One file runs in the other browsers too. They come with `npx playwright install`.
+    ...(executablePath
+      ? []
+      : [
+          { name: "firefox", use: devices["Desktop Firefox"], testMatch: OTHERS },
+          { name: "mac", use: devices["Desktop Safari"], testMatch: OTHERS },
+          { name: "iphone", use: devices["iPhone 15"], testMatch: OTHERS },
+          { name: "ipad", use: devices["iPad Pro 11"], testMatch: OTHERS },
+        ]),
   ],
 });

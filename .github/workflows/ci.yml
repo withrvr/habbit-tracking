@@ -38,7 +38,25 @@ jobs:
         # it adds, for scripts this app does not use, can take longer than the whole job.
         run: npx playwright install --no-shell chromium
       - name: End-to-end tests (Android and Windows viewports)
-        run: npm run e2e
+        run: npm run e2e -- --project=android --project=windows
+
+  browsers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+      - name: Firefox, Safari on a Mac, an iPhone and an iPad
+        run: >
+          npm run e2e --
+          --project=firefox --project=mac --project=iphone --project=ipad
 
   lighthouse:
     runs-on: ubuntu-latest

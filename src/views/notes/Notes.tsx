@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { periodHash } from "../../app/router";
 import { periodLabel, periodOf, type Scope } from "../../domain/dates";
+import { groupBy } from "../../domain/group";
 import { findNotes } from "../../domain/notes";
 import { notes, today } from "../../state/app";
 import { openSheet } from "../../state/sheet";
@@ -23,7 +24,7 @@ export default function Notes(props: { search: boolean }) {
   const [scope, setScope] = useState<Scope | "all">("all");
   const [query, setQuery] = useState("");
   const found = findNotes(notes.value, scope, query);
-  const groups = Map.groupBy(found, (n) => `${n.scope}|${n.key}`);
+  const groups = groupBy(found, (n) => `${n.scope}|${n.key}`);
   const newScope = scope === "all" ? "day" : scope;
 
   return (

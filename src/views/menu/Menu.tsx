@@ -16,6 +16,9 @@ const BACKUP_WORDS = {
 
 const NOTICE_WORDS = { default: "Off", granted: "Allowed", denied: "Blocked", unsupported: "" };
 
+/** Only Safari on an iPhone or iPad says whether it runs from the Home Screen. */
+const IS_IOS = "standalone" in navigator;
+
 export default function Menu() {
   const habitTotal = habits.value.filter((h) => h.archivedAt === null).length;
 
@@ -106,6 +109,17 @@ export default function Menu() {
           <button type="button" class="btn btn-primary" onClick={() => void install()}>
             Install the app
           </button>
+        ) : IS_IOS ? (
+          <>
+            <p class="muted">
+              In Safari: <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+            </p>
+            <p class="muted">
+              Do it before you start. Safari may clear a page that was not opened for 7 days; the
+              app on the Home Screen keeps its habits. It starts empty: a backup file brings over
+              what is here.
+            </p>
+          </>
         ) : (
           <p class="muted">
             Use the browser menu: <strong>Install app</strong> or{" "}

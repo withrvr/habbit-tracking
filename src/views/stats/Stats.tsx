@@ -1,3 +1,4 @@
+import { groupBy } from "../../domain/group";
 import "../../styles/charts.css";
 import { useState } from "preact/hooks";
 import { compareHash, dayHash, go, habitHash, statsHash, summaryHash } from "../../app/router";
@@ -240,7 +241,7 @@ export function YearMap(props: { habits: Habit[]; end: ISODate; onPick: (d: ISOD
   const { habits: list, end } = props;
   const dates = datesIn({ from: addDays(end, -364), to: end });
   const percent = (d: ISODate) => score(list, [d]).percent;
-  const months = Map.groupBy(dates, (d) => d.slice(0, 7));
+  const months = groupBy(dates, (d) => d.slice(0, 7));
   return (
     <ChartCard
       title="The year, day by day"

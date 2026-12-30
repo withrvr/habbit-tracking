@@ -94,6 +94,10 @@ export default function Notifications() {
             <strong>Android:</strong> reminders come while the app is open or was used a short time
             ago. The phone may put it to sleep; Today then shows what was missed.
           </li>
+          <li>
+            <strong>iPhone and iPad:</strong> only the app on the Home Screen can show them (Safari:
+            Share, then Add to Home Screen), and only while it is open.
+          </li>
           <li>Nothing is sent anywhere, so nothing can wake the app once it is closed.</li>
         </ul>
       </section>
