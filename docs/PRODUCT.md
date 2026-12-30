@@ -68,6 +68,9 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
 Desktop (≥ 900 px): a left sidebar with the same items and the pages below them.
 
+Another screen opens at its top; Back returns to where one was. Messages show above the tab bar,
+and at the top of a sheet while one is open.
+
 ---
 
 ## 4. First launch: no default habits

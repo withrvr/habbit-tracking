@@ -174,25 +174,29 @@ function stamp(entry: Entry): void {
 if (typeof window !== "undefined") {
   if (!entryOf(history.state)) stamp("root");
   window.addEventListener("hashchange", () => {
-    if (!entryOf(history.state)) stamp("app");
-    show();
+    const isNew = !entryOf(history.state);
+    if (isNew) stamp("app");
+    show(isNew);
   });
 }
 
 let shown = typeof location === "undefined" ? "" : location.hash;
 
 /** Once for each address: the event for one that `go` has shown must not close what opened since. */
-function show(): void {
+function show(isNew: boolean): void {
   if (location.hash === shown) return;
   shown = location.hash;
-  route.value = parseRoute(shown);
+  const next = parseRoute(shown);
+  // Another screen starts at its top. When going back, the browser knows the place.
+  if (isNew && next.name !== route.value.name) window.scrollTo(0, 0);
+  route.value = next;
 }
 
 export function go(hash: string, replace = false): void {
   if (replace) history.replaceState({ habitEntry: entryOf(history.state) ?? "root" }, "", hash);
   else location.hash = hash;
   // The event for it comes later; whoever called wants to act on the new screen.
-  show();
+  show(true);
 }
 
 /**

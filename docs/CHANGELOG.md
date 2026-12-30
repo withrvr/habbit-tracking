@@ -26,6 +26,7 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   at which the day ends is changed.
 - A page that comes back by merging, or from a damaged file, always has a section to add habits
   to.
+- Another screen opens at its top instead of half-way down. Back returns to where one was.
 
 ## 0.9.0 - 2026-12-30
 

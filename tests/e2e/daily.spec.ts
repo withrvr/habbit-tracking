@@ -1,0 +1,26 @@
+import { expect, type Page, test } from "@playwright/test";
+import { openDemo } from "./helpers.ts";
+
+/** Small things that get in the way when the app is used every day. */
+
+const scrollTop = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+
+test("a screen opens at its top, and Back returns to the place", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/stats");
+  await page.getByRole("region", { name: "Week by week" }).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.getByRole("link", { name: "Today" }).click();
+  await expect(page.locator(".habit-row").first()).toBeInViewport();
+  expect(await scrollTop(page)).toBe(0);
+  await page.goBack();
+  await expect.poll(() => scrollTop(page)).toBe(600);
+});
+
+test("another day keeps the place on the screen", async ({ page }) => {
+  await openDemo(page);
+  await page.evaluate(() => window.scrollTo(0, 40));
+  await page.evaluate(() => (location.hash = "#/day/2026-12-08"));
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("8 Dec");
+  expect(await scrollTop(page)).toBe(40);
+});
