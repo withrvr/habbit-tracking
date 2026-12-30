@@ -34,6 +34,7 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
 - Ticking many habits in a row shows one celebration at a time, not a pile of them over the
   list.
 - The past days of archived pages can be opened when only one page, or none, is left in use.
+- "Add another" starts again at the top of the form, with the name to type.
 
 ## 0.9.0 - 2026-12-30
 

@@ -69,6 +69,20 @@ test("many celebrations at once leave the list free", async ({ page }) => {
   await expect(page.locator(".toast-party")).toHaveCount(1);
 });
 
+test("Add another starts at the top, with the name to type", async ({ page }) => {
+  await openDemo(page);
+  await page.getByRole("button", { name: "New habit" }).click();
+  const name = page.getByRole("dialog").getByLabel("Name");
+  await name.fill("Yoga");
+  await page.getByText("More: times a day, goal, points").click();
+  await page.getByRole("button", { name: "Add another" }).click();
+  await expect(name).toHaveValue("");
+  await expect(name).toBeFocused();
+  await expect(page.getByRole("heading", { name: "New habit" })).toBeInViewport({ ratio: 1 });
+  // What was added is said where it can be seen.
+  await expect(page.getByRole("dialog").getByText("Added “Yoga”.")).toBeInViewport();
+});
+
 test("letting go of selected text outside a sheet keeps it open", async ({ page, isMobile }) => {
   test.skip(isMobile, "text is selected with the mouse");
   await openDemo(page);
