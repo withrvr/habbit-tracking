@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useId } from "preact/hooks";
 import { goalMax } from "../domain/plan";
-import { toMinutes } from "../domain/times";
+import { toMinutes, toTime } from "../domain/times";
 import type { DayPart, Goal, HabitTime, HHMM } from "../domain/types";
 
 /** The fields that describe when and how often a habit is done. */
@@ -160,11 +160,7 @@ export function TimeField(props: {
   );
 }
 
-export function addMinutes(time: HHMM, by: number): HHMM {
-  const total = (toMinutes(time) + by) % (24 * 60);
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
-}
+export const addMinutes = (time: HHMM, by: number): HHMM => toTime(toMinutes(time) + by);
 
 export const MAX_DOSES = 12;
 

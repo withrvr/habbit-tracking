@@ -19,10 +19,12 @@ import {
   updateMeta,
 } from "../state/app";
 import { type Waiting, waiting } from "../state/live";
+import { missed } from "../state/notices";
 import { goodDays, score } from "../state/scores";
 import { openMenu, openSheet, sheet } from "../state/sheet";
 import { DropLine } from "../ui/DropLine";
 import { Icon } from "../ui/Icon";
+import { lazy } from "../ui/lazy";
 import { PeriodHeader } from "../ui/PeriodHeader";
 import { ProgressRing } from "../ui/ProgressRing";
 import { dragging, useSortable } from "../ui/sortable";
@@ -32,6 +34,8 @@ import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
 import { PageChips } from "./PageChips";
 import { TodoCard } from "./TodoCard";
+
+const MissedCard = lazy(() => import("./MissedCard"));
 
 export function Today({ date: routeDate, openAdd }: { date: ISODate | null; openAdd: boolean }) {
   const date = routeDate ?? today.value;
@@ -91,6 +95,7 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
       <PageChips dates={[date]} addTo={date}>
         {date === today.value && <NowChip />}
       </PageChips>
+      {date === today.value && missed.value.length > 0 && <MissedCard />}
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
       {locked && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
 

@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { cleanName, GENERAL_SECTION } from "../../domain/factory";
+import { cleanName, GENERAL_SECTION, NO_REMINDER } from "../../domain/factory";
 import { type PlanPatch, planDiff, planOn, tidyTerms } from "../../domain/plan";
-import { HABIT_COLORS, type Habit, type ISODate, type PlanVersion } from "../../domain/types";
+import {
+  HABIT_COLORS,
+  type Habit,
+  type ISODate,
+  type PlanVersion,
+  type Reminder,
+} from "../../domain/types";
 import { addHabit, updateHabit } from "../../state/actions";
 import {
   activePages,
@@ -15,6 +21,7 @@ import {
 import { closeSheet } from "../../state/sheet";
 import { ColorField, EmojiField, NameField, WeekdayField } from "../../ui/fields";
 import { DosesField, GoalField, Stepper, TimeField } from "../../ui/planFields";
+import { ReminderField } from "../../ui/ReminderField";
 import { Sheet } from "../../ui/Sheet";
 import { showToast } from "../../ui/toast";
 
@@ -24,6 +31,7 @@ interface Draft {
   color: string;
   sectionId: string | null;
   plan: Omit<PlanVersion, "from">;
+  reminder: Reminder;
 }
 
 const nextColor = (color: string) =>
@@ -40,8 +48,8 @@ const startingPlan = (sectionId: string | null): Draft["plan"] => {
 export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
   const [draft, setDraft] = useState<Draft>(() => {
     const sectionId = props.sectionId ?? defaultSectionId();
-    const { emoji, color } = settings.value.newHabit;
-    return { name: "", emoji, color, sectionId, plan: startingPlan(sectionId) };
+    const { emoji, color, reminder = NO_REMINDER } = settings.value.newHabit;
+    return { name: "", emoji, color, sectionId, plan: startingPlan(sectionId), reminder };
   });
   /** Set once the plan is changed by hand, so changing section stops replacing them. */
   const chosen = useRef(false);
@@ -68,6 +76,7 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
       color: nextColor(draft.color),
       sectionId: habit.sectionId,
       plan: startingPlan(habit.sectionId),
+      reminder: settings.value.newHabit.reminder ?? NO_REMINDER,
     });
     showToast({ text: `Added “${habit.name}”.` }, 2000);
   }
@@ -110,6 +119,7 @@ function EditForm({ habit, focus }: { habit: Habit; focus?: "days" }) {
     color: habit.color,
     sectionId: habit.sectionId,
     plan: current,
+    reminder: habit.reminder,
   });
   const [startDate, setStartDate] = useState(habit.startDate);
   const [applies, setApplies] = useState<"today" | "past">("today");
@@ -252,6 +262,11 @@ function HabitFields(props: {
           onChange={(time) => setPlan({ time })}
         />
       )}
+      <ReminderField
+        value={draft.reminder}
+        plan={plan}
+        onChange={(reminder) => onChange({ reminder })}
+      />
       {activePages.value.length > 0 && (
         <label class="field">
           <span>Page and section</span>

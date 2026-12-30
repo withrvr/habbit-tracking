@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { defineConfig, type Plugin } from "vite";
+import { build, defineConfig, type Plugin } from "vite";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
   version: string;
@@ -31,35 +31,45 @@ function serviceWorker(): Plugin {
     name: "habit-tracker-sw",
     apply: "build",
     enforce: "post", // after Vite adds index.html to the bundle
-    buildStart() {
-      this.emitFile({ type: "chunk", id: "src/sw.ts", fileName: "sw.js" });
-    },
-    generateBundle(_options, bundle) {
+    async generateBundle(_options, bundle) {
+      // A build of its own: a worker cannot share chunks with the app.
+      const built = await build({
+        configFile: false,
+        publicDir: false,
+        logLevel: "warn",
+        build: {
+          write: false,
+          target: "es2022",
+          rollupOptions: { input: "src/sw.ts", output: { format: "iife" } },
+        },
+      });
+      const code = [built]
+        .flat()
+        .flatMap((b) => ("output" in b ? b.output : []))
+        .find((o) => o.type === "chunk")?.code;
+      if (!code) throw new Error("src/sw.ts was not built");
       const files = [
         "./",
         // index.html is cached as "./".
-        ...Object.keys(bundle).filter(
-          (f) => f !== "sw.js" && f !== "index.html" && !f.endsWith(".map"),
-        ),
+        ...Object.keys(bundle).filter((f) => f !== "index.html" && !f.endsWith(".map")),
         ...publicFiles(),
       ];
-      const sw = bundle["sw.js"];
-      if (sw?.type !== "chunk") throw new Error("sw.js chunk missing");
       if (!bundle["index.html"]) throw new Error("index.html missing from the bundle");
       // Hash every file's content, so a change to any of them reaches installed apps.
-      const hash = createHash("sha256");
+      const hash = createHash("sha256").update(code);
       for (const f of files.sort()) {
         const item = bundle[f === "./" ? "index.html" : f];
         hash.update(f);
         if (!item) hash.update(readFileSync(join("public", f)));
         else hash.update(item.type === "chunk" ? item.code : item.source);
       }
-      sw.code = sw.code
+      const source = code
         .replace("__PRECACHE__", JSON.stringify(files))
         .replace(
           "__CACHE_VERSION__",
           JSON.stringify(`${pkg.version}-${hash.digest("hex").slice(0, 12)}`),
         );
+      this.emitFile({ type: "asset", fileName: "sw.js", source });
     },
   };
 }

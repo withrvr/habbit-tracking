@@ -24,6 +24,7 @@ import {
 } from "../domain/ordering";
 import { toTemplate } from "../domain/pageTemplate";
 import { archiveHabit, editPlan, type PlanPatch, planOn, restoreHabit } from "../domain/plan";
+import { withDose } from "../domain/schedule";
 import { MILESTONES, streakWords } from "../domain/streaks";
 import { withKnownPart } from "../domain/times";
 import type {
@@ -34,6 +35,7 @@ import type {
   ISODate,
   Note,
   Page,
+  Reminder,
   SavedCompare,
   Section,
   Template,
@@ -92,26 +94,19 @@ const isOpenNow = (habit: Habit, date: ISODate) =>
  * after the last dose clears them all, so that one can be undone.
  */
 export async function toggleHabit(habit: Habit, date: ISODate) {
-  const { doses } = planOn(habit, date);
-  const current = getEntry(habit.id, date);
-  const count = current?.count ?? 0;
-  if (count >= doses) return clearTicks(habit, date);
   const now = nowISO();
-  const value: Entry = {
-    habitId: habit.id,
-    date,
-    count: count + 1,
-    skipped: false,
-    doneAt: [...(current?.doneAt ?? []), isOpenNow(habit, date) ? now : null],
+  const value = withDose(habit, date, getEntry(habit.id, date), {
+    doneAt: isOpenNow(habit, date) ? now : null,
     updatedAt: now,
-  };
+  });
+  if (!value) return clearTicks(habit, date);
   const before = streak(habit, today.value).current;
   if (!(await commit([{ type: "put", store: "entries", value }]))) return;
   const { current: after, unit } = streak(habit, today.value);
   // Repairing a missed day can join two runs and jump past a milestone.
   const reached = MILESTONES.findLast((m) => before < m && m <= after);
   const party = `${habit.id} ${reached} ${today.value}`;
-  if (reached !== undefined && !celebrated.has(party)) {
+  if (settings.value.celebrate && reached !== undefined && !celebrated.has(party)) {
     celebrated.add(party);
     showToast({
       kind: "party",
@@ -168,6 +163,7 @@ export interface HabitInput {
   color: string;
   sectionId: string | null;
   plan?: PlanPatch;
+  reminder?: Reminder;
 }
 
 /**
@@ -203,6 +199,7 @@ export async function addHabit(input: HabitInput, fromDate: ISODate): Promise<Ha
       color: input.color,
       order: nextOrder(habitsIn(habits.value, section.id)),
       startDate,
+      ...(input.reminder && { reminder: input.reminder }),
     },
     now,
     input.plan,
@@ -217,6 +214,7 @@ export interface HabitPatch {
   color?: string;
   sectionId?: string;
   startDate?: ISODate;
+  reminder?: Reminder;
   plan?: { patch: PlanPatch; applies: "today" | "past" };
 }
 
@@ -385,7 +383,7 @@ export async function deleteSection(section: Section, withHabits: boolean): Prom
 
 // ---- pages -------------------------------------------------------------------------------
 
-export type PageInput = Pick<Page, "name" | "emoji" | "color">;
+export type PageInput = Pick<Page, "name" | "emoji" | "color" | "muted">;
 
 export async function addPage(input: PageInput): Promise<Page | null> {
   const now = nowISO();

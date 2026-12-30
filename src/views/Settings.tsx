@@ -1,13 +1,16 @@
 import { useState } from "preact/hooks";
 import { go } from "../app/router";
-import { SETTING_GROUPS, type SettingField } from "../domain/settings";
+import { NO_REMINDER } from "../domain/factory";
+import { SETTING_GROUPS } from "../domain/settings";
 import type { HabitColor, HabitDefaults } from "../domain/types";
 import { saveSettings, settings } from "../state/app";
 import { resetSettings } from "../state/data";
 import { Confirm } from "../ui/Confirm";
 import { ColorField, EmojiField, WeekdayField } from "../ui/fields";
 import { Icon } from "../ui/Icon";
-import { Choices, DosesField, GoalField, Stepper, TimeField } from "../ui/planFields";
+import { DosesField, GoalField, Stepper, TimeField } from "../ui/planFields";
+import { ReminderField } from "../ui/ReminderField";
+import { Fields } from "../ui/SettingFields";
 import { SubPage } from "../ui/SubPage";
 
 /** Every change is saved at once. The screen draws what `domain/settings.ts` lists. */
@@ -15,16 +18,21 @@ export default function Settings() {
   const [asking, setAsking] = useState(false);
   return (
     <SubPage title="Settings">
-      {SETTING_GROUPS.map((g) => (
+      {SETTING_GROUPS.filter((g) => g.id !== "notifications").map((g) => (
         <section key={g.id} class="card menu-card settings" aria-label={g.title}>
           <h2>{g.title}</h2>
-          {g.fields.map((f) => (
-            <Field key={f.key} field={f} />
-          ))}
+          <Fields fields={g.fields} />
           {g.id === "calendar" && (
             <button type="button" class="action" onClick={() => go("#/parts")}>
               <Icon name="clock" size={20} />
               <span>Parts of the day</span>
+              <Icon name="right" size={18} />
+            </button>
+          )}
+          {g.id === "behaviour" && (
+            <button type="button" class="action" onClick={() => go("#/notifications")}>
+              <Icon name="bell" size={20} />
+              <span>Notifications</span>
               <Icon name="right" size={18} />
             </button>
           )}
@@ -49,55 +57,6 @@ export default function Settings() {
         )}
       </section>
     </SubPage>
-  );
-}
-
-function Field({ field: f }: { field: SettingField }) {
-  const value = settings.value[f.key];
-  const set = (next: unknown) => void saveSettings({ [f.key]: next });
-  const hint = f.hint && <small class="hint">{f.hint}</small>;
-  if (f.kind === "toggle")
-    return (
-      <label class="switch-line">
-        <span>
-          {f.label}
-          {hint}
-        </span>
-        <input
-          type="checkbox"
-          role="switch"
-          aria-checked={value as boolean}
-          checked={value as boolean}
-          onChange={() => set(!value)}
-        />
-      </label>
-    );
-  if (f.kind === "color")
-    return <ColorField legend={f.label} value={value as HabitColor} onChange={set} />;
-  const options = f.options as readonly (readonly [string | number, string])[];
-  if (options.length > 4)
-    return (
-      <label class="switch-line">
-        <span>
-          {f.label}
-          {hint}
-        </span>
-        <select
-          value={String(value)}
-          onChange={(e) => set(options[e.currentTarget.selectedIndex]?.[0])}
-        >
-          {options.map(([v, text]) => (
-            <option key={v} value={String(v)}>
-              {text}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
-  return (
-    <Choices legend={f.label} value={value as string | number} options={options} onChange={set}>
-      {hint}
-    </Choices>
   );
 }
 
@@ -129,6 +88,11 @@ function NewHabitCard() {
       )}
       <DosesField doses={plan.doses} doseTimes={plan.doseTimes} onChange={setPlan} />
       <GoalField value={plan.goal} days={plan.days.length} onChange={(goal) => setPlan({ goal })} />
+      <ReminderField
+        value={newHabit.reminder ?? NO_REMINDER}
+        plan={plan}
+        onChange={(reminder) => change({ reminder })}
+      />
       <fieldset class="field">
         <legend>Weight in the score</legend>
         <Stepper

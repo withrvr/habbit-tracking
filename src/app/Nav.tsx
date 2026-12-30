@@ -11,7 +11,16 @@ const TABS: { label: string; icon: IconName; href: string; routes: Route["name"]
     label: "Menu",
     icon: "menu",
     href: "#/menu",
-    routes: ["menu", "pages", "parts", "templates", "settings", "backup"],
+    routes: [
+      "menu",
+      "pages",
+      "parts",
+      "templates",
+      "settings",
+      "backup",
+      "notifications",
+      "report",
+    ],
   },
 ];
 

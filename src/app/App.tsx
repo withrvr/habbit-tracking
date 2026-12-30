@@ -1,5 +1,5 @@
 import { useEffect } from "preact/hooks";
-import { fatalError, habits, meta, ready, updateMeta } from "../state/app";
+import { fatalError, habits, meta, ready, today, updateMeta } from "../state/app";
 import { sheet } from "../state/sheet";
 import { Announcer } from "../ui/announce";
 import { lazy } from "../ui/lazy";
@@ -20,6 +20,8 @@ const Parts = lazy(() => import("../views/Parts"));
 const TemplateList = lazy(() => import("../views/Templates"));
 const Settings = lazy(() => import("../views/Settings"));
 const Backup = lazy(() => import("../views/Backup"));
+const Notifications = lazy(() => import("../views/Notifications"));
+const Report = lazy(() => import("../views/Report"));
 const Sheets = lazy(() => import("../views/sheets"));
 
 export function App() {
@@ -59,6 +61,9 @@ export function App() {
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "parts") view = <Parts />;
   else if (r.name === "settings") view = <Settings />;
+  else if (r.name === "notifications") view = <Notifications />;
+  else if (r.name === "report")
+    view = <Report key={r.kind} kind={r.kind} date={r.date ?? today.value} />;
   else if (r.name === "backup") view = <Backup />;
   else if (r.name === "templates")
     view = (

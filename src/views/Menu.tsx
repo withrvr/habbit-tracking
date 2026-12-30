@@ -2,6 +2,7 @@ import { autoBackup } from "../app/backup";
 import { install, installed, installPrompt } from "../app/pwa";
 import { go } from "../app/router";
 import { habits } from "../state/app";
+import { permission } from "../state/notices";
 import { Icon } from "../ui/Icon";
 
 const BACKUP_WORDS = {
@@ -11,6 +12,8 @@ const BACKUP_WORDS = {
   paused: "Paused",
   failed: "Not working",
 };
+
+const NOTICE_WORDS = { default: "Off", granted: "Allowed", denied: "Blocked", unsupported: "" };
 
 export function Menu() {
   const habitTotal = habits.value.filter((h) => h.archivedAt === null).length;
@@ -33,6 +36,12 @@ export function Menu() {
           <span>Settings</span>
           <Icon name="right" size={18} />
         </button>
+        <button type="button" class="action" onClick={() => go("#/notifications")}>
+          <Icon name="bell" size={20} />
+          <span>Notifications</span>
+          <small class="muted">{NOTICE_WORDS[permission.value]}</small>
+          <Icon name="right" size={18} />
+        </button>
         <button type="button" class="action" onClick={() => go("#/backup")}>
           <Icon name="download" size={20} />
           <span>Backup and data</span>
@@ -47,6 +56,19 @@ export function Menu() {
         <button type="button" class="action" onClick={() => go("#/templates")}>
           <Icon name="template" size={20} />
           <span>Add a page from a template</span>
+          <Icon name="right" size={18} />
+        </button>
+      </nav>
+
+      <nav class="card menu-links" aria-label="Reports">
+        <button type="button" class="action" onClick={() => go("#/report/morning")}>
+          <Icon name="sun" size={20} />
+          <span>Morning brief</span>
+          <Icon name="right" size={18} />
+        </button>
+        <button type="button" class="action" onClick={() => go("#/report/eod")}>
+          <Icon name="moon" size={20} />
+          <span>End-of-day report</span>
           <Icon name="right" size={18} />
         </button>
       </nav>

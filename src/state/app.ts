@@ -72,12 +72,20 @@ export const habitsBySection = computed(() => {
   return map;
 });
 
-/** The habits of the pages in use, in the order they show. */
-export const habitsInOrder = computed(() =>
-  activePages.value.flatMap((p) =>
-    (sectionsByPage.value.get(p.id) ?? []).flatMap((s) => habitsBySection.value.get(s.id) ?? []),
-  ),
+/** Every habit in the order it shows, those of archived pages included: they had their days. */
+export const allInOrder = computed(() =>
+  [...pages.value]
+    .sort(byOrder)
+    .flatMap((p) =>
+      (sectionsByPage.value.get(p.id) ?? []).flatMap((s) => habitsBySection.value.get(s.id) ?? []),
+    ),
 );
+
+/** The habits of the pages in use, in the order they show. */
+export const habitsInOrder = computed(() => {
+  const inUse = new Set(activePages.value.map((p) => p.id));
+  return allInOrder.value.filter((h) => inUse.has(h.pageId));
+});
 
 export const currentPageId = computed(() => {
   const sel = selectedPageId.value;
@@ -114,7 +122,7 @@ export const nowISO = () => new Date().toISOString();
 
 export async function init(s?: Store): Promise<void> {
   try {
-    store = s ?? (await openStore());
+    store = s ?? (await openStore(undefined, () => location.reload()));
     await reload();
     ready.value = true;
     if (channel) channel.onmessage = () => void reload();
