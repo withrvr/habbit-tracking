@@ -37,6 +37,17 @@ async function openReady(page: Page, change = withReminder) {
   await page.locator(".habit-row").first().waitFor();
 }
 
+/**
+ * Let the clock run, and wait until the app has looked at it. The look waits for a lock, in real
+ * time: with a clock this fast it could otherwise come minutes late.
+ */
+async function runPastLook(page: Page, time: string) {
+  const seen = () => page.evaluate(() => localStorage.getItem("habit-tracker.seen"));
+  const before = await seen();
+  await page.clock.runFor(time);
+  await expect.poll(seen).not.toBe(before);
+}
+
 const shown = (page: Page) =>
   page.evaluate(async () => {
     const reg = await navigator.serviceWorker.getRegistration();
@@ -410,7 +421,8 @@ test.describe("without permission", () => {
     await openReady(page);
     await look(page, "hidden");
     // A tab in the background lets the others look at the clock first.
-    await page.clock.runFor("02:30");
+    await runPastLook(page, "01:30");
+    await runPastLook(page, "01:00");
     await look(page, "visible");
     await expect(page.getByRole("region", { name: "While the app was closed" })).toContainText(
       "Vitamins",
@@ -420,8 +432,9 @@ test.describe("without permission", () => {
   test("coming back to the tab shows a reminder at once", async ({ page }) => {
     await openReady(page);
     await look(page, "hidden");
-    // It knows of the new minute, and still waits for a tab on screen.
-    await page.clock.runFor("02:02");
+    await runPastLook(page, "01:30");
+    // It knows that it is 18:32, and still waits for a tab on screen.
+    await page.clock.runFor("00:32");
     await look(page, "visible");
     await page.clock.runFor(500);
     await expect(page.locator(".toast")).toContainText("Vitamins");
@@ -455,7 +468,7 @@ test.describe("daylight saving", () => {
     });
     // The page's clock is in Berlin: its two in the morning may come twice, or not at all.
     await page.clock.setSystemTime(new Date(now));
-    await page.clock.runFor("00:20");
+    await runPastLook(page, "00:20");
   };
 
   test("an hour that is skipped in spring is not a reminder missed", async ({ page }) => {
