@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { chip, openDemo, row } from "./helpers.ts";
+import { chip, NOW, openDemo, row } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
 
@@ -113,4 +113,21 @@ test("the chip of the page on screen is in view", async ({ page }) => {
   await page.goto("./#/today");
   await expect(chip(page, "Extra page 8")).toHaveAttribute("aria-pressed", "true");
   await expect(chip(page, "Extra page 8")).toBeInViewport({ ratio: 1 });
+});
+
+test("a sheet goes with what was deleted in another tab, for good", async ({ page, context }) => {
+  await openDemo(page);
+  const other = await context.newPage();
+  await other.clock.setFixedTime(NOW);
+  await other.goto("./");
+  await row(page, "Wake").click({ button: "right" });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await row(other, "Wake").click({ button: "right" });
+  await other.getByRole("button", { name: "Delete…" }).click();
+  await other.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await other.getByRole("button", { name: "Undo" }).click();
+  await expect(row(page, "Wake")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });
