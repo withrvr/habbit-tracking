@@ -15,6 +15,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   both count. Before, the later one replaced the other.
 - A mistyped year in a date (0202 for 2026) is refused. Before, it could leave Today blank, or
   keep a habit out of a backup that is read back.
+- A dose after midnight comes last when the day ends later than it, so each dose reminds at its
+  own time, and "due" and "on time" are right.
 
 ## 0.9.0 - 2026-12-30
 

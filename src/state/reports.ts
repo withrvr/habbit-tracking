@@ -5,7 +5,7 @@ import { goalProgress, isDoneOn, isNeededOn } from "../domain/goals";
 import { dayValue, isPlannedOn, planOn } from "../domain/plan";
 import { endOf, type Notice } from "../domain/schedule";
 import { streakWords } from "../domain/streaks";
-import { clockText, startOf, timeLabel, toTime } from "../domain/times";
+import { clockText, doseTimesOf, startOf, timeLabel, toTime } from "../domain/times";
 import type { Habit, ISODate } from "../domain/types";
 import { allInOrder, getEntry, habits, settings, todos } from "./app";
 import { score, streak } from "./scores";
@@ -110,7 +110,7 @@ export function wordsOf(n: Notice): Words {
   if (n.kind === "nag" && end !== null) return { title, body: `Until ${clock(end)}.` };
   const run = streak(habit, n.date);
   const count = (getEntry(habit.id, n.date)?.count ?? 0) + 1;
-  const own = plan.doseTimes?.[n.dose ?? -1];
+  const own = doseTimesOf(plan, settings.value)?.[n.dose ?? -1];
   const body = [
     plan.doses > 1 && `${n.dose === undefined ? count : n.dose + 1} of ${plan.doses}`,
     own ? clockText(own, settings.value.clock) : timeLabel(plan, settings.value),
