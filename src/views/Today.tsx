@@ -76,7 +76,26 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
   const goTo = (d: ISODate) => go(dayHash(d, today.value));
 
   return (
-    <div class="today">
+    <div
+      class="today"
+      onPointerDown={(e) => {
+        const own = (e.target as HTMLElement).closest(".chip-row, input, textarea");
+        swipe.current =
+          settings.value.swipe && e.pointerType === "touch" && !own
+            ? { x: e.clientX, y: e.clientY }
+            : null;
+      }}
+      onPointerUp={(e) => {
+        const s = swipe.current;
+        swipe.current = null;
+        // Letting go of a dragged row is not a swipe.
+        if (!s || dragging.value) return;
+        const dx = e.clientX - s.x;
+        const dy = e.clientY - s.y;
+        if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy))
+          goTo(addDays(date, dx < 0 ? 1 : -1));
+      }}
+    >
       <PeriodHeader scope="day" periodKey={date} />
 
       <section class="card summary" aria-label="Progress">
@@ -102,26 +121,7 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
       <BackupBanner hasHabits={habits.value.some((h) => isActiveOn(h, today.value))} />
       {locked && <p class="notice">This day is in the future. You can tick it when it comes.</p>}
 
-      <div
-        class="day-list"
-        ref={sortable.ref}
-        onPointerDown={(e) => {
-          swipe.current =
-            settings.value.swipe && e.pointerType === "touch"
-              ? { x: e.clientX, y: e.clientY }
-              : null;
-        }}
-        onPointerUp={(e) => {
-          const s = swipe.current;
-          swipe.current = null;
-          // Letting go of a dragged row is not a swipe.
-          if (!s || dragging.value) return;
-          const dx = e.clientX - s.x;
-          const dy = e.clientY - s.y;
-          if (Math.abs(dx) > 70 && Math.abs(dx) > 2 * Math.abs(dy))
-            goTo(addDays(date, dx < 0 ? 1 : -1));
-        }}
-      >
+      <div class="day-list" ref={sortable.ref}>
         {pagesFrom(date).map((page) => (
           <DayPage
             key={page.id}

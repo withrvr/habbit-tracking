@@ -37,6 +37,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
 - "Add another" starts again at the top of the form, with the name to type.
 - With many pages, the chip of the one on screen is in view when coming back to Today.
 - An open form closes for good when its habit is deleted in another tab.
+- A swipe over the summary, notes and to-dos of Today changes the day too, not only one over the
+  habits; and pushing the page chips past their end does not leave the app.
 
 ## 0.9.0 - 2026-12-30
 

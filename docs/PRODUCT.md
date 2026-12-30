@@ -130,7 +130,7 @@ and at the top of a sheet while one is open.
   (Metformin 2×), each tap adds a dose (`1/2`, then ✓). One tap more, or its menu, clears the
   day, with Undo.
 - Ticking today records the time (used for "on time" in Stats).
-- Swipe left or right to change the day. On other days a **Back to today** button shows
+- Swipe left or right anywhere but on the chips or a text field to change the day. On other days a **Back to today** button shows
   in the header, in a place kept free for it, so the page never moves.
 - A **Now** chip counts what is due on any page and jumps to the first one. It reads
   **Overdue** when only overdue habits are left.

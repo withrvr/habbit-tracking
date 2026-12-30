@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { chip, NOW, openDemo, row } from "./helpers.ts";
+import { chip, NOW, openDemo, pointer, row } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
 
@@ -130,4 +130,29 @@ test("a sheet goes with what was deleted in another tab, for good", async ({ pag
   await other.getByRole("button", { name: "Undo" }).click();
   await expect(row(page, "Wake")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("a swipe over the summary changes the day, over the chips it does not", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a swipe needs a finger");
+  await openDemo(page);
+  const title = page.getByRole("heading", { level: 1 });
+  const swipe = async (name: string) => {
+    const box = await page.getByLabel(name, { exact: true }).boundingBox();
+    if (!box) throw new Error("not visible");
+    const finger = await pointer(page);
+    const y = box.y + box.height / 2;
+    await finger.down({ x: 100, y });
+    for (const x of [120, 160, 220, 280]) {
+      await page.waitForTimeout(30);
+      await finger.move({ x, y });
+    }
+    await finger.up();
+  };
+  await swipe("Pages");
+  await expect(title).toContainText("9 Dec");
+  await swipe("Progress");
+  await expect(title).toContainText("8 Dec");
 });

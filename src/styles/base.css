@@ -7,6 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light;
+  /* Pushing a row of chips past its end must not make the browser go back. */
+  overscroll-behavior-x: none;
 }
 
 /* What gets the focus must not scroll to below the tab bar. */
@@ -904,6 +906,7 @@ button.cell-box::after {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding: 2px 2px var(--s3);
   scrollbar-width: none;
 }
@@ -973,8 +976,9 @@ button.cell-box::after {
   margin: 0 0 var(--s3);
 }
 
-.day-list {
-  touch-action: pan-y;
+/* A swipe to the side changes the day. */
+.today {
+  touch-action: pan-y pinch-zoom;
 }
 
 .page-title {
