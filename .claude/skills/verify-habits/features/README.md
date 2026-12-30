@@ -33,3 +33,6 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Habit page | Habit menu → Stats; `#/stats/habit/ID` | `stats.spec.ts` | A tick mended there changes the streak |
 | Compare | Stats → Compare; `#/compare/week/week-1` | `stats.spec.ts` | ▲/▼ with points and percent; ☆ keeps it |
 | Backup reminder | Today, 14 days after the last backup, automatic backup off | `settings.spec.ts` | "Last backup: 14 days ago." |
+| Reminders | Habit form → Reminder; Menu → Notifications; `#/notifications` | `reminders.spec.ts` | A notification at the minute; Done in it is a tick after a reload |
+| Morning brief and end-of-day report | Menu; `#/report/morning`, `#/report/eod` | `reminders.spec.ts` | The same numbers as Today |
+| Missed while closed | Today, after opening the app late | `reminders.spec.ts` | "While the app was closed" with a Done button |

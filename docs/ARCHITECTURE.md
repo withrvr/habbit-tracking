@@ -63,6 +63,7 @@ interface Page {
   color: string;
   order: number;
   archivedAt: ISODate | null;
+  muted?: true;                    // its habits do not remind
   createdAt: string; updatedAt: string;
 }
 
@@ -235,7 +236,7 @@ force on its own dates.
 Hash routes: `#/today`, `#/day/:date`, `#/page/:pageId/day/:date`, `#/week/:week`,
 `#/month/:month`, `#/stats?range=…&show=p.ID,s.ID`, `#/stats/habit/:id`,
 `#/compare/:a/:b?show=…`, `#/notes`,
-`#/settings`, `#/report/morning`, `#/report/eod`, `#/templates`.
+`#/settings`, `#/notifications`, `#/report/morning`, `#/report/eod`, `#/templates`.
 Screens other than Today, Menu and Templates, and all bottom sheets, are lazy chunks
 (`ui/lazy.tsx`). The service worker precaches them, so they open offline; the sheets are
 fetched right after start. Which sheet is open is state (`state/sheet.ts`), not a route;
@@ -251,20 +252,33 @@ changing route closes it.
 - Navigations get the cached app shell; other same-origin GETs are cache-first.
   Nothing outside the origin is fetched or cached.
 - "A new version is ready" toast with **Reload** on update (never reloads by surprise).
-- `notificationclick`: **Done** writes the dose to IndexedDB and refreshes the badge;
-  **Snooze** hands the reminder back to the page scheduler (`postMessage`). A plain
-  click focuses or opens the right route.
+- `notificationclick`: **Done** writes the dose to IndexedDB, **Snooze** keeps the reminder for
+  later in `meta.snoozed`, both through `state/answer.ts`, which the app uses for its own Done
+  button. Answers are taken one after the other, so none overwrites another. Open tabs
+  hear of it on the `BroadcastChannel`. A plain click focuses the app and opens the right route.
+- It is built as one self-contained file: nothing it needs can be missing.
 - No `push` handler: there is no server (ADR-006).
 
 ## 7. Notifications delivery (ADR-006)
 
-**Browser notifications only.** `domain/schedule.ts` turns the settings and plans
-into a list of upcoming notifications (kind, time, habit or page);
-`domain/digest.ts` writes their text from the data. While the app is open (a tab or
-the installed app's window, even minimised), a scheduler fires each one on time
-through `registration.showNotification`. When the app is closed, nothing fires;
-on the next open, the app shows what was missed in Today. No server, no push, no
-calendar files.
+**Browser notifications only.** `domain/schedule.ts` turns the settings and plans into the
+notifications of a day (kind, minute, habit, dose); `domain/digest.ts` writes the text of the
+brief and the report. While the app is open (a tab or the installed app's window, even
+minimised), `state/reminders.ts` looks at the clock every minute and shows what came due since
+the last look through `registration.showNotification`.
+
+- **Only one tab reminds**: the one that holds the Web Lock `habit-tracker-reminders`. When it
+  closes, the next one takes over.
+- **Nothing twice, nothing lost**: the minute of the last look is in `localStorage`, because it
+  has to be written as the app closes. What is more than 10 minutes late was missed while closed
+  or asleep; it goes to `meta.missed`, the card in Today, instead of being shown one by one.
+  Lateness is real time, so the hour that daylight saving skips is not late, and the hour that
+  comes twice reminds once.
+- **One call at a time**: Chromium loses track of a notification that is shown while the list of
+  them is read, so both go through the Web Lock `habit-tracker-notifications`.
+- Without permission a reminder is a toast if someone is looking, or else a line of that card.
+
+No server, no push, no calendar files.
 
 Tip for all-day reminders on Windows: set the installed app to start when you sign
 in (Chrome and Edge both offer this), so its window is always open.

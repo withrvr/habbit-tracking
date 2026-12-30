@@ -5,6 +5,29 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.7.0 - 2026-12-29
+
+### Added
+
+- **Reminders** for the habits you choose, at their time, for each dose, or at a time of their
+  own; and again before a range ends, if you like. **Done** in the notification ticks the habit,
+  **Snooze** brings it back.
+- **Morning brief** (06:00) and **end-of-day report** (22:00), as notifications and as screens:
+  the plan, yesterday or today against the same weekday a week before, what is still open, and
+  streaks at risk.
+- **Notifications** in the Menu: hours, snooze, quiet hours, a switch for each page and habit,
+  what comes next, a test, and how to keep reminders coming on Windows and Android.
+- What came **while the app was closed** is listed in Today, with a Done button.
+- The number of habits left on the icon of the installed app.
+- Milestones of a streak can be switched off in Settings.
+
+### Fixed
+
+- An address with a year at the end of the calendar no longer leaves the screen empty.
+
+Reminders are browser notifications: they come while the app is open, also minimised. Nothing
+is sent anywhere (ADR-006).
+
 ## 0.6.0 - 2026-12-29
 
 ### Added
