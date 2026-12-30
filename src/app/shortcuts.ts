@@ -4,6 +4,7 @@ import {
   currentPageId,
   defaultSectionId,
   fatalError,
+  pages,
   ready,
   selectedPageId,
   settings,
@@ -37,7 +38,7 @@ function onScreen(): { scope: Scope; key: string } | null {
 
 function step(by: -1 | 1) {
   const at = onScreen();
-  if (!at || activePages.value.length === 0) return;
+  if (!at || pages.value.length === 0) return;
   const key = shiftPeriod(at.scope, at.key, by);
   go(periodHash(at.scope, key, today.value));
   announce(periodLabel(at.scope, key));

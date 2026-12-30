@@ -64,7 +64,8 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
     back("#/today");
   }, [adding, sheet.value]);
 
-  if (activePages.value.length === 0) return <Onboarding />;
+  if (activePages.value.length === 0 && pagesFrom(date).length === 0)
+    return <Onboarding period={{ scope: "day", periodKey: date }} />;
 
   const pageId = currentPageId.value;
   const isFuture = date > today.value;

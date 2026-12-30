@@ -61,11 +61,12 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   const cells = useSortable({
     onMenu: openMenu,
   });
-  if (activePages.value.length === 0) return <Onboarding />;
   const parts: GridParts = { dates, labels: dates.map((d) => formatLong(d)), names, cells };
   const total = score(habits.value, past);
   const last = dates.at(-1) ?? now;
   const shown = pagesFrom(dates[0] ?? now);
+  if (activePages.value.length === 0 && shown.length === 0)
+    return <Onboarding period={{ scope, periodKey: key }} />;
   const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
   const inView = habits.value.filter((h) => pageId === "all" || h.pageId === pageId);
 

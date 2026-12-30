@@ -92,7 +92,8 @@ export const currentPageId = computed(() => {
   const list = activePages.value;
   if (sel === "all") return "all";
   if (sel && list.some((p) => p.id === sel)) return sel;
-  return list[0]?.id ?? null;
+  // With every page archived, their days can still be looked at.
+  return list[0]?.id ?? (pages.value.length > 0 ? "all" : null);
 });
 
 /** The pages to show from `from` on. An archived page still shows on the days it was in use. */

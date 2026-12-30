@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openDemo, row } from "./helpers.ts";
+import { chip, openDemo, row } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
 
@@ -23,6 +23,27 @@ test("another day keeps the place on the screen", async ({ page }) => {
   await page.evaluate(() => (location.hash = "#/day/2026-12-08"));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("8 Dec");
   expect(await scrollTop(page)).toBe(40);
+});
+
+test("the days of an archived page can still be looked at", async ({ page }) => {
+  await openDemo(page, (data) => {
+    for (const p of data.pages) if (p.id !== "daily") p.archivedAt = "2026-12-09";
+    for (const h of data.habits) if (h.pageId !== "daily") h.archivedAt = "2026-12-09";
+  });
+  await expect(chip(page, "All")).toHaveCount(0);
+  await page.goto("./#/day/2026-12-08");
+  await chip(page, "All").click();
+  await expect(row(page, "Metformin")).toBeVisible();
+
+  await page.goto("./#/today");
+  await chip(page, "Daily").click({ button: "right" });
+  await page.getByRole("button", { name: "Archive page" }).click();
+  await expect(page.getByRole("button", { name: /Add my first habit/ })).toBeVisible();
+  await page.getByRole("button", { name: "Previous day" }).click();
+  await expect(row(page, "Metformin")).toBeVisible();
+  await expect(row(page, "Wake")).toBeVisible();
+  await page.goto("./#/week");
+  await expect(page.getByRole("rowheader", { name: /Metformin/ })).toBeVisible();
 });
 
 test("many celebrations at once leave the list free", async ({ page }) => {

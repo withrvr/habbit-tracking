@@ -124,7 +124,8 @@ and at the top of a sheet while one is open.
 - **Today opens on the first page** (normally *Daily*). To change which page opens,
   drag another page to the top in Menu → Pages.
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
-  page order.
+  page order. On a past day it also has the pages archived since, even when no page is in use
+  any more.
 - Tap a row or its checkbox to tick or untick. For a habit with several doses
   (Metformin 2×), each tap adds a dose (`1/2`, then ✓). One tap more, or its menu, clears the
   day, with Undo.

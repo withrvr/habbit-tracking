@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import type { ISODate } from "../domain/types";
-import { activePages, currentPageId, habits, selectedPageId } from "../state/app";
+import { activePages, currentPageId, habits, pagesFrom, selectedPageId } from "../state/app";
 import { score } from "../state/scores";
 import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
@@ -45,7 +45,8 @@ export function PageChips(props: {
               </button>
             );
           })}
-          {activePages.value.length > 1 && (
+          {/* A page archived since still has its days. */}
+          {pagesFrom(dates[0] ?? addTo, "all").length > 1 && (
             <button
               type="button"
               class={`chip ${current === "all" ? "is-on" : ""}`}
