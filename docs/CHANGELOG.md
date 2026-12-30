@@ -5,6 +5,31 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.9.0 - 2026-12-30
+
+### Added
+
+- **Keyboard shortcuts**: `←` `→` for the day, week or month, `T` today, `1`–`9` tick, `P` next
+  page, `N` new habit, `S` new section, `C` compare, `/` search notes, and `?` lists them. They
+  work on a Hindi keyboard too, and Settings turns them off.
+- **App-icon shortcuts** for New habit, New note, Stats, Compare and Today, each with its icon.
+- How to **start the app with Windows**, in the Menu of the installed app; and pictures of the
+  app in the browser's install dialog.
+
+### Changed
+
+- Everything to press is at least 44 px on a touch screen; only days that stand side by side are
+  narrower, as the screen allows.
+- Windows high contrast shows ticks, switches and what is chosen.
+- Screen readers hear the same words that are on screen, headings are in order, and all text has
+  enough contrast, in every theme and look.
+- Opening the installed app again brings its window back as it was, with what is being typed.
+
+### Fixed
+
+- Month, Stats and Compare no longer jump while they open on a wide screen.
+- "Reduce motion" stops every animation; some went on.
+
 ## 0.8.0 - 2026-12-29
 
 ### Added

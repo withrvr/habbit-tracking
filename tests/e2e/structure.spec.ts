@@ -75,6 +75,31 @@ test("a dragged habit belongs to the section it lands in, after a reload too", a
   expect((await layout(page)).slice(0, 2).map((l) => l.replace("&", ""))).toEqual(after);
 });
 
+test("Stats follows a habit into the section it was dragged to", async ({ page }) => {
+  await openDemo(page);
+  /** Done and planned, of a section or a habit in it. */
+  const points = async (name: string, section?: string) => {
+    await page.goto("./#/today");
+    await page.goto("./#/stats");
+    const table = page.getByRole("region", { name: "Page by page" });
+    for (const closed of section ? ["Daily", section] : ["Daily"])
+      await table.getByRole("button", { name: closed, expanded: false }).click();
+    const text = await table.getByRole("row").filter({ hasText: name }).innerText();
+    return (/(\d+)\/(\d+)/.exec(text) ?? []).slice(1).map(Number);
+  };
+  const sum = (a: number[], b: number[], sign: 1 | -1) => a.map((n, i) => n + sign * (b[i] ?? 0));
+  const wake = await points("Wake", "Morning");
+  expect(wake[1]).toBeGreaterThan(0);
+  const morning = await points("Morning");
+  const office = await points("Before office");
+  await page.goto("./#/today");
+  await drag(page, row(page, "Wake"), row(page, "News & article"), "above");
+  await expect(section(page, "Before office")).toContainText("0/3");
+  expect(await points("Morning")).toEqual(sum(morning, wake, -1));
+  expect(await points("Before office")).toEqual(sum(office, wake, 1));
+  expect(await points("Wake", "Before office")).toEqual(wake);
+});
+
 test("a dragged section takes its habits along", async ({ page }) => {
   await openDemo(page);
   const head = section(page, "Before office");

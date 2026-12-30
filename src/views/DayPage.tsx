@@ -59,7 +59,7 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
 
   return (
     <section class="page-block" aria-label={page.name}>
-      {showTitle && (
+      {showTitle ? (
         <h2 class="page-title">
           <button type="button" aria-expanded={!folded} onClick={toggleFold}>
             <span>
@@ -69,6 +69,8 @@ export function DayPage(props: DayProps & { page: Page; showTitle: boolean }) {
             <Icon name="chevron" size={18} />
           </button>
         </h2>
+      ) : (
+        <h2 class="visually-hidden">{page.name}</h2>
       )}
       {!folded && (
         <>
@@ -274,7 +276,6 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
         class={`habit-row c-${habit.color} is-${timing} ${done ? "is-done" : ""}`}
         aria-pressed={done}
         aria-disabled={disabled}
-        aria-label={label.filter(Boolean).join(", ")}
         onKeyDown={moveByKeys(habit.name, (step) =>
           nudgeHabit(habit.id, step, (h) => isPlannedOn(h, date)),
         )}
@@ -282,10 +283,11 @@ function HabitRow(props: DayProps & { habit: Habit; open: boolean }) {
           if (!disabled) void toggleHabit(habit, date);
         })}
       >
+        <span class="visually-hidden">{label.filter(Boolean).join(", ")}</span>
         <span class="habit-emoji" aria-hidden="true">
           {habit.emoji}
         </span>
-        <span class="habit-text">
+        <span class="habit-text" aria-hidden="true">
           <span class="habit-name" dir="auto">
             {habit.name}
           </span>

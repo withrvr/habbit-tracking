@@ -158,7 +158,7 @@ html[data-cells="round"] :is(.tick, .cell-box) {
   }
 
   .chip {
-    min-height: 36px;
+    min-height: max(36px, var(--tap));
     border-color: transparent;
     border-radius: var(--r);
     background: none;
@@ -207,5 +207,66 @@ html[data-cells="round"] :is(.tick, .cell-box) {
 
   .add-row {
     border-color: transparent;
+  }
+}
+
+/* Windows high contrast takes every background away, and the state of these is a background. */
+@media (forced-colors: active) {
+  .tick,
+  .todo-box,
+  .cell-box,
+  .cal-day span,
+  [role="switch"] {
+    --box: Canvas;
+    --card: Canvas;
+    --line: GrayText;
+    --muted: CanvasText;
+    --text: CanvasText;
+    --hc: Highlight;
+    --a: Highlight;
+    --accent: Highlight;
+    color: CanvasText;
+    forced-color-adjust: none;
+  }
+  .tick,
+  .todo-box,
+  .cell-box,
+  [role="switch"] {
+    border: 1px solid CanvasText;
+  }
+  .is-done :is(.tick, .todo-box),
+  .is-done > .cell-box {
+    color: HighlightText;
+  }
+  .is-future > .cell-box {
+    border-color: GrayText;
+    box-shadow: none;
+  }
+  [role="switch"] {
+    --knob: CanvasText;
+    --muted: Canvas;
+  }
+  [role="switch"]:checked {
+    --knob: HighlightText;
+  }
+  .tabbar a.is-on,
+  .side-pages button.is-on,
+  .segmented .is-on,
+  .weekdays button.is-on,
+  .cal-week.is-on,
+  .cal-day.is-on span,
+  .is-today .grid-date,
+  .drop-line,
+  .chip.is-on {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+  /* These are colours, and nothing else. */
+  .swatch,
+  .key,
+  .key-box,
+  .heat-key {
+    forced-color-adjust: none;
   }
 }

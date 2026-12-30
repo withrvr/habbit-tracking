@@ -54,14 +54,14 @@ export function RangeBar(props: {
       >
         <Icon name="left" />
       </button>
-      <button
-        type="button"
-        class="day-title"
-        aria-label={`${props.label}: ${range.name}, ${range.dates}. Change`}
-        onClick={() => setOpen(true)}
-      >
-        <strong>{range.name}</strong>
-        <small>{range.name === range.dates ? "Chosen dates" : range.dates}</small>
+      <button type="button" class="day-title" onClick={() => setOpen(true)}>
+        <span class="visually-hidden">
+          {props.label}: {range.name}, {range.dates}. Change
+        </span>
+        <strong aria-hidden="true">{range.name}</strong>
+        <small aria-hidden="true">
+          {range.name === range.dates ? "Chosen dates" : range.dates}
+        </small>
       </button>
       <button
         type="button"

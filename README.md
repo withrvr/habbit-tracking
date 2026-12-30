@@ -3,6 +3,13 @@
 A personal, offline-first habit tracker that runs entirely in your browser and installs
 as an app on Android and Windows.
 
+<p>
+  <img src="public/screenshots/phone-today.jpg" width="200" alt="Today on a phone: habits in sections, some ticked">
+  <img src="public/screenshots/phone-week.jpg" width="200" alt="A week on a phone: habits against days">
+  <img src="public/screenshots/phone-stats.jpg" width="200" alt="Stats on a phone: percentages and a chart of plan and done">
+</p>
+<p><img src="public/screenshots/desktop-month.jpg" width="620" alt="A month on a wide screen, with the pages in a sidebar"></p>
+
 - **Local only:** no account, no ads, no premium, no tracking. All data stays on your
   device; one JSON file backs up everything.
 - **Pages and sections:** keep Daily, Gym, Medicine … on their own pages, split into
@@ -17,9 +24,9 @@ as an app on Android and Windows.
   and comparisons of any two weeks or months in percentages.
 - **Print and share** tracker sheets and summary cards.
 
-**Status:** 0.8.0. Pages, sections, weekdays, times, doses, goals, streaks, drag and drop,
+**Status:** 0.9.0. Pages, sections, weekdays, times, doses, goals, streaks, drag and drop,
 week and month grids, a calendar, notes, one-day to-dos, archive, templates, settings, themes, stats, comparisons,
-reminders and reports, print sheets, pictures to share, import, offline use and automatic JSON backup work. **Open it:** <https://withrvr.github.io/habbit-tracking/>
+reminders and reports, keyboard shortcuts, print sheets, pictures to share, import, offline use and automatic JSON backup work. **Open it:** <https://withrvr.github.io/habbit-tracking/>
 (then install it from the browser menu). GitHub Pages must publish the Vite
 build from GitHub Actions (`Settings → Pages → Source: GitHub Actions`). See
 [docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.

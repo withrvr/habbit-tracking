@@ -356,7 +356,7 @@ records, and one commit saves them.
 - "Due now" = accent bar; "overdue" = small red dot; charts have colours of
   their own (tokens `--chart-*`), whatever the accent. Every state also has a text label for screen readers.
 - Dark mode follows the system unless set; `color-scheme` and `theme-color` follow.
-- Touch targets ≥ 44 px; rows 56 px (48 px compact).
+- Touch targets ≥ 44 px (`--tap`; seven days across are as wide as the screen allows); rows 56 px (48 px compact).
 - System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans
   Devanagari", sans-serif` + system emoji).
 
@@ -366,7 +366,7 @@ records, and one commit saves them.
   `size-limit`.
 - Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz, later CSS ≤ 5 KB gz, each lazy route ≤ 25 KB gz,
   service worker ≤ 15 KB gz.
-- Domain coverage ≥ 90%. Specific cases: DST changes, ISO week 53, ranges across
+- Domain coverage ≥ 90%, measured by `npm run check`. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in
   streaks, comparisons of unequal length, A = 0.
 - E2E must-pass flows: template → page → tick → reload; start a new section at a
@@ -375,4 +375,7 @@ records, and one commit saves them.
   week's % is unchanged; export → erase → import → identical; compare matches
   hand-computed numbers; plan line toggle; a notification's Done ticks the habit; the
   app works with other origins blocked.
-- Lighthouse: Performance ≥ 95, Accessibility ≥ 95, Best Practices = 100.
+- Lighthouse: Performance ≥ 95, Accessibility ≥ 95, Best Practices = 100, on a phone and a
+  desktop (`scripts/lighthouse.mjs`, a job of its own in CI).
+- axe finds nothing on any screen or sheet, light, dark and simple; everything to press is
+  ≥ 44 px on touch, except the width of days that stand seven or more across (`tests/e2e/a11y.spec.ts`).

@@ -1,5 +1,6 @@
 /**
- * Writes lookbook/{mobile,tablet,desktop}.pdf: every screen of the built app with demo data.
+ * Writes lookbook/{mobile,tablet,desktop}.pdf: every screen of the built app with demo data, and
+ * public/screenshots: a few of them, for the README and the browser's install dialog.
  *
  *   npm run build && node scripts/capture-lookbook.mjs
  *
@@ -95,9 +96,34 @@ const SCENES = [
   ["Notifications", "#/notifications"],
   ["Morning brief", "#/report/morning"],
   ["End-of-day report", "#/report/eod"],
+  [
+    "Keyboard shortcuts",
+    "#/menu",
+    async (p) => {
+      await p.waitForTimeout(700);
+      await p.keyboard.press("?");
+    },
+  ],
   ["Today, dark", "#/today", null, { dark: true }],
   ["Today, simple look", "#/today", null, { settings: { look: "simple" } }],
   ["Week, simple look", "#/week", null, { settings: { look: "simple", accent: "teal" } }],
+];
+
+/** A morning of ticks, and no question about backups. */
+async function someDone(page) {
+  await button(page, "Not now").click();
+  await button(page, "Tomorrow").click();
+  for (const name of ["Wake", "Black coffee", "Vitamins"])
+    await page.locator(".habit-row", { hasText: name }).first().click();
+}
+
+/** [file, route, size, scale, steps]. The sizes are in the manifest too. */
+const SCREENSHOTS = [
+  ["phone-today", "#/today", DEVICES[0], 2, someDone],
+  ["phone-week", "#/week", DEVICES[0], 2],
+  ["phone-stats", "#/stats", DEVICES[0], 2],
+  ["desktop-today", "#/today", DEVICES[2], 1, someDone],
+  ["desktop-month", "#/month", DEVICES[2], 1],
 ];
 
 const server = await preview({ preview: { port: 0 }, logLevel: "error" });
@@ -105,9 +131,10 @@ const base = server.resolvedUrls.local[0];
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 const browser = await chromium.launch({ executablePath });
 
-async function open(device, { empty = false, dark = false, settings = {} } = {}) {
+async function open(device, { empty = false, dark = false, settings = {}, scale = 1 } = {}) {
   const context = await browser.newContext({
     viewport: { width: device.width, height: device.height },
+    deviceScaleFactor: scale,
     hasTouch: device.touch,
     isMobile: device.touch,
     serviceWorkers: "block",
@@ -122,16 +149,29 @@ async function open(device, { empty = false, dark = false, settings = {} } = {})
   return page;
 }
 
+async function shoot(page, route, steps) {
+  await page.goto(base + route);
+  await page.reload();
+  await page.locator("main:not([aria-busy])").waitFor();
+  await steps?.(page);
+  await page.waitForTimeout(400);
+  return page.screenshot({ type: "jpeg", quality: 85 });
+}
+
+async function screenshots() {
+  mkdirSync("public/screenshots", { recursive: true });
+  for (const [name, route, device, scale, steps] of SCREENSHOTS) {
+    const page = await open(device, { scale });
+    writeFileSync(`public/screenshots/${name}.jpg`, await shoot(page, route, steps));
+    await page.context().close();
+  }
+}
+
 async function capture(device) {
   const shots = [];
   for (const [title, route, steps, options] of SCENES) {
     const page = await open(device, options);
-    await page.goto(base + route);
-    await page.reload();
-    await page.locator("main:not([aria-busy])").waitFor();
-    await steps?.(page);
-    await page.waitForTimeout(400);
-    const image = await page.screenshot({ type: "jpeg", quality: 85 });
+    const image = await shoot(page, route, steps);
     shots.push({ title, data: image.toString("base64") });
     await page.context().close();
   }
@@ -153,7 +193,7 @@ async function capture(device) {
 
 try {
   mkdirSync(OUT, { recursive: true });
-  await Promise.all(DEVICES.map(capture));
+  await Promise.all([...DEVICES.map(capture), screenshots()]);
 } finally {
   await browser.close();
   await server.close();

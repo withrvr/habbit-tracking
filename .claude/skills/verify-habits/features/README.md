@@ -38,3 +38,6 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Missed while closed | Today, after opening the app late | `reminders.spec.ts` | "While the app was closed" with a Done button |
 | Print a sheet | Menu, the printer on the Grid, a page's menu; `#/print/month`, `#/print/week` | `print.spec.ts` | A PDF of one A4 page for each sheet |
 | Share a picture | Menu, Grid, Stats, Compare, a habit's page; `#/share/summary/month` | `share.spec.ts` | A PNG of 1080×1920 with the numbers of Stats |
+| Keyboard shortcuts | `?`; Menu → Keyboard shortcuts (with a mouse); Settings → Behaviour | `shortcuts.spec.ts` | The list; `2` ticks the second habit |
+| App-icon shortcuts and launching again | `public/manifest.webmanifest`; `#/new`, `#/new/note` | `shortcuts.spec.ts` | The form over Today |
+| Accessibility and finger size | Every screen and sheet | `a11y.spec.ts`, `scripts/lighthouse.mjs` | No violation; 95 / 95 / 100 or more |

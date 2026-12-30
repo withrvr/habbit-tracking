@@ -124,10 +124,10 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
                     <button
                       type="button"
                       class={`cal-week ${week === periodKey ? "is-on" : ""}`}
-                      aria-label={`Open week ${Number(week.slice(-2))}`}
                       onClick={() => open("week", week)}
                     >
-                      {week.slice(-3)}
+                      <span class="visually-hidden">Open week {Number(week.slice(-2))}</span>
+                      <span aria-hidden="true">{week.slice(-3)}</span>
                     </button>
                   </th>
                 )}

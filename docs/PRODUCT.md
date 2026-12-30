@@ -416,7 +416,7 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 | Notifications (a screen of its own, §15) | Morning brief, end-of-day report, per-page and per-habit reminders, "ends soon", snooze length, quiet hours, app badge, test notification |
 | Backup | The backup reminder: after 7, 14 or 30 days, or never |
 | Charts | Show the plan |
-| Behaviour | Haptics, streak milestones, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
+| Behaviour | Haptics, streak milestones, swipe to change day, keyboard shortcuts, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
 | Backup and data (a screen of its own) | Export everything, export settings, import, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, erase all data. Reset settings is at the end of Settings; saving a page as a template is in the page's menu |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
 
@@ -492,13 +492,19 @@ A picture of 1080×1920 (a phone's screen, a WhatsApp status), drawn on the devi
 
 ## 19. Install, shortcuts and accessibility
 
-- **Install** button in the Menu (`beforeinstallprompt`). App-icon shortcuts: Today,
-  New habit, New note, Stats, Compare. The app badge shows habits left today.
-- On Windows, the About screen shows how to make the app **start when you sign in**,
+- **Install** button in the Menu (`beforeinstallprompt`). App-icon shortcuts: New habit,
+  New note, Stats, Compare, Today, in this order because Android shows only the first
+  few and the app opens on Today anyway. The app badge shows habits left today.
+- Opening the app again brings its window back as it was, with whatever is being typed; a
+  shortcut goes to its screen.
+- On Windows, the Menu of the installed app shows how to make it **start when you sign in**,
   so browser reminders keep arriving all day.
 - Cells are buttons with full labels ("Gym, Monday 7 December, done"); visible focus;
-  44 px touch targets; reduced motion respected; nothing relies on colour alone.
-- Windows keyboard: `←/→` day, `t` today, `n` new habit, `s` new section, `p` next page,
-  `1–9` tick, `c` compare, `/` search notes, `?` help.
+  44 px touch targets (days and weekdays share the width of a narrow screen, seven
+  across); Windows high contrast shows every tick and choice; reduced motion respected; nothing relies on colour alone.
+- Windows keyboard: `←/→` day, week or month, `t` today, `n` new habit, `s` new section,
+  `p` next page, `1–9` tick, `c` compare, `/` search notes, `?` help (also in the Menu).
+  They rest while you type or a sheet is open, go by the place of the key on a Hindi layout,
+  and can be switched off in Settings → Behaviour.
 - English first. All user text supports emoji and Devanagari (system fonts,
   `dir="auto"`, grapheme-safe lengths).

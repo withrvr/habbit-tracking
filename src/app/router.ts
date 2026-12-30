@@ -12,14 +12,14 @@ export type ShareCard =
 
 export type Route =
   | { name: "day"; date: ISODate | null } // null = today
-  | { name: "new" } // app shortcut: Today with the add-habit sheet open
+  | { name: "new"; what: "habit" | "note" } // app-icon shortcut: Today with a form open
   | { name: "grid"; scope: GridScope; key: string | null } // null = the current one
   | { name: "stats"; range: string; picks: string[] }
   | { name: "habit"; id: string; range: string }
   | { name: "compare"; a: string; b: string; picks: string[]; sameDays: boolean }
   | { name: "share"; card: ShareCard; picks: string[] }
   | { name: "print"; scope: GridScope; key: string | null; page: string | null; blank: boolean }
-  | { name: "notes" }
+  | { name: "notes"; search: boolean }
   | { name: "menu" }
   | { name: "pages" }
   | { name: "parts" }
@@ -33,7 +33,7 @@ export type Route =
  * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
  * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/report/morning, #/report/eod/2026-12-07, #/notifications,
  * #/share/summary/month, #/share/compare/week/week-1?same=1, #/share/streak/ID,
- * #/print/month/2026-12?page=ID&blank=1, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
+ * #/print/month/2026-12?page=ID&blank=1, #/new, #/new/note, #/notes/search, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
  */
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
@@ -84,9 +84,11 @@ export function parseRoute(hash: string): Route {
         kind: parts[1] === "eod" ? "eod" : "morning",
         date: isShown("day", parts[2]) ? parts[2] : null,
       };
-    case "notes":
-    case "notifications":
     case "new":
+      return { name: "new", what: parts[1] === "note" ? "note" : "habit" };
+    case "notes":
+      return { name: "notes", search: parts[1] === "search" };
+    case "notifications":
     case "menu":
     case "settings":
     case "backup":
@@ -173,19 +175,24 @@ if (typeof window !== "undefined") {
   if (!entryOf(history.state)) stamp("root");
   window.addEventListener("hashchange", () => {
     if (!entryOf(history.state)) stamp("app");
-    route.value = parseRoute(location.hash);
+    show();
   });
 }
 
+let shown = typeof location === "undefined" ? "" : location.hash;
+
+/** Once for each address: the event for one that `go` has shown must not close what opened since. */
+function show(): void {
+  if (location.hash === shown) return;
+  shown = location.hash;
+  route.value = parseRoute(shown);
+}
+
 export function go(hash: string, replace = false): void {
-  if (replace) {
-    history.replaceState({ habitEntry: entryOf(history.state) ?? "root" }, "", hash);
-    route.value = parseRoute(hash);
-  } else {
-    location.hash = hash;
-    // The event for it comes later; whoever called wants to act on the new screen.
-    route.value = parseRoute(hash);
-  }
+  if (replace) history.replaceState({ habitEntry: entryOf(history.state) ?? "root" }, "", hash);
+  else location.hash = hash;
+  // The event for it comes later; whoever called wants to act on the new screen.
+  show();
 }
 
 /**

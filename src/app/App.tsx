@@ -8,7 +8,7 @@ import { Toasts } from "../ui/Toasts";
 import { Menu } from "../views/Menu";
 import { Today } from "../views/Today";
 import { Nav } from "./Nav";
-import { go, route } from "./router";
+import { go, type Route, route } from "./router";
 
 const Grid = lazy(() => import("../views/Grid"));
 const Stats = lazy(() => import("../views/Stats"));
@@ -26,10 +26,19 @@ const Print = lazy(() => import("../views/Print"));
 const Share = lazy(() => import("../views/Share"));
 const Sheets = lazy(() => import("../views/sheets"));
 
+/** Known before the screen has loaded, so nothing jumps when it comes. */
+function width(r: Route) {
+  if (r.name === "grid" && r.scope === "month") return "is-month";
+  return ["stats", "habit", "compare", "share"].includes(r.name) ? "is-charts" : "";
+}
+
 export function App() {
-  // The sheets are one tap or hold away on every screen: have them ready.
+  // The sheets are one tap, hold or key away on every screen: have them ready.
   useEffect(() => {
-    const id = setTimeout(Sheets.preload, 600);
+    const id = setTimeout(() => {
+      Sheets.preload();
+      void import("./shortcuts").then((s) => s.listen());
+    }, 600);
     return () => clearTimeout(id);
   }, []);
 
@@ -62,7 +71,7 @@ export function App() {
   else if (r.name === "share") view = <Share card={r.card} picks={r.picks} />;
   else if (r.name === "print")
     view = <Print scope={r.scope} periodKey={r.key} page={r.page} blank={r.blank} />;
-  else if (r.name === "notes") view = <Notes />;
+  else if (r.name === "notes") view = <Notes search={r.search} />;
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "parts") view = <Parts />;
   else if (r.name === "settings") view = <Settings />;
@@ -78,12 +87,12 @@ export function App() {
     );
   else {
     const date = r.name === "day" ? r.date : null;
-    view = <Today key={r.name} date={date} openAdd={r.name === "new"} />;
+    view = <Today key={r.name} date={date} add={r.name === "new" ? r.what : null} />;
   }
 
   return (
     <>
-      <main class="main">{view}</main>
+      <main class={`main ${width(r)}`}>{view}</main>
       <Nav />
       {sheet.value && <Sheets />}
       <Toasts />

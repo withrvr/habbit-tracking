@@ -150,6 +150,7 @@ export interface Settings {
 
   haptics: boolean;
   swipe: boolean;
+  shortcuts: boolean;
   confirmDelete: boolean;
   holdMs: number;
   /** A habit at 06:00 is due, and on time, this many minutes before and after. */
@@ -260,6 +261,7 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   haptics: true,
   swipe: true,
+  shortcuts: true,
   confirmDelete: true,
   holdMs: 450,
   graceMinutes: 30,

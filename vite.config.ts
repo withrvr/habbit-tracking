@@ -8,7 +8,7 @@ const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), 
   version: string;
 };
 
-/** Every file under public/, as paths relative to it. */
+/** Every file under public/ that the app needs offline, as paths relative to it. */
 function publicFiles(dir = "public"): string[] {
   const out: string[] = [];
   const walk = (d: string) => {
@@ -19,7 +19,8 @@ function publicFiles(dir = "public"): string[] {
     }
   };
   walk(dir);
-  return out;
+  // Shown by the browser and the system, never by the app.
+  return out.filter((f) => !/^(screenshots\/|icons\/shortcut-)/.test(f));
 }
 
 /**
@@ -86,5 +87,11 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    coverage: {
+      // Every number in the app comes from here (ARCHITECTURE section 11).
+      include: ["src/domain/**"],
+      thresholds: { lines: 90, functions: 90 },
+      reporter: ["text-summary"],
+    },
   },
 });

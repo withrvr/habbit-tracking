@@ -131,12 +131,17 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
                 >
                   <a
                     href={dayHash(d, now)}
-                    aria-label={`${parts.labels[i]}${noted.has(d) ? ", has a note" : ""}`}
                     aria-current={d === now ? "date" : undefined}
                     class={noted.has(d) ? "has-note" : ""}
                   >
-                    <small>{LETTERS[weekday(d)]}</small>
-                    <span>{Number(d.slice(8))}</span>
+                    <span class="visually-hidden">
+                      {parts.labels[i]}
+                      {noted.has(d) && ", has a note"}
+                    </span>
+                    <small aria-hidden="true">{LETTERS[weekday(d)]}</small>
+                    <span class="grid-date" aria-hidden="true">
+                      {Number(d.slice(8))}
+                    </span>
                   </a>
                 </th>
               ))}

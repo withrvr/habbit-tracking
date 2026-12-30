@@ -25,15 +25,20 @@ export function PeriodHeader({ scope, periodKey }: { scope: Scope; periodKey: st
       >
         <Icon name="left" />
       </button>
-      <button
-        type="button"
-        class="day-title"
-        aria-label={`Choose a date. Showing ${label}`}
-        onClick={() => openSheet({ kind: "calendar", scope, key: periodKey })}
-      >
-        <strong>{relative ?? main}</strong>
-        <small>{relative ? label : (rest ?? scope)}</small>
-      </button>
+      <h1 class="day-heading">
+        <button
+          type="button"
+          class="day-title"
+          onClick={() => openSheet({ kind: "calendar", scope, key: periodKey })}
+        >
+          <span class="visually-hidden">
+            Choose a date. Showing {label}
+            {relative && `, ${relative.toLowerCase()}`}
+          </span>
+          <strong aria-hidden="true">{relative ?? main}</strong>
+          <small aria-hidden="true">{relative ? label : (rest ?? scope)}</small>
+        </button>
+      </h1>
       <button
         type="button"
         class="icon-btn"
