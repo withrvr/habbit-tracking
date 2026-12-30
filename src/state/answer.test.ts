@@ -74,11 +74,15 @@ it("Done the next day ticks the day of the reminder, without a time once it is o
   });
 });
 
-it("Snooze keeps the reminder for later, once per habit", () => {
+it("Snooze keeps the reminder for later, once, and other doses too", () => {
   const old = { ...morning, at: 490 };
   const all = { ...data(), settings: { snoozeMinutes: 10 }, meta: { snoozed: [old] } };
   expect(answer("snooze", morning, all, at("2026-12-09T08:20:00"))).toEqual([
     { type: "meta", patch: { snoozed: [{ ...morning, at: 510 }] } },
+  ]);
+  const second = { ...morning, at: 1200, dose: 1 };
+  expect(answer("snooze", second, all, at("2026-12-09T20:00:00"))).toEqual([
+    { type: "meta", patch: { snoozed: [old, { ...second, at: 1210 }] } },
   ]);
   // Past midnight it stays a reminder of the day before.
   const late = answer("snooze", morning, data(), at("2026-12-10T00:05:00"));

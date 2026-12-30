@@ -108,11 +108,15 @@ async function test() {
 function Next() {
   const now = moment(today.value, minutes.value);
   const all = { habits: habits.value, pages: pages.value, settings: settings.value };
-  const next = [today.value, addDays(today.value, 1)]
+  // Yesterday too: its night can end after midnight.
+  const next = [-1, 0, 1]
+    .map((n) => addDays(today.value, n))
     .flatMap((d) => noticesOn(d, all))
     .find((n) => moment(n.date, n.at) > now && wanted(n));
   if (!next) return null;
-  const day = next.date === today.value ? "today" : "tomorrow";
+  // By the calendar on the wall, whatever hour the day starts at.
+  const dayOf = (at: number) => Math.floor(at / 1440);
+  const day = dayOf(moment(next.date, next.at)) === dayOf(now) ? "today" : "tomorrow";
   return (
     <p class="small">
       Next: {wordsOf(next).title}, {day} at {clockText(toTime(next.at), settings.value.clock)}

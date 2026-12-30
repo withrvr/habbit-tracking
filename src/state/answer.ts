@@ -2,7 +2,7 @@ import type { Op, Snapshot } from "../db/store";
 import { addDays, minutesNow, todayISO } from "../domain/dates";
 import type { GetEntry } from "../domain/goals";
 import { planOn } from "../domain/plan";
-import { isWanted, moment, type Notice, withDose } from "../domain/schedule";
+import { isWanted, moment, type Notice, noticeId, withDose } from "../domain/schedule";
 import { timing } from "../domain/times";
 import { DEFAULT_SETTINGS, type Habit } from "../domain/types";
 
@@ -25,7 +25,7 @@ export function answer(
   if (action === "snooze") {
     const at = moment(today, minutes) - moment(notice.date, 0) + settings.snoozeMinutes;
     const others = (data.meta.snoozed ?? []).filter(
-      (n) => n.habitId !== notice.habitId && n.date >= addDays(today, -1),
+      (n) => noticeId(n) !== noticeId(notice) && n.date >= addDays(today, -1),
     );
     return [{ type: "meta", patch: { snoozed: [...others, { ...notice, at }] } }];
   }

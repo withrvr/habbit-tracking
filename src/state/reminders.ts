@@ -131,8 +131,9 @@ async function deliverAll(due: Notice[]) {
   const own = due.filter((n) => !n.habitId);
   const byHabit = due.filter((n) => n.habitId);
   for (const n of own) await deliver(n);
-  if (byHabit.length <= MANY) for (const n of byHabit) await deliver(n);
-  else await deliverMany(byHabit, `${byHabit.length} habits now`);
+  for (const list of Map.groupBy(byHabit, (n) => moment(n.date, n.at)).values())
+    if (list.length <= MANY) for (const n of list) await deliver(n);
+    else await deliverMany(list, `${list.length} habits now`);
 }
 
 const namesOf = (list: Notice[]) =>
@@ -170,18 +171,19 @@ function keep(list: Notice[]) {
 function snoozesDue(now: number): Notice[] {
   const silent = silentPages(pages.value);
   const idOf = (n: Notice) => `${noticeId(n)}@${n.at}`;
-  const come = (meta.value.snoozed ?? []).filter((n) => moment(n.date, n.at) <= now);
-  const rung = (localStorage.getItem(RUNG) ?? "").split(" ");
-  localStorage.setItem(RUNG, come.map(idOf).join(" "));
-  return come.filter((n) => {
+  // While its page is silent a snoozed reminder waits.
+  const come = (meta.value.snoozed ?? []).filter((n) => {
     const habit = habits.value.find((h) => h.id === n.habitId);
     return (
-      !rung.includes(idOf(n)) &&
+      moment(n.date, n.at) <= now &&
       settings.value.habitReminders &&
       habit !== undefined &&
       !silent.has(habit.pageId)
     );
   });
+  const rung = localStorage.getItem(RUNG) ?? "";
+  localStorage.setItem(RUNG, JSON.stringify(come.map(idOf)));
+  return come.filter((n) => !rung.includes(JSON.stringify(idOf(n))));
 }
 
 /** One look at the clock: show what came due since the last one. */
@@ -226,16 +228,51 @@ function badge() {
   void (left > 0 ? navigator.setAppBadge?.(left) : navigator.clearAppBadge?.())?.catch(() => {});
 }
 
-function run() {
-  effect(() => {
-    void [today.value, minutes.value];
-    if (ready.value) untracked(check);
+/** Look at the clock until the function it gives back is called. */
+function run(): () => void {
+  const stops = [
+    effect(() => {
+      void [today.value, minutes.value];
+      if (ready.value) untracked(check);
+    }),
+    effect(() => {
+      void [ticksBy.value, habits.value];
+      untracked(() => void tidy());
+    }),
+    effect(badge),
+  ];
+  return () => {
+    for (const stop of stops) stop();
+  };
+}
+
+/**
+ * One tab reminds: the one looked at last. It takes the lock from the tab that has it, which may
+ * be frozen in the background and then would never let go.
+ */
+function takeTurns() {
+  if (!navigator.locks) return void run();
+  let mine = false;
+  const hold = async (steal: boolean) => {
+    let stop = () => {};
+    try {
+      await navigator.locks.request("habit-tracker-reminders", { steal }, () => {
+        mine = true;
+        stop = run();
+        return new Promise(() => {});
+      });
+    } catch {
+      // Taken by another tab. Wait in line, for when that one is closed.
+      mine = false;
+      stop();
+      void hold(false);
+    }
+  };
+  const visible = () => document.visibilityState === "visible";
+  document.addEventListener("visibilitychange", () => {
+    if (visible() && !mine) void hold(true);
   });
-  effect(() => {
-    void [ticksBy.value, habits.value];
-    untracked(() => void tidy());
-  });
-  effect(badge);
+  void hold(visible());
 }
 
 /** A reminder names its day. If that is today, the screen moves on with the calendar. */
@@ -244,7 +281,7 @@ function plainToday() {
   if (r.name === "day" && r.date === today.value) go(dayHash(r.date, today.value), true);
 }
 
-/** Start once the app is loaded. Another tab takes over when the one that reminds is closed. */
+/** Start once the app is loaded. */
 export function startReminders() {
   navigator.serviceWorker?.addEventListener("message", (e) => {
     const { hash } = (e.data ?? {}) as { hash?: unknown };
@@ -253,10 +290,5 @@ export function startReminders() {
     plainToday();
   });
   plainToday();
-  if (navigator.locks)
-    void navigator.locks.request("habit-tracker-reminders", () => {
-      run();
-      return new Promise(() => {});
-    });
-  else run();
+  takeTurns();
 }

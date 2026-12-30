@@ -149,6 +149,12 @@ test("a snoozed reminder stays quiet when its page was silenced since", async ({
   await page.locator(".habit-row").first().waitFor();
   await page.clock.runFor("05:00");
   expect(await shown(page)).toEqual([]);
+  // It waited for that.
+  await page.goto("./#/notifications");
+  await page.locator("summary").filter({ hasText: "Daily" }).click();
+  await page.getByText("Reminders of this page").first().click();
+  await page.clock.runFor("01:00");
+  await expect.poll(() => shown(page)).toEqual([expect.stringContaining("Vitamins")]);
 });
 
 test("answers given at the same instant all count", async ({ page }) => {
@@ -280,6 +286,33 @@ test("one tab reminds, however many are open", async ({ page, context }) => {
   await page.clock.runFor("02:10");
   await other.clock.runFor("02:10");
   await expect.poll(async () => (await shown(page)).length).toBe(1);
+});
+
+test("the tab that is looked at takes over from one that is stuck", async ({ page, context }) => {
+  await openReady(page);
+  const other = await context.newPage();
+  await openAt(other);
+  await expect
+    .poll(async () => {
+      const ids = await Promise.all(
+        [page, other].map((p) =>
+          p.evaluate(async () => {
+            const { held = [] } = await navigator.locks.query();
+            return held.find((l) => l.name === "habit-tracker-reminders")?.clientId;
+          }),
+        ),
+      );
+      return ids[0] === ids[1] && !!ids[0];
+    })
+    .toBe(true);
+  // The first one hears nothing any more, as if it was frozen: its clock stands still.
+  await other.clock.runFor("02:10");
+  await expect.poll(async () => (await shown(other)).length).toBe(1);
+  // And it takes its turn again when the other one is closed.
+  await press(other, "done");
+  await other.close();
+  await page.clock.runFor("02:00");
+  await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("quiet hours, silent pages and the switch keep it quiet", async ({ page }) => {
