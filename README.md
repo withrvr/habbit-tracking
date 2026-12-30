@@ -24,12 +24,21 @@ as an app on Android and Windows.
   and comparisons of any two weeks or months in percentages.
 - **Print and share** tracker sheets and summary cards.
 
-**Status:** 0.9.0. Pages, sections, weekdays, times, doses, goals, streaks, drag and drop,
-week and month grids, a calendar, notes, one-day to-dos, archive, templates, settings, themes, stats, comparisons,
-reminders and reports, keyboard shortcuts, print sheets, pictures to share, import, offline use and automatic JSON backup work. **Open it:** <https://withrvr.github.io/habbit-tracking/>
-(then install it from the browser menu). GitHub Pages must publish the Vite
-build from GitHub Actions (`Settings → Pages → Source: GitHub Actions`). See
-[docs/ROADMAP.md](docs/ROADMAP.md) for what comes next.
+## Use it
+
+1. Open <https://withrvr.github.io/habbit-tracking/> in Chrome or Edge.
+2. **Install it.** Android: browser menu → **Install app** (or Add to Home screen). Windows:
+   the install icon in the address bar.
+3. Add your own habits, or start from a template.
+4. Turn on **automatic backup** when the app offers it, and choose a folder. Everything is in this
+   browser only: clearing its data without a backup erases your habits.
+
+It works without a connection. Reminders come while the app is open, in a tab or its own window;
+what came while it was closed is listed in Today.
+
+**Your own copy:** fork the repository and set `Settings → Pages → Source` to **GitHub Actions**.
+
+**Status:** 1.0.0, stable. Ideas for later are in [docs/ROADMAP.md](docs/ROADMAP.md).
 
 | Doc | What it covers |
 |---|---|

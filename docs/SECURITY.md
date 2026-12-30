@@ -24,8 +24,8 @@ risks are:
 
 ## Supported versions
 
-Versions before 1.0.0 (0.y.z, tagged in git) are development builds: fixes go
-into the next version, not into older ones (ADR-008).
+The newest version, which is the one on GitHub Pages. Fixes go into the next version, not into
+older ones (ADR-008); an installed app offers to reload when there is one. Your data stays.
 
 ## Scope
 
