@@ -95,13 +95,16 @@ const isOpenNow = (habit: Habit, date: ISODate) =>
  */
 export async function toggleHabit(habit: Habit, date: ISODate) {
   const now = nowISO();
-  const value = withDose(habit, date, getEntry(habit.id, date), {
-    doneAt: isOpenNow(habit, date) ? now : null,
-    updatedAt: now,
-  });
+  const entry = getEntry(habit.id, date);
+  const time = { doneAt: isOpenNow(habit, date) ? now : null, updatedAt: now };
+  const value = withDose(habit, date, entry, time);
   if (!value) return clearTicks(habit, date);
   const before = streak(habit, today.value).current;
-  if (!(await commit([{ type: "put", store: "entries", value }]))) return;
+  const over = {
+    seen: entry,
+    join: (theirs: Entry) => withDose(habit, date, theirs, time) ?? theirs,
+  };
+  if (!(await commit([{ type: "put", store: "entries", value, over }]))) return;
   const { current: after, unit } = streak(habit, today.value);
   // Repairing a missed day can join two runs and jump past a milestone.
   const reached = MILESTONES.findLast((m) => before < m && m <= after);

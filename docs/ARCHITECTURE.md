@@ -135,7 +135,9 @@ is committed at once, without reading first, and survives closing the app that i
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB
 transaction. `BroadcastChannel('habit-tracker')` tells other tabs and the service worker
-to reload.
+to reload. A tick adds to an entry, so its transaction first reads whether the entry is still
+the one that was counted on from: two tabs, or a tab and a notification, that tick at the same
+moment add up (`Over` in `db/store.ts`).
 
 **Migrations:** `meta.schemaVersion` and ordered migration functions. Import reads
 files of any older version: what a version did not have yet gets its default.

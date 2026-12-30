@@ -41,11 +41,20 @@ export interface Meta {
 
 type RecordStore = "pages" | "sections" | "habits" | "entries" | "notes" | "todos";
 
+/**
+ * A tick is counted on from the entry that was read before. Another tab or a notification may
+ * have written a newer one since; `join` then says what the two make together.
+ */
+export interface Over {
+  seen: Entry | undefined;
+  join: (theirs: Entry) => Entry;
+}
+
 export type Op =
   | { type: "put"; store: "pages"; value: Page }
   | { type: "put"; store: "sections"; value: Section }
   | { type: "put"; store: "habits"; value: Habit }
-  | { type: "put"; store: "entries"; value: Entry }
+  | { type: "put"; store: "entries"; value: Entry; over?: Over }
   | { type: "put"; store: "notes"; value: Note }
   | { type: "put"; store: "todos"; value: Todo }
   | { type: "delete"; store: Exclude<RecordStore, "entries">; key: string }
@@ -62,7 +71,8 @@ export type Op =
 /** All writes of one user action go through `apply`, in one transaction. */
 export interface Store {
   load(): Promise<Snapshot>;
-  apply(ops: Op[]): Promise<void>;
+  /** Returns the entries that became something else than `ops` asked for (see `Over`). */
+  apply(ops: Op[]): Promise<Entry[]>;
   /** This install's id for backup file names; created once, the same in every tab. */
   installId(): Promise<string>;
   close(): void;
@@ -157,8 +167,19 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
     },
 
     async apply(ops) {
-      if (ops.length === 0) return;
+      if (ops.length === 0) return [];
       const tx = db.transaction(STORES, "readwrite");
+      const joined: Entry[] = [];
+      for (const [i, op] of ops.entries()) {
+        if (op.type !== "put" || op.store !== "entries" || !op.over) continue;
+        const theirs = await tx.objectStore("entries").get([op.value.habitId, op.value.date]);
+        const { seen, join } = op.over;
+        if (!theirs || (theirs.updatedAt === seen?.updatedAt && theirs.count === seen.count))
+          continue;
+        const value = join(theirs);
+        ops = ops.with(i, { ...op, value });
+        joined.push(value);
+      }
       const writes: Promise<unknown>[] = [];
       const write = (op: Op) => {
         if (op.type === "clear") {
@@ -188,6 +209,7 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
       // Asking for the commit now saves the action even if the app is closed this instant.
       tx.commit();
       await Promise.all([...writes, tx.done]);
+      return joined;
     },
 
     async installId() {

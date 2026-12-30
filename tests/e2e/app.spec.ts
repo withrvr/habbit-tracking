@@ -268,6 +268,20 @@ test("going to another day and back never moves the page (#14)", async ({ page }
   expect(await top()).toBe(before);
 });
 
+test("a tick is kept even when the app closes the same instant", async ({ page }) => {
+  await openDemo(page);
+  for (let round = 0; round < 6; round++) {
+    const vitamins = row(page, "Vitamins");
+    const before = await vitamins.getAttribute("aria-pressed");
+    await vitamins.evaluate((el: HTMLElement) => {
+      el.click();
+      location.reload();
+    });
+    await page.waitForLoadState();
+    await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", String(before !== "true"));
+  }
+});
+
 test("a setting is kept even when the app closes the same instant", async ({ page }) => {
   await openDemo(page);
   // Several rounds: a save that is too slow only shows now and then.
