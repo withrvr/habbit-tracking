@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { useLayoutEffect } from "preact/hooks";
 import type { ISODate } from "../domain/types";
 import { activePages, currentPageId, habits, pagesFrom, selectedPageId } from "../state/app";
 import { score } from "../state/scores";
@@ -17,6 +18,15 @@ export function PageChips(props: {
   const hold = useSortable({
     onMenu: (item) => openSheet({ kind: "page", id: item.id }),
   });
+  // The page that is shown can be one of many, off to the side.
+  useLayoutEffect(() => {
+    const inner = hold.ref.current;
+    const [chips, chip] = [inner?.parentElement, inner?.querySelector<HTMLElement>(".is-on")];
+    if (!chips || !chip) return;
+    const [box, own] = [chips.getBoundingClientRect(), chip.getBoundingClientRect()];
+    if (own.left < box.left || own.right > box.right)
+      chips.scrollLeft += own.left - box.left - (box.width - own.width) / 2;
+  }, [current]);
   return (
     <div class="chip-row">
       <nav class="chips" aria-label="Pages">

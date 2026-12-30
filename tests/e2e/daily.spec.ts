@@ -100,3 +100,17 @@ test("letting go of selected text outside a sheet keeps it open", async ({ page,
   await page.mouse.click(20, 20);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("the chip of the page on screen is in view", async ({ page }) => {
+  await openDemo(page, (data) => {
+    const [first] = data.pages;
+    if (!first) return;
+    for (let i = 0; i < 9; i++)
+      data.pages.push({ ...first, id: `extra${i}`, name: `Extra page ${i}`, order: 10 + i });
+  });
+  await chip(page, "Extra page 8").click();
+  await page.goto("./#/menu");
+  await page.goto("./#/today");
+  await expect(chip(page, "Extra page 8")).toHaveAttribute("aria-pressed", "true");
+  await expect(chip(page, "Extra page 8")).toBeInViewport({ ratio: 1 });
+});

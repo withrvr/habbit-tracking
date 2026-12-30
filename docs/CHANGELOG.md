@@ -35,6 +35,7 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   list.
 - The past days of archived pages can be opened when only one page, or none, is left in use.
 - "Add another" starts again at the top of the form, with the name to type.
+- With many pages, the chip of the one on screen is in view when coming back to Today.
 
 ## 0.9.0 - 2026-12-30
 
