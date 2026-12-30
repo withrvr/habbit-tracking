@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { chip, NOW, openDemo, pointer, row } from "./helpers.ts";
+import { chip, drag, layout, NOW, openDemo, pointer, row, section } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
 
@@ -171,6 +171,19 @@ test("a swipe over the summary changes the day, over the chips it does not", asy
   await expect(title).toContainText("9 Dec");
   await swipe("Progress");
   await expect(title).toContainText("8 Dec");
+});
+
+test("a section can be dragged onto another page", async ({ page }) => {
+  await openDemo(page);
+  await chip(page, "All").click();
+  await drag(page, section(page, "Night"), row(page, "Strength"), "above");
+  await chip(page, "Gym").click();
+  await expect
+    .poll(() => layout(page))
+    .toEqual([expect.stringMatching(/^Night: .*Sleep/), expect.stringMatching(/^General: /)]);
+  await page.reload();
+  await chip(page, "Gym").click();
+  await expect(row(page, "Sleep")).toBeVisible();
 });
 
 test("one of two doses is seen to count in the end-of-day report", async ({ page }) => {
