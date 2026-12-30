@@ -1,10 +1,10 @@
-import { autoBackup } from "../app/backup";
-import { install, installed, installPrompt } from "../app/pwa";
-import { go } from "../app/router";
-import { habits } from "../state/app";
-import { permission } from "../state/notices";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
+import { autoBackup } from "../../app/backup";
+import { install, installed, installPrompt } from "../../app/pwa";
+import { go } from "../../app/router";
+import { habits } from "../../state/app";
+import { permission } from "../../state/notices";
+import { openSheet } from "../../state/sheet";
+import { Icon } from "../../ui/Icon";
 
 const BACKUP_WORDS = {
   unsupported: "By hand",

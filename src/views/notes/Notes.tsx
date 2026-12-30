@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { periodHash } from "../app/router";
-import { periodLabel, periodOf, type Scope } from "../domain/dates";
-import { findNotes } from "../domain/notes";
-import { notes, today } from "../state/app";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
+import { periodHash } from "../../app/router";
+import { periodLabel, periodOf, type Scope } from "../../domain/dates";
+import { findNotes } from "../../domain/notes";
+import { notes, today } from "../../state/app";
+import { openSheet } from "../../state/sheet";
+import { Icon } from "../../ui/Icon";
 import { NoteRow } from "./NotesCard";
 
 const FILTERS: [Scope | "all", string][] = [

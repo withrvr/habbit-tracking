@@ -1,8 +1,8 @@
-import { reminderFor } from "../domain/factory";
-import { endOf, hasStart, REMIND_AT } from "../domain/schedule";
-import type { PlanVersion, Reminder } from "../domain/types";
-import { settings } from "../state/app";
-import { askPermission, permission } from "../state/notices";
+import { reminderFor } from "../../domain/factory";
+import { endOf, hasStart, REMIND_AT } from "../../domain/schedule";
+import type { PlanVersion, Reminder } from "../../domain/types";
+import { settings } from "../../state/app";
+import { askPermission, permission } from "../../state/notices";
 import { Choices, TimeInput } from "./planFields";
 
 const WHEN = [

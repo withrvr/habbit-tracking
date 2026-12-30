@@ -1,7 +1,7 @@
 import { signal } from "@preact/signals";
 import { useEffect, useRef } from "preact/hooks";
-import type { ISODate } from "../domain/types";
-import { settings } from "../state/app";
+import type { ISODate } from "../../domain/types";
+import { settings } from "../../state/app";
 
 /**
  * Hold, then drag (PRODUCT §8), for any list that marks its elements:

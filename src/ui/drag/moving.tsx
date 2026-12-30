@@ -1,6 +1,6 @@
-import { habits } from "../state/app";
-import { announce } from "./announce";
-import { Icon } from "./Icon";
+import { habits } from "../../state/app";
+import { announce } from "../announce";
+import { Icon } from "../Icon";
 
 /** The parts of a row that move it with a mouse or a keyboard. */
 

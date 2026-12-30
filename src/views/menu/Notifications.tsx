@@ -1,20 +1,28 @@
 import { useEffect } from "preact/hooks";
-import { addDays } from "../domain/dates";
-import { reminderFor } from "../domain/factory";
-import { planOn } from "../domain/plan";
-import { hasStart, moment, noticesOn, REMIND_AT } from "../domain/schedule";
-import { SETTING_GROUPS } from "../domain/settings";
-import { clockText, timeLabel, toTime } from "../domain/times";
-import type { Habit, Page, Settings } from "../domain/types";
-import { updateHabit, updatePage } from "../state/actions";
-import { activePages, habits, habitsInOrder, minutes, pages, settings, today } from "../state/app";
-import { askPermission, type Permission, permission, refreshPermission } from "../state/notices";
-import { notify, wanted } from "../state/reminders";
-import { wordsOf } from "../state/reports";
-import { openSheet } from "../state/sheet";
-import { Fields } from "../ui/SettingFields";
-import { SubPage } from "../ui/SubPage";
-import { showToast } from "../ui/toast";
+import { addDays } from "../../domain/dates";
+import { reminderFor } from "../../domain/factory";
+import { planOn } from "../../domain/plan";
+import { hasStart, moment, noticesOn, REMIND_AT } from "../../domain/schedule";
+import { SETTING_GROUPS } from "../../domain/settings";
+import { clockText, timeLabel, toTime } from "../../domain/times";
+import type { Habit, Page, Settings } from "../../domain/types";
+import { updateHabit, updatePage } from "../../state/actions";
+import {
+  activePages,
+  habits,
+  habitsInOrder,
+  minutes,
+  pages,
+  settings,
+  today,
+} from "../../state/app";
+import { askPermission, type Permission, permission, refreshPermission } from "../../state/notices";
+import { notify, wanted } from "../../state/reminders";
+import { wordsOf } from "../../state/reports";
+import { openSheet } from "../../state/sheet";
+import { Fields } from "../../ui/forms/SettingFields";
+import { SubPage } from "../../ui/SubPage";
+import { showToast } from "../../ui/toast";
 
 const FIELDS = SETTING_GROUPS.find((g) => g.id === "notifications")?.fields ?? [];
 

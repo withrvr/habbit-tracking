@@ -1,24 +1,24 @@
-import "../styles/charts.css";
-import { compareHash, dayHash, go, habitHash, statsHash, summaryHash } from "../app/router";
-import { type Change, change, inScope, type Pick } from "../domain/analysis";
-import { addDays, later } from "../domain/dates";
-import { datesIn, type RangeKey, shiftRange } from "../domain/ranges";
-import type { Streak } from "../domain/streaks";
-import type { Habit, ISODate, Page } from "../domain/types";
-import { habits, pages, sectionsByPage, today } from "../state/app";
-import { figures, pastDays } from "../state/figures";
-import { goodDays, score, streak } from "../state/scores";
-import { Bars } from "../ui/charts/Bars";
-import { ChartCard } from "../ui/charts/ChartCard";
-import { Heatmap } from "../ui/charts/Heatmap";
-import { Icon } from "../ui/Icon";
-import { Onboarding } from "./Onboarding";
-import { ChangeMark } from "./stats/ChangeMark";
-import { PeriodBars, ScoreChart, WeekdayBars } from "./stats/charts";
-import { RangeBar, rangeOr, ScopeButton } from "./stats/Filters";
-import { type Tile, Tiles } from "./stats/Tiles";
-import { type Column, STREAK_COLUMN, Tree } from "./stats/Tree";
-import { pct } from "./stats/words";
+import "../../styles/charts.css";
+import { compareHash, dayHash, go, habitHash, statsHash, summaryHash } from "../../app/router";
+import { type Change, change, inScope, type Pick } from "../../domain/analysis";
+import { addDays, later } from "../../domain/dates";
+import { datesIn, type RangeKey, shiftRange } from "../../domain/ranges";
+import type { Streak } from "../../domain/streaks";
+import type { Habit, ISODate, Page } from "../../domain/types";
+import { habits, pages, sectionsByPage, today } from "../../state/app";
+import { figures, pastDays } from "../../state/figures";
+import { goodDays, score, streak } from "../../state/scores";
+import { Bars } from "../../ui/charts/Bars";
+import { ChartCard } from "../../ui/charts/ChartCard";
+import { Heatmap } from "../../ui/charts/Heatmap";
+import { Icon } from "../../ui/Icon";
+import { Onboarding } from "../today/Onboarding";
+import { ChangeMark } from "./ChangeMark";
+import { PeriodBars, ScoreChart, WeekdayBars } from "./charts";
+import { RangeBar, rangeOr, ScopeButton } from "./Filters";
+import { type Tile, Tiles } from "./Tiles";
+import { type Column, STREAK_COLUMN, Tree } from "./Tree";
+import { pct } from "./words";
 
 /** How the day goes over time (PRODUCT §13). */
 export default function Stats(props: { range: string; picks: Pick[] }) {

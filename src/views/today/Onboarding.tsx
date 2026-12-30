@@ -1,11 +1,11 @@
-import { go } from "../app/router";
-import type { Scope } from "../domain/dates";
-import { pages, today } from "../state/app";
-import { openSheet } from "../state/sheet";
-import { lazy } from "../ui/lazy";
-import { PeriodHeader } from "../ui/PeriodHeader";
+import { go } from "../../app/router";
+import type { Scope } from "../../domain/dates";
+import { pages, today } from "../../state/app";
+import { openSheet } from "../../state/sheet";
+import { lazy } from "../../ui/lazy";
+import { PeriodHeader } from "../../ui/PeriodHeader";
 
-const TemplateList = lazy(() => import("./Templates"));
+const TemplateList = lazy(() => import("../menu/Templates"));
 
 /**
  * First launch: no default habits. Add your own, or pick a template (PRODUCT §4). Once every page

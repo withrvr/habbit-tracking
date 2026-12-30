@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { back, dayHash, go } from "../app/router";
-import { addDays } from "../domain/dates";
-import { isActiveOn } from "../domain/plan";
-import type { ISODate } from "../domain/types";
-import { drop, updateSection } from "../state/actions";
+import { back, dayHash, go } from "../../app/router";
+import { addDays } from "../../domain/dates";
+import { isActiveOn } from "../../domain/plan";
+import type { ISODate } from "../../domain/types";
+import { drop, updateSection } from "../../state/actions";
 import {
   activePages,
   canTick,
@@ -17,20 +17,20 @@ import {
   today,
   todos,
   updateMeta,
-} from "../state/app";
-import { type Waiting, waiting } from "../state/live";
-import { missed } from "../state/notices";
-import { goodDays, score } from "../state/scores";
-import { openMenu, openSheet, sheet } from "../state/sheet";
-import { DropLine } from "../ui/DropLine";
-import { Icon } from "../ui/Icon";
-import { lazy } from "../ui/lazy";
-import { PeriodHeader } from "../ui/PeriodHeader";
-import { ProgressRing } from "../ui/ProgressRing";
-import { dragging, useSortable } from "../ui/sortable";
+} from "../../state/app";
+import { type Waiting, waiting } from "../../state/live";
+import { missed } from "../../state/notices";
+import { goodDays, score } from "../../state/scores";
+import { openMenu, openSheet, sheet } from "../../state/sheet";
+import { DropLine } from "../../ui/drag/DropLine";
+import { dragging, useSortable } from "../../ui/drag/sortable";
+import { Icon } from "../../ui/Icon";
+import { lazy } from "../../ui/lazy";
+import { PeriodHeader } from "../../ui/PeriodHeader";
+import { ProgressRing } from "../../ui/ProgressRing";
+import { NotesCard } from "../notes/NotesCard";
 import { BackupBanner } from "./BackupBanner";
 import { DayPage, unfoldPage } from "./DayPage";
-import { NotesCard } from "./NotesCard";
 import { Onboarding } from "./Onboarding";
 import { PageChips } from "./PageChips";
 import { TodoCard } from "./TodoCard";

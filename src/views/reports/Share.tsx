@@ -1,15 +1,15 @@
-import "../styles/charts.css";
+import "../../styles/charts.css";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { canShare, download, share } from "../app/files";
-import { back, go, type ShareCard, summaryHash } from "../app/router";
-import { effectiveTheme } from "../app/theme";
-import type { Pick } from "../domain/analysis";
-import { meta, updateMeta } from "../state/app";
-import { type Card, cardText, compareCard, streakCard, summaryCard } from "../state/cards";
-import { CARD, type CardTheme, drawCard } from "../ui/drawCard";
-import { Icon } from "../ui/Icon";
-import { showToast } from "../ui/toast";
-import { picksLabel, RangeBar, rangeOr, ScopeButton } from "./stats/Filters";
+import { canShare, download, share } from "../../app/files";
+import { back, go, type ShareCard, summaryHash } from "../../app/router";
+import { effectiveTheme } from "../../app/theme";
+import type { Pick } from "../../domain/analysis";
+import { meta, updateMeta } from "../../state/app";
+import { type Card, cardText, compareCard, streakCard, summaryCard } from "../../state/cards";
+import { CARD, type CardTheme, drawCard } from "../../ui/drawCard";
+import { Icon } from "../../ui/Icon";
+import { showToast } from "../../ui/toast";
+import { picksLabel, RangeBar, rangeOr, ScopeButton } from "../stats/Filters";
 
 /** A picture of a month, a comparison or a streak, to keep or to send (PRODUCT §18). */
 export default function Share({ card: what, picks }: { card: ShareCard; picks: Pick[] }) {

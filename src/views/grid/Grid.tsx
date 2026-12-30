@@ -1,14 +1,14 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { dayHash, type GridScope, periodHash, printHash, summaryHash } from "../app/router";
-import { CELL_WORDS, cellState } from "../domain/cells";
-import { formatLong, periodDates, periodLabel, periodOf, weekday } from "../domain/dates";
-import { GENERAL_SECTION } from "../domain/factory";
-import { doneOver, targetOver } from "../domain/goals";
-import { isActiveOn } from "../domain/plan";
-import { streakWords } from "../domain/streaks";
-import type { Habit, ISODate, Page, Section } from "../domain/types";
-import { drop, nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
+import { dayHash, type GridScope, periodHash, printHash, summaryHash } from "../../app/router";
+import { CELL_WORDS, cellState } from "../../domain/cells";
+import { formatLong, periodDates, periodLabel, periodOf, weekday } from "../../domain/dates";
+import { GENERAL_SECTION } from "../../domain/factory";
+import { doneOver, targetOver } from "../../domain/goals";
+import { isActiveOn } from "../../domain/plan";
+import { streakWords } from "../../domain/streaks";
+import type { Habit, ISODate, Page, Section } from "../../domain/types";
+import { drop, nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../../state/actions";
 import {
   activePages,
   canTick,
@@ -20,20 +20,20 @@ import {
   pagesFrom,
   sectionsByPage,
   today,
-} from "../state/app";
-import { score, streak } from "../state/scores";
-import { openMenu } from "../state/sheet";
-import { DropLine } from "../ui/DropLine";
-import { Icon } from "../ui/Icon";
-import { Grip, MoreButton, moveByKeys } from "../ui/moving";
-import { PeriodHeader } from "../ui/PeriodHeader";
-import { ProgressRing } from "../ui/ProgressRing";
-import { StreakBadge } from "../ui/StreakBadge";
-import { type Sortable, useSortable } from "../ui/sortable";
-import { NotesCard } from "./NotesCard";
-import { Onboarding } from "./Onboarding";
-import { PageChips } from "./PageChips";
-import { ScoreChart } from "./stats/charts";
+} from "../../state/app";
+import { score, streak } from "../../state/scores";
+import { openMenu } from "../../state/sheet";
+import { DropLine } from "../../ui/drag/DropLine";
+import { Grip, MoreButton, moveByKeys } from "../../ui/drag/moving";
+import { type Sortable, useSortable } from "../../ui/drag/sortable";
+import { Icon } from "../../ui/Icon";
+import { PeriodHeader } from "../../ui/PeriodHeader";
+import { ProgressRing } from "../../ui/ProgressRing";
+import { StreakBadge } from "../../ui/StreakBadge";
+import { NotesCard } from "../notes/NotesCard";
+import { ScoreChart } from "../stats/charts";
+import { Onboarding } from "../today/Onboarding";
+import { PageChips } from "../today/PageChips";
 
 /** Tracked on at least one of the days. */
 const inPeriod = (dates: readonly ISODate[]) => (h: Habit) => dates.some((d) => isActiveOn(h, d));

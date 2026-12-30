@@ -1,11 +1,11 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect } from "preact/hooks";
-import type { ISODate } from "../domain/types";
-import { activePages, currentPageId, habits, pagesFrom, selectedPageId } from "../state/app";
-import { score } from "../state/scores";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
-import { useSortable } from "../ui/sortable";
+import type { ISODate } from "../../domain/types";
+import { activePages, currentPageId, habits, pagesFrom, selectedPageId } from "../../state/app";
+import { score } from "../../state/scores";
+import { openSheet } from "../../state/sheet";
+import { useSortable } from "../../ui/drag/sortable";
+import { Icon } from "../../ui/Icon";
 
 /** Page switcher, with each page's count over `dates`. Long-press or right-click a page for its actions. */
 export function PageChips(props: {

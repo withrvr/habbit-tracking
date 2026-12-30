@@ -16,7 +16,7 @@ import { habits, pages, settings } from "../../state/app";
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
-import { ColorField, EmojiField, NameField } from "../../ui/fields";
+import { ColorField, EmojiField, NameField } from "../../ui/forms/fields";
 import { Sheet } from "../../ui/Sheet";
 
 export const NewPage = () => (

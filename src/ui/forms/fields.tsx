@@ -1,7 +1,7 @@
-import { weekOrder } from "../domain/dates";
-import { lastGrapheme } from "../domain/factory";
-import { DAY_PRESETS } from "../domain/plan";
-import { HABIT_COLORS, type Weekday } from "../domain/types";
+import { weekOrder } from "../../domain/dates";
+import { lastGrapheme } from "../../domain/factory";
+import { DAY_PRESETS } from "../../domain/plan";
+import { HABIT_COLORS, type Weekday } from "../../domain/types";
 
 /** One emoji, any from the phone or PC keyboard. Typing a new one replaces the old one. */
 export function EmojiField(props: { value: string; onChange: (emoji: string) => void }) {

@@ -1,23 +1,23 @@
-import "../styles/charts.css";
-import { back, compareHash, go, periodHash, statsHash } from "../app/router";
-import { type Change, change, inScope, type Pick } from "../domain/analysis";
-import { formatLong, periodOf } from "../domain/dates";
-import { type RangeKey, resolveRange } from "../domain/ranges";
-import type { Streak } from "../domain/streaks";
-import type { Habit, ISODate } from "../domain/types";
-import { deleteCompare, saveCompare } from "../state/actions";
-import { habits, pages, selectedPageId, settings, today } from "../state/app";
-import { figures, sidesOf } from "../state/figures";
-import { score, streak } from "../state/scores";
-import { Bars } from "../ui/charts/Bars";
-import { ChartCard, type LegendItem } from "../ui/charts/ChartCard";
-import { LineChart } from "../ui/charts/LineChart";
-import { Icon } from "../ui/Icon";
-import { Onboarding } from "./Onboarding";
-import { ChangeMark } from "./stats/ChangeMark";
-import { picksLabel, RangeBar, rangeOr, ScopeButton } from "./stats/Filters";
-import { type Column, STREAK_COLUMN, Tree } from "./stats/Tree";
-import { MAX_DAYS, pct } from "./stats/words";
+import "../../styles/charts.css";
+import { back, compareHash, go, periodHash, statsHash } from "../../app/router";
+import { type Change, change, inScope, type Pick } from "../../domain/analysis";
+import { formatLong, periodOf } from "../../domain/dates";
+import { type RangeKey, resolveRange } from "../../domain/ranges";
+import type { Streak } from "../../domain/streaks";
+import type { Habit, ISODate } from "../../domain/types";
+import { deleteCompare, saveCompare } from "../../state/actions";
+import { habits, pages, selectedPageId, settings, today } from "../../state/app";
+import { figures, sidesOf } from "../../state/figures";
+import { score, streak } from "../../state/scores";
+import { Bars } from "../../ui/charts/Bars";
+import { ChartCard, type LegendItem } from "../../ui/charts/ChartCard";
+import { LineChart } from "../../ui/charts/LineChart";
+import { Icon } from "../../ui/Icon";
+import { Onboarding } from "../today/Onboarding";
+import { ChangeMark } from "./ChangeMark";
+import { picksLabel, RangeBar, rangeOr, ScopeButton } from "./Filters";
+import { type Column, STREAK_COLUMN, Tree } from "./Tree";
+import { MAX_DAYS, pct } from "./words";
 
 const PRESETS: [string, RangeKey, RangeKey][] = [
   ["Weeks", "week", "week-1"],

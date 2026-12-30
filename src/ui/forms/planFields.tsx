@@ -1,8 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useId } from "preact/hooks";
-import { goalMax } from "../domain/plan";
-import { toMinutes, toTime } from "../domain/times";
-import type { DayPart, Goal, HabitTime, HHMM } from "../domain/types";
+import { goalMax } from "../../domain/plan";
+import { toMinutes, toTime } from "../../domain/times";
+import type { DayPart, Goal, HabitTime, HHMM } from "../../domain/types";
 
 /** The fields that describe when and how often a habit is done. */
 

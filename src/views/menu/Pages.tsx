@@ -1,12 +1,12 @@
-import { go } from "../app/router";
-import { habitsIn, sectionsIn } from "../domain/ordering";
-import { movePage, setArchived, setPageArchived } from "../state/actions";
-import { activePages, habits, pages, sections } from "../state/app";
-import { openSheet } from "../state/sheet";
-import { DropLine } from "../ui/DropLine";
-import { Icon } from "../ui/Icon";
-import { SubPage } from "../ui/SubPage";
-import { useSortable } from "../ui/sortable";
+import { go } from "../../app/router";
+import { habitsIn, sectionsIn } from "../../domain/ordering";
+import { movePage, setArchived, setPageArchived } from "../../state/actions";
+import { activePages, habits, pages, sections } from "../../state/app";
+import { openSheet } from "../../state/sheet";
+import { DropLine } from "../../ui/drag/DropLine";
+import { useSortable } from "../../ui/drag/sortable";
+import { Icon } from "../../ui/Icon";
+import { SubPage } from "../../ui/SubPage";
 
 /** Menu → Pages: order, edit, add, and everything archived. */
 export default function Pages() {

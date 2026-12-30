@@ -1,13 +1,13 @@
 import { computed, signal } from "@preact/signals";
 import { useState } from "preact/hooks";
-import { formatLong, periodOf, type Scope } from "../domain/dates";
-import { GENERAL_SECTION } from "../domain/factory";
-import { goalProgress, isNeededOn } from "../domain/goals";
-import { daysLabel, dayValue, isActiveOn, isPlannedOn, planOn } from "../domain/plan";
-import { isAtRisk, streakWords } from "../domain/streaks";
-import { timeLabel } from "../domain/times";
-import type { Habit, ISODate, Page, Section } from "../domain/types";
-import { nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../state/actions";
+import { formatLong, periodOf, type Scope } from "../../domain/dates";
+import { GENERAL_SECTION } from "../../domain/factory";
+import { goalProgress, isNeededOn } from "../../domain/goals";
+import { daysLabel, dayValue, isActiveOn, isPlannedOn, planOn } from "../../domain/plan";
+import { isAtRisk, streakWords } from "../../domain/streaks";
+import { timeLabel } from "../../domain/times";
+import type { Habit, ISODate, Page, Section } from "../../domain/types";
+import { nudgeHabit, nudgeSection, toggleHabit, updateSection } from "../../state/actions";
 import {
   getEntry,
   habits,
@@ -16,14 +16,14 @@ import {
   sectionsByPage,
   settings,
   today,
-} from "../state/app";
-import { timingOf } from "../state/live";
-import { score, streak } from "../state/scores";
-import { openMenu, openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
-import { Grip, MoreButton, moveByKeys } from "../ui/moving";
-import { StreakBadge } from "../ui/StreakBadge";
-import { dragging, type Sortable } from "../ui/sortable";
+} from "../../state/app";
+import { timingOf } from "../../state/live";
+import { score, streak } from "../../state/scores";
+import { openMenu, openSheet } from "../../state/sheet";
+import { Grip, MoreButton, moveByKeys } from "../../ui/drag/moving";
+import { dragging, type Sortable } from "../../ui/drag/sortable";
+import { Icon } from "../../ui/Icon";
+import { StreakBadge } from "../../ui/StreakBadge";
 
 /** Pages folded in the All view. Kept until the app closes. */
 const foldedPages = signal<ReadonlySet<string>>(new Set());

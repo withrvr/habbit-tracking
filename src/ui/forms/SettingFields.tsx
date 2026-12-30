@@ -1,6 +1,6 @@
-import type { SettingField } from "../domain/settings";
-import type { HabitColor, Settings } from "../domain/types";
-import { saveSettings, settings } from "../state/app";
+import type { SettingField } from "../../domain/settings";
+import type { HabitColor, Settings } from "../../domain/types";
+import { saveSettings, settings } from "../../state/app";
 import { ColorField } from "./fields";
 import { Choices } from "./planFields";
 

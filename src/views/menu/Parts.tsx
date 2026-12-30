@@ -1,12 +1,12 @@
 import { useState } from "preact/hooks";
-import { cleanName, newId } from "../domain/factory";
-import type { DayPart } from "../domain/types";
-import { deletePart } from "../state/actions";
-import { saveSettings, settings } from "../state/app";
-import { EmojiField, NameField } from "../ui/fields";
-import { Icon } from "../ui/Icon";
-import { TimeInput } from "../ui/planFields";
-import { SubPage } from "../ui/SubPage";
+import { cleanName, newId } from "../../domain/factory";
+import type { DayPart } from "../../domain/types";
+import { deletePart } from "../../state/actions";
+import { saveSettings, settings } from "../../state/app";
+import { EmojiField, NameField } from "../../ui/forms/fields";
+import { TimeInput } from "../../ui/forms/planFields";
+import { Icon } from "../../ui/Icon";
+import { SubPage } from "../../ui/SubPage";
 
 /** The parts of the day a habit can be planned in (PRODUCT §11). Every change saves itself. */
 export default function Parts() {

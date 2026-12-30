@@ -4,8 +4,8 @@ import {
   dismissBackupNudge,
   downloadBackup,
   resumeAutoBackup,
-} from "../app/backup";
-import { meta, pages, settings, updateMeta } from "../state/app";
+} from "../../app/backup";
+import { meta, pages, settings, updateMeta } from "../../state/app";
 
 const NUDGE_AGAIN_DAYS = 14;
 

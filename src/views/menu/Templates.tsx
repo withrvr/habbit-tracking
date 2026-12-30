@@ -1,15 +1,15 @@
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
-import { downloadContent } from "../app/backup";
-import { templateFileName } from "../domain/backup";
-import { daysLabel } from "../domain/plan";
-import { habitCount, TEMPLATES } from "../domain/templates";
-import { timeLabel } from "../domain/times";
-import type { Template } from "../domain/types";
-import { applyTemplate, deleteTemplate } from "../state/actions";
-import { settings } from "../state/app";
-import { Sheet } from "../ui/Sheet";
-import { showToast } from "../ui/toast";
+import { downloadContent } from "../../app/backup";
+import { templateFileName } from "../../domain/backup";
+import { daysLabel } from "../../domain/plan";
+import { habitCount, TEMPLATES } from "../../domain/templates";
+import { timeLabel } from "../../domain/times";
+import type { Template } from "../../domain/types";
+import { applyTemplate, deleteTemplate } from "../../state/actions";
+import { settings } from "../../state/app";
+import { Sheet } from "../../ui/Sheet";
+import { showToast } from "../../ui/toast";
 
 /** The templates to pick from: your own first. Picking one opens its preview. */
 export default function TemplateList({ onApplied }: { onApplied: () => void }) {

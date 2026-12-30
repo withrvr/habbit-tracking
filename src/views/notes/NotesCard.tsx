@@ -1,9 +1,9 @@
-import type { Scope } from "../domain/dates";
-import { findNotes } from "../domain/notes";
-import type { Note } from "../domain/types";
-import { notes } from "../state/app";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
+import type { Scope } from "../../domain/dates";
+import { findNotes } from "../../domain/notes";
+import type { Note } from "../../domain/types";
+import { notes } from "../../state/app";
+import { openSheet } from "../../state/sheet";
+import { Icon } from "../../ui/Icon";
 
 const TITLES: Record<Scope, string> = {
   day: "Notes for this day",

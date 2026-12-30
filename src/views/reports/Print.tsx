@@ -1,8 +1,8 @@
-import "../styles/charts.css";
-import "../styles/print.css";
+import "../../styles/charts.css";
+import "../../styles/print.css";
 import { Fragment } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { type GridScope, go, printHash } from "../app/router";
+import { type GridScope, go, printHash } from "../../app/router";
 import {
   formatDay,
   periodDates,
@@ -11,13 +11,13 @@ import {
   relativePeriod,
   shiftPeriod,
   weekday,
-} from "../domain/dates";
-import { GENERAL_SECTION } from "../domain/factory";
-import { doneOver, targetOver } from "../domain/goals";
-import { fitPaper, paperCell } from "../domain/paper";
-import { DAY_NAMES, isActiveOn, planOn } from "../domain/plan";
-import { timeLabel } from "../domain/times";
-import type { Habit, ISODate, Note, Page } from "../domain/types";
+} from "../../domain/dates";
+import { GENERAL_SECTION } from "../../domain/factory";
+import { doneOver, targetOver } from "../../domain/goals";
+import { fitPaper, paperCell } from "../../domain/paper";
+import { DAY_NAMES, isActiveOn, planOn } from "../../domain/plan";
+import { timeLabel } from "../../domain/times";
+import type { Habit, ISODate, Note, Page } from "../../domain/types";
 import {
   currentPageId,
   getEntry,
@@ -27,10 +27,10 @@ import {
   sectionsByPage,
   settings,
   today,
-} from "../state/app";
-import { score } from "../state/scores";
-import { Icon } from "../ui/Icon";
-import { SubPage } from "../ui/SubPage";
+} from "../../state/app";
+import { score } from "../../state/scores";
+import { Icon } from "../../ui/Icon";
+import { SubPage } from "../../ui/SubPage";
 
 /** The printed width of the sheets in CSS pixels: A4 less 10 mm on each side. */
 const WIDTH = { month: (277 / 25.4) * 96, week: (190 / 25.4) * 96 };

@@ -1,17 +1,17 @@
 import { useState } from "preact/hooks";
-import { go } from "../app/router";
-import { NO_REMINDER } from "../domain/factory";
-import { SETTING_GROUPS } from "../domain/settings";
-import type { HabitColor, HabitDefaults } from "../domain/types";
-import { saveSettings, settings } from "../state/app";
-import { resetSettings } from "../state/data";
-import { Confirm } from "../ui/Confirm";
-import { ColorField, EmojiField, WeekdayField } from "../ui/fields";
-import { Icon } from "../ui/Icon";
-import { DosesField, GoalField, Stepper, TimeField } from "../ui/planFields";
-import { ReminderField } from "../ui/ReminderField";
-import { Fields } from "../ui/SettingFields";
-import { SubPage } from "../ui/SubPage";
+import { go } from "../../app/router";
+import { NO_REMINDER } from "../../domain/factory";
+import { SETTING_GROUPS } from "../../domain/settings";
+import type { HabitColor, HabitDefaults } from "../../domain/types";
+import { saveSettings, settings } from "../../state/app";
+import { resetSettings } from "../../state/data";
+import { Confirm } from "../../ui/Confirm";
+import { ColorField, EmojiField, WeekdayField } from "../../ui/forms/fields";
+import { DosesField, GoalField, Stepper, TimeField } from "../../ui/forms/planFields";
+import { ReminderField } from "../../ui/forms/ReminderField";
+import { Fields } from "../../ui/forms/SettingFields";
+import { Icon } from "../../ui/Icon";
+import { SubPage } from "../../ui/SubPage";
 
 /** Every change is saved at once. The screen draws what `domain/settings.ts` lists. */
 export default function Settings() {

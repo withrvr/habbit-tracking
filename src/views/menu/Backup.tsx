@@ -8,12 +8,12 @@ import {
   resumeAutoBackup,
   shareBackup,
   turnOffAutoBackup,
-} from "../app/backup";
-import { go } from "../app/router";
-import { type FileContent, settingsFileName } from "../domain/backup";
-import { formatLong, toISODate } from "../domain/dates";
-import { type ReadResult, readFile } from "../domain/import";
-import { allData, meta, settings, today } from "../state/app";
+} from "../../app/backup";
+import { go } from "../../app/router";
+import { type FileContent, settingsFileName } from "../../domain/backup";
+import { formatLong, toISODate } from "../../domain/dates";
+import { type ReadResult, readFile } from "../../domain/import";
+import { allData, meta, settings, today } from "../../state/app";
 import {
   eraseAll,
   type FullContent,
@@ -22,12 +22,12 @@ import {
   merge,
   mergeWith,
   replaceAll,
-} from "../state/data";
-import { Confirm } from "../ui/Confirm";
-import { Icon } from "../ui/Icon";
-import { Sheet } from "../ui/Sheet";
-import { SubPage } from "../ui/SubPage";
-import { showToast } from "../ui/toast";
+} from "../../state/data";
+import { Confirm } from "../../ui/Confirm";
+import { Icon } from "../../ui/Icon";
+import { Sheet } from "../../ui/Sheet";
+import { SubPage } from "../../ui/SubPage";
+import { showToast } from "../../ui/toast";
 import { TemplateSheet } from "./Templates";
 
 const plural = (n: number, one: string, many = `${one}s`) =>

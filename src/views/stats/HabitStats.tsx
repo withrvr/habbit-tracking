@@ -1,26 +1,26 @@
-import "../styles/charts.css";
+import "../../styles/charts.css";
 import { useState } from "preact/hooks";
-import { back, dayHash, go, habitHash, statsHash, streakHash } from "../app/router";
-import { change, goalHits } from "../domain/analysis";
-import { formatLong, later } from "../domain/dates";
-import { daysLabel, dayValue, isPlannedOn, planOn } from "../domain/plan";
-import { datesIn, shiftRange } from "../domain/ranges";
-import { streakWords } from "../domain/streaks";
-import { clockText, timeLabel } from "../domain/times";
-import type { Habit, ISODate } from "../domain/types";
-import { toggleHabit } from "../state/actions";
-import { getEntry, habits, sections, settings, today } from "../state/app";
-import { figures, pastDays } from "../state/figures";
-import { score, streak } from "../state/scores";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
-import { StreakRuns } from "../ui/StreakRuns";
-import { Onboarding } from "./Onboarding";
+import { back, dayHash, go, habitHash, statsHash, streakHash } from "../../app/router";
+import { change, goalHits } from "../../domain/analysis";
+import { formatLong, later } from "../../domain/dates";
+import { daysLabel, dayValue, isPlannedOn, planOn } from "../../domain/plan";
+import { datesIn, shiftRange } from "../../domain/ranges";
+import { streakWords } from "../../domain/streaks";
+import { clockText, timeLabel } from "../../domain/times";
+import type { Habit, ISODate } from "../../domain/types";
+import { toggleHabit } from "../../state/actions";
+import { getEntry, habits, sections, settings, today } from "../../state/app";
+import { figures, pastDays } from "../../state/figures";
+import { score, streak } from "../../state/scores";
+import { openSheet } from "../../state/sheet";
+import { Icon } from "../../ui/Icon";
+import { StreakRuns } from "../../ui/StreakRuns";
+import { Onboarding } from "../today/Onboarding";
+import { ChangeMark } from "./ChangeMark";
+import { PeriodBars, ScoreChart, WeekdayBars } from "./charts";
+import { RangeBar, rangeOr } from "./Filters";
 import { YearMap } from "./Stats";
-import { ChangeMark } from "./stats/ChangeMark";
-import { PeriodBars, ScoreChart, WeekdayBars } from "./stats/charts";
-import { RangeBar, rangeOr } from "./stats/Filters";
-import { Tiles } from "./stats/Tiles";
+import { Tiles } from "./Tiles";
 
 /** Everything about one habit (PRODUCT §13.4). */
 export default function HabitStats(props: { id: string; range: string }) {

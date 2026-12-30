@@ -1,17 +1,17 @@
-import "../styles/charts.css";
-import { go } from "../app/router";
-import { addDays, formatLong } from "../domain/dates";
-import { streakWords } from "../domain/streaks";
-import { clockText, toTime } from "../domain/times";
-import type { Habit, ISODate } from "../domain/types";
-import { toggleHabit } from "../state/actions";
-import { canTick, settings, today } from "../state/app";
-import { evening, morning } from "../state/reports";
-import { DoseCount } from "../ui/DoseCount";
-import { ProgressRing } from "../ui/ProgressRing";
-import { SubPage } from "../ui/SubPage";
-import { NotesCard } from "./NotesCard";
-import { ChangeMark } from "./stats/ChangeMark";
+import "../../styles/charts.css";
+import { go } from "../../app/router";
+import { addDays, formatLong } from "../../domain/dates";
+import { streakWords } from "../../domain/streaks";
+import { clockText, toTime } from "../../domain/times";
+import type { Habit, ISODate } from "../../domain/types";
+import { toggleHabit } from "../../state/actions";
+import { canTick, settings, today } from "../../state/app";
+import { evening, morning } from "../../state/reports";
+import { DoseCount } from "../../ui/DoseCount";
+import { ProgressRing } from "../../ui/ProgressRing";
+import { SubPage } from "../../ui/SubPage";
+import { NotesCard } from "../notes/NotesCard";
+import { ChangeMark } from "../stats/ChangeMark";
 
 /** The morning brief and the end-of-day report as a screen (PRODUCT §15). */
 export default function Report({ kind, date }: { kind: "morning" | "eod"; date: ISODate }) {

@@ -1,16 +1,16 @@
 import { signal } from "@preact/signals";
-import type { ISODate, Todo } from "../domain/types";
+import type { ISODate, Todo } from "../../domain/types";
 import {
   addTodo,
   bringTodosToToday,
   leaveOldTodos,
   openFromBefore,
   updateTodo,
-} from "../state/actions";
-import { today, todos } from "../state/app";
-import { openSheet } from "../state/sheet";
-import { Icon } from "../ui/Icon";
-import { MoreButton } from "../ui/moving";
+} from "../../state/actions";
+import { today, todos } from "../../state/app";
+import { openSheet } from "../../state/sheet";
+import { MoreButton } from "../../ui/drag/moving";
+import { Icon } from "../../ui/Icon";
 
 /** What was typed but not added yet, for each day: it neither moves to another day nor gets lost. */
 const drafts = signal<Record<ISODate, string>>({});
