@@ -65,6 +65,19 @@ test("swap, change, narrow and keep a comparison", async ({ page }) => {
   await expect(page.getByRole("link", { name: /^★/ })).toHaveCount(0);
 });
 
+test("a week has the same number, also when the range ends in it", async ({ page }) => {
+  await openDemo(page);
+  const lastWeek = async (range: string) => {
+    await page.goto("./#/today");
+    await page.goto(`./#/stats?range=${range}`);
+    await card(page, "Week by week").getByRole("button", { name: "Table" }).click();
+    return card(page, "Week by week").getByRole("row").last().innerText();
+  };
+  const whole = await lastWeek("2026-W49");
+  expect(whole).toContain("30 Nov – 6 Dec 2026");
+  expect(await lastWeek("2026-11")).toBe(whole);
+});
+
 test("a wrong tick is mended from the comparison, which follows at once", async ({ page }) => {
   await openWeeks(page);
   await page.goto("./#/compare/week/week-1");
