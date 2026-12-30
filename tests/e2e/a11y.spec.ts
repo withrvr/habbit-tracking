@@ -101,7 +101,9 @@ for (const width of [320, 412])
   });
 
 async function openSheet(page: Page, [hash, open]: (typeof SHEETS)[number]) {
+  // Leaving the screen closes the sheet before; the app has to have seen the menu for that.
   await page.goto("./#/menu");
+  await page.getByRole("heading", { level: 1, name: "Menu" }).waitFor();
   await page.goto(`./#/${hash}`);
   await open(page);
   await expect(page.getByRole("dialog")).toBeVisible();
