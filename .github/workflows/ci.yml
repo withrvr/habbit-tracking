@@ -37,3 +37,20 @@ jobs:
         run: npx playwright install --with-deps --no-shell chromium
       - name: End-to-end tests (Android and Windows viewports)
         run: npm run e2e
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save lighthouse@13.9.1
+      - run: npm run build
+      - name: Install Chromium
+        run: npx playwright install --with-deps --no-shell chromium
+      - name: Speed, accessibility and best practices
+        run: node scripts/lighthouse.mjs

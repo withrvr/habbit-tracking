@@ -79,8 +79,10 @@ test("closing the new-habit shortcut returns to today", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "New habit" })).toBeVisible();
   await expect(page.getByLabel("Page and section")).not.toHaveValue("");
   await page.getByRole("button", { name: "Close" }).click();
-  await expect(page).toHaveURL(/#\/today$/);
+  await expect(page.getByRole("heading", { level: 1, name: /, today$/ })).toBeVisible();
+  await expect(page).not.toHaveURL(/#\/new/);
   await page.reload();
+  await expect(row(page, "Walk")).toBeVisible();
   await expect(page.getByRole("heading", { name: "New habit" })).toHaveCount(0);
 });
 
@@ -259,7 +261,7 @@ test("going to another day and back never moves the page (#14)", async ({ page }
   await expect(back).toBeHidden();
 
   await page.getByRole("button", { name: "Previous day" }).click();
-  await expect(page.getByText("Yesterday")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Choose a date.*yesterday$/ })).toBeVisible();
   expect(await top()).toBe(before);
   await back.click();
   await expect(back).toBeHidden();

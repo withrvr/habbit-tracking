@@ -88,7 +88,7 @@ test("any day, week or month is two taps away, and Back returns", async ({ page 
   await page.getByLabel("Month", { exact: true }).selectOption("October");
   await page.getByRole("button", { name: "Open October 2026" }).click();
   await expect(page).toHaveURL(/#\/month\/2026-10$/);
-  await expect(page.getByText("October 2026")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Choose a date.*October 2026/ })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/week\/2026-W49$/);
   await page.getByRole("button", { name: "Previous week" }).click();
