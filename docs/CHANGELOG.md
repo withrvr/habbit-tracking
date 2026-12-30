@@ -5,6 +5,20 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.8.0 - 2026-12-29
+
+### Added
+
+- **Print a sheet**: the month or week of a page on A4, with your ticks or **blank** to fill in by
+  hand. Goal and Done, the daily score with its line, and notes. All pages at once, each on its
+  own sheet. Or save it as a PDF.
+- **Share a picture** of any week, month or range, of a comparison, or of a streak: 1080×1920,
+  light or dark, with or without the names of habits. Share, save or copy it.
+
+### Changed
+
+- "Same number of days" in Compare is part of the address and of a kept comparison.
+
 ## 0.7.0 - 2026-12-29
 
 ### Added

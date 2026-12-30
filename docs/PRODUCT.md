@@ -455,14 +455,38 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 ## 18. Print and share
 
-Printing uses the browser's print dialog ("Save as PDF" included); images are drawn
-on a canvas and shared as PNG.
+### 18.1 Print a sheet
 
-| Template | Size | With data / blank |
+Menu → **Print a sheet**, the printer on the Grid, or a page's menu. The screen shows the sheet
+as it will be printed; the browser's print dialog does the rest ("Save as PDF" included).
+
+| Sheet | Paper | What is on it |
 |---|---|---|
-| Monthly grid of a page (like the notebook) with Goal/Achieved, notes box and score line | A4 | both |
-| Weekly sheet with times | A4 | both |
-| Month summary card · Compare card · Streak card | 1080×1920 | data |
+| **Month** of a page | A4 landscape | Sections and habits by day, Goal and Done, the score of each day with its line, notes |
+| **Week** of a page | A4 portrait | The same with the time of each habit; notes of the week and its days |
+
+- **With my ticks:** ✓ done, `1/2` some doses, – skipped, grey for days that are not planned.
+- **Blank:** the same sheet to fill in by hand: empty squares, empty lines for more habits, an
+  empty graph and lines for notes. It also works without any habit in the app.
+- One page of the app, or all of them, each on its own sheet. Up to about 27 habits and
+  sections share one sheet for a month, 50 for a week; a longer list goes on over the page,
+  with the heading on every sheet.
+- Any week or month, also to come.
+
+### 18.2 Share a picture
+
+A picture of 1080×1920 (a phone's screen, a WhatsApp status), drawn on the device:
+
+| Picture | From | What is on it |
+|---|---|---|
+| **Summary** | Menu, Grid, Stats | Any range: score, done of planned, change, perfect days, on time, longest streak within those days, a square for each day, the best habits by score and how many more there are |
+| **Compare** | Compare | Both sides, the change, and what changed most |
+| **Streak** | A habit's page | The current run, the best one, the last five weeks |
+
+- **Share** hands it to another app, **Save** keeps it as a PNG, **Copy** puts it on the
+  clipboard; what the browser cannot do is not offered.
+- Light or dark, and **Names of habits** can be left off: then no habit is named, only pages
+  (and sections you filter by), or for a streak only the numbers. The app remembers this choice.
 
 ---
 

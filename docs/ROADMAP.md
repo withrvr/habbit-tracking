@@ -52,7 +52,7 @@ stays on the device, and one file backs it all up.
 | 0.5.0 | Settings, backup and templates | done |
 | 0.6.0 | Stats, plan line and compare | done |
 | 0.7.0 | Browser reminders and reports | done |
-| 0.8.0 | Print and share | 2 days |
+| 0.8.0 | Print and share | done |
 | 0.9.0 | Polish and hardening | 2 days |
 | 1.0.0 | Stable for daily use | — |
 
