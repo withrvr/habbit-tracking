@@ -20,7 +20,8 @@ export type SheetState =
   | { kind: "section"; id: string; date?: ISODate }
   | { kind: "new-page" }
   | { kind: "edit-page"; id: string }
-  | { kind: "page"; id: string };
+  | { kind: "page"; id: string }
+  | { kind: "shortcuts" };
 
 export const sheet = signal<SheetState | null>(null);
 

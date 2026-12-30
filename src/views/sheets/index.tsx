@@ -7,6 +7,7 @@ import { EditHabit, NewHabit } from "./HabitForm";
 import { NoteSheet } from "./NoteSheet";
 import { EditPage, NewPage, PageActions } from "./PageSheets";
 import { EditSection, NewSection, SectionActions } from "./SectionSheets";
+import { ShortcutsSheet } from "./ShortcutsSheet";
 import { TodoSheet } from "./TodoSheet";
 
 /** Shows whichever sheet is open. One at a time, so each opens fresh. */
@@ -43,5 +44,7 @@ export default function Sheets() {
       return <EditPage key={s.id} id={s.id} />;
     case "page":
       return <PageActions key={s.id} id={s.id} />;
+    case "shortcuts":
+      return <ShortcutsSheet />;
   }
 }

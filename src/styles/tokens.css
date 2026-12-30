@@ -42,6 +42,8 @@
   --s5: 24px;
   --s6: 32px;
   --tabbar-h: 64px;
+  /* The least height of anything to press: what a finger needs, on a touch screen. */
+  --tap: 0px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -60,4 +62,10 @@
   --chart-was: #d97706;
   --good: #34d399;
   color-scheme: dark;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --tap: 44px;
+  }
 }

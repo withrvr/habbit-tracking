@@ -140,6 +140,12 @@ export const SETTING_GROUPS: SettingGroup[] = [
       { kind: "toggle", key: "swipe", label: "Swipe to change the day" },
       {
         kind: "toggle",
+        key: "shortcuts",
+        label: "Keyboard shortcuts",
+        hint: "Press ? to see them.",
+      },
+      {
+        kind: "toggle",
         key: "planLine",
         label: "Show the plan in charts",
         hint: "A green line: what was planned.",

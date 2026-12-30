@@ -1,4 +1,4 @@
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { periodHash } from "../app/router";
 import { periodLabel, periodOf, type Scope } from "../domain/dates";
 import { findNotes } from "../domain/notes";
@@ -15,7 +15,11 @@ const FILTERS: [Scope | "all", string][] = [
 ];
 
 /** Every note, newest first, with search. */
-export default function Notes() {
+export default function Notes(props: { search: boolean }) {
+  const field = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (props.search) field.current?.focus();
+  }, [props.search]);
   const [scope, setScope] = useState<Scope | "all">("all");
   const [query, setQuery] = useState("");
   const found = findNotes(notes.value, scope, query);
@@ -44,6 +48,7 @@ export default function Notes() {
       ) : (
         <>
           <input
+            ref={field}
             type="search"
             class="search"
             dir="auto"

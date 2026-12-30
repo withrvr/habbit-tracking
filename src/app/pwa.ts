@@ -1,5 +1,15 @@
 import { signal } from "@preact/signals";
+import { sheet } from "../state/sheet";
 import { showToast } from "../ui/toast";
+import { go } from "./router";
+
+declare global {
+  interface Window {
+    launchQueue?: { setConsumer(consumer: (launch: { targetURL?: string }) => void): void };
+  }
+}
+
+const START = "#/today";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -42,6 +52,16 @@ export function setupPwa(): void {
   window.addEventListener("appinstalled", () => {
     installPrompt.value = null;
     installed.value = true;
+  });
+  // Launching the app again brings this window to the front as it was (`launch_handler`), with
+  // whatever is being typed. A shortcut on its icon names a screen to go to.
+  window.launchQueue?.setConsumer(({ targetURL }) => {
+    // The launch that opened this page is in its address already.
+    if (document.readyState !== "complete" || !targetURL) return;
+    const { hash } = new URL(targetURL);
+    // A habit that is half typed is what "New habit" asks for.
+    if (hash === "#/new" && sheet.value?.kind === "new-habit") return;
+    if (hash && hash !== START && hash !== location.hash) go(hash);
   });
 
   if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { dayHash, go } from "../app/router";
+import { back, dayHash, go } from "../app/router";
 import { addDays } from "../domain/dates";
 import { isActiveOn } from "../domain/plan";
 import type { ISODate } from "../domain/types";
@@ -37,7 +37,8 @@ import { TodoCard } from "./TodoCard";
 
 const MissedCard = lazy(() => import("./MissedCard"));
 
-export function Today({ date: routeDate, openAdd }: { date: ISODate | null; openAdd: boolean }) {
+export function Today(props: { date: ISODate | null; add: "habit" | "note" | null }) {
+  const { date: routeDate, add } = props;
   const date = routeDate ?? today.value;
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const sortable = useSortable({
@@ -51,15 +52,16 @@ export function Today({ date: routeDate, openAdd }: { date: ISODate | null; open
     },
   });
 
-  // The "New habit" shortcut opens the form over Today; closing it leaves plain Today.
-  const [adding, setAdding] = useState(openAdd);
+  // An app-icon shortcut opens a form over Today; closing it goes back to where one was.
+  const [adding, setAdding] = useState(add !== null);
   useEffect(() => {
-    if (openAdd) openSheet({ kind: "new-habit", date: today.value, sectionId: null });
-  }, [openAdd]);
+    if (add === "habit") openSheet({ kind: "new-habit", date: today.value, sectionId: null });
+    if (add === "note") openSheet({ kind: "note", scope: "day", key: today.value });
+  }, [add]);
   useEffect(() => {
     if (!adding || sheet.value) return;
     setAdding(false);
-    go("#/today", true);
+    back("#/today");
   }, [adding, sheet.value]);
 
   if (activePages.value.length === 0) return <Onboarding />;

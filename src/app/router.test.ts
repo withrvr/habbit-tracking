@@ -14,10 +14,11 @@ describe("parseRoute", () => {
     expect(parseRoute("#/week/2026-W49")).toMatchObject({ scope: "week", key: "2026-W49" });
     expect(parseRoute("#/week/2026-W99")).toMatchObject({ scope: "week", key: null });
     expect(parseRoute("#/month/2026-12")).toMatchObject({ scope: "month", key: "2026-12" });
-    expect(parseRoute("#/notes")).toEqual({ name: "notes" });
+    expect(parseRoute("#/notes")).toEqual({ name: "notes", search: false });
     expect(parseRoute("#/menu")).toEqual({ name: "menu" });
     expect(parseRoute("#/templates")).toEqual({ name: "templates" });
-    expect(parseRoute("#/new")).toEqual({ name: "new" });
+    expect(parseRoute("#/new")).toEqual({ name: "new", what: "habit" });
+    expect(parseRoute("#/new/note")).toEqual({ name: "new", what: "note" });
     expect(parseRoute("#/nonsense")).toEqual({ name: "day", date: null });
   });
 });

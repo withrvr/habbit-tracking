@@ -37,12 +37,14 @@ export function BackupBanner({ hasHabits }: { hasHabits: boolean }) {
   return (
     <div class="notice banner" role="status">
       <span>Keep a backup automatically in a folder on this device.</span>
-      <button type="button" class="btn btn-small" onClick={() => void chooseBackupFolder()}>
-        Turn on
-      </button>
-      <button type="button" class="btn btn-small" onClick={() => void dismissBackupNudge()}>
-        Not now
-      </button>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-small" onClick={() => void chooseBackupFolder()}>
+          Turn on
+        </button>
+        <button type="button" class="btn btn-small" onClick={() => void dismissBackupNudge()}>
+          Not now
+        </button>
+      </div>
     </div>
   );
 }
@@ -63,16 +65,18 @@ function Reminder() {
       <span>
         {lastBackupAt ? `Last backup: ${daysSince(since)} days ago.` : "There is no backup yet."}
       </span>
-      <button type="button" class="btn btn-small" onClick={() => void downloadBackup()}>
-        Back up now
-      </button>
-      <button
-        type="button"
-        class="btn btn-small"
-        onClick={() => void updateMeta({ backupReminderAt: new Date().toISOString() })}
-      >
-        Tomorrow
-      </button>
+      <div class="banner-actions">
+        <button type="button" class="btn btn-small" onClick={() => void downloadBackup()}>
+          Back up now
+        </button>
+        <button
+          type="button"
+          class="btn btn-small"
+          onClick={() => void updateMeta({ backupReminderAt: new Date().toISOString() })}
+        >
+          Tomorrow
+        </button>
+      </div>
     </div>
   );
 }

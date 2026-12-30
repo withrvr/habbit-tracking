@@ -3,6 +3,7 @@ import { install, installed, installPrompt } from "../app/pwa";
 import { go } from "../app/router";
 import { habits } from "../state/app";
 import { permission } from "../state/notices";
+import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 
 const BACKUP_WORDS = {
@@ -58,6 +59,15 @@ export function Menu() {
           <span>Add a page from a template</span>
           <Icon name="right" size={18} />
         </button>
+        <button
+          type="button"
+          class="action mouse-only"
+          onClick={() => openSheet({ kind: "shortcuts" })}
+        >
+          <Icon name="keyboard" size={20} />
+          <span>Keyboard shortcuts</span>
+          <kbd>?</kbd>
+        </button>
       </nav>
 
       <nav class="card menu-links" aria-label="Reports">
@@ -86,7 +96,10 @@ export function Menu() {
       <section class="card menu-card">
         <h2>Install</h2>
         {installed.value ? (
-          <p class="muted">Installed. Open it from your home screen or Start menu.</p>
+          <>
+            <p class="muted">Installed. Open it from your home screen or Start menu.</p>
+            {navigator.userAgent.includes("Windows") && <StartWithWindows />}
+          </>
         ) : installPrompt.value ? (
           <button type="button" class="btn btn-primary" onClick={() => void install()}>
             Install the app
@@ -118,3 +131,18 @@ export function Menu() {
     </div>
   );
 }
+
+/** Reminders come while the app runs, so it helps when Windows opens it. A page cannot ask for it. */
+const StartWithWindows = () => (
+  <details>
+    <summary>Start it with Windows, so reminders come all day</summary>
+    <p class="muted">
+      In Edge, open <strong>edge://apps</strong>, press ⋯ next to Habit Tracker and choose{" "}
+      <strong>Auto-start on device login</strong>.
+    </p>
+    <p class="muted">
+      In Chrome, open <strong>chrome://apps</strong>, right-click Habit Tracker and choose{" "}
+      <strong>Start app when you sign in</strong>.
+    </p>
+  </details>
+);

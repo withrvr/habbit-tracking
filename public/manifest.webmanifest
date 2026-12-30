@@ -20,16 +20,69 @@
       "purpose": "maskable"
     }
   ],
-  "shortcuts": [
+  "launch_handler": { "client_mode": "focus-existing" },
+  "screenshots": [
     {
-      "name": "Today",
-      "url": "./#/today",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "src": "screenshots/phone-today.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Today"
     },
+    {
+      "src": "screenshots/phone-week.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A week"
+    },
+    {
+      "src": "screenshots/phone-stats.jpg",
+      "sizes": "780x1688",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Stats"
+    },
+    {
+      "src": "screenshots/desktop-today.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Today"
+    },
+    {
+      "src": "screenshots/desktop-month.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "A month"
+    }
+  ],
+  "shortcuts": [
     {
       "name": "New habit",
       "url": "./#/new",
-      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+      "icons": [{ "src": "icons/shortcut-new.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "New note",
+      "url": "./#/new/note",
+      "icons": [{ "src": "icons/shortcut-note.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Stats",
+      "url": "./#/stats",
+      "icons": [{ "src": "icons/shortcut-stats.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Compare",
+      "url": "./#/compare",
+      "icons": [{ "src": "icons/shortcut-compare.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Today",
+      "url": "./#/day",
+      "icons": [{ "src": "icons/shortcut-today.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }
