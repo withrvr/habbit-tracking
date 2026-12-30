@@ -239,7 +239,8 @@ function look() {
       ? void navigator.locks.request("habit-tracker-reminders", check).catch(console.error)
       : check();
   if (document.visibilityState === "visible") ask();
-  else setTimeout(ask, 2000);
+  // Longer than the 10 seconds after which any tab knows of the new minute.
+  else setTimeout(ask, 12_000);
 }
 
 /** A reminder names its day. If that is today, the screen moves on with the calendar. */
