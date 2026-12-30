@@ -130,6 +130,26 @@ test("the longest streak is the one of those days, of pages archived since too",
   await expect(page.getByText("There is nothing to show here.")).toBeVisible();
 });
 
+test("no figure is cut short where letters are wider", async ({ page }) => {
+  // Other phones and computers have other fonts.
+  await page.addInitScript(() => {
+    const context = CanvasRenderingContext2D.prototype;
+    const measure = context.measureText;
+    context.measureText = function (text) {
+      return { width: measure.call(this, text).width * 1.6 } as TextMetrics;
+    };
+  });
+  await openDemo(page);
+  await watch(page);
+  for (const hash of ["summary/year", "summary/month", "compare/week/week-1", "streak/coffee"]) {
+    await page.goto(`./#/share/${hash}`);
+    await expect.poll(() => texts(page)).not.toEqual([]);
+    const cut = (await texts(page)).filter((t) => t.endsWith("…"));
+    // Names may be.
+    expect(cut.filter((t) => !/^\p{Extended_Pictographic}\S* \p{L}/u.test(t))).toEqual([]);
+  }
+});
+
 test("only a running side can have the same number of days", async ({ page }) => {
   await openWeeks(page);
   await watch(page);

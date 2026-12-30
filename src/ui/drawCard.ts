@@ -52,23 +52,25 @@ interface TextStyle {
   weight?: number;
   color?: string;
   align?: CanvasTextAlign;
-  /** Written smaller past this width, and then shortened with …. */
+  /** Written smaller to stay within this width. */
   max?: number;
+  /** A name may end in … before it gets too small to read. A figure never does. */
+  cut?: boolean;
 }
 
 const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 
 /** One line of text with its baseline at `y`. Gives back its width. */
 function write({ ctx, ink }: Pen, text: string, x: number, y: number, style: TextStyle): number {
-  const { size, weight = 500, color = ink.text, align = "left", max } = style;
+  const { size, weight = 500, color = ink.text, align = "left", max, cut } = style;
   ctx.font = `${weight} ${size}px ${FACES}`;
   ctx.fillStyle = color;
   ctx.textAlign = align;
   let line = text;
   const wide = ctx.measureText(text).width;
   if (max !== undefined && wide > max)
-    ctx.font = `${weight} ${Math.max(size * 0.72, (size * max) / wide)}px ${FACES}`;
-  if (max !== undefined && ctx.measureText(line).width > max) {
+    ctx.font = `${weight} ${Math.max(cut ? size * 0.72 : 0, (size * max) / wide)}px ${FACES}`;
+  if (cut && max !== undefined && ctx.measureText(line).width > max) {
     // By whole letters, so that no emoji or Devanagari syllable is cut in two.
     const parts = [...letters.segment(text)].map((s) => s.segment);
     while (parts.length > 1 && ctx.measureText(`${parts.join("").trimEnd()}…`).width > max)
@@ -239,7 +241,7 @@ function drawRows(pen: Pen, rows: NonNullable<Card["rows"]>, y: number, bottom: 
     const top = y + 60 + i * high;
     const value = pair ? `${say(r.was ?? null)} → ${say(r.now)}` : say(r.now);
     const used = write(pen, value, RIGHT, top + 34, { size: 34, weight: 700, align: "right" });
-    write(pen, r.name, LEFT, top + 34, { size: 34, max: wide - used - 32 });
+    write(pen, r.name, LEFT, top + 34, { size: 34, max: wide - used - 32, cut: true });
     const bar = (at: number, percent: number, color: string) => {
       box(pen, LEFT, at, wide, 14, 7, ink.box);
       if (percent > 0) box(pen, LEFT, at, Math.max(14, (wide * percent) / 100), 14, 7, color);
@@ -262,7 +264,8 @@ export function drawCard(ctx: CanvasRenderingContext2D, card: Card, theme: CardT
   box(pen, PAD, PAD, CARD.width - 2 * PAD, CARD.height - 2 * PAD, 56, pen.ink.card);
   const max = RIGHT - LEFT;
   let y = PAD + 118;
-  write(pen, card.title, LEFT, y, { size: 66, weight: 800, max });
+  const cut = card.hero.kind === "streak"; // The name of a habit. The others have dates.
+  write(pen, card.title, LEFT, y, { size: 66, weight: 800, max, cut });
   if (card.sub) {
     y += 56;
     write(pen, card.sub, LEFT, y, { size: 36, color: pen.ink.muted, max });
