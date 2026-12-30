@@ -5,7 +5,7 @@ import type { GetEntry } from "./goals";
 import { doneOver, goalProgress, isNeededOn, targetOver } from "./goals";
 import { editPlan, type PlanPatch, planOn } from "./plan";
 import { scoreOf, shareOf } from "./stats";
-import { isAtRisk, overallStreak, streakOf } from "./streaks";
+import { bestIn, isAtRisk, overallStreak, streakOf } from "./streaks";
 import type { Entry, Habit, ISODate } from "./types";
 
 const dayScore = (habits: Habit[], date: ISODate, get: GetEntry) => rangeScore(habits, [date], get);
@@ -43,6 +43,19 @@ const streak = (habit: Habit, marks: string, upTo = TODAY) => {
   const { current, best } = streakOf(habit, upTo, TODAY, ticks(marks, "2026-11-30"));
   return [current, best];
 };
+
+it("the longest run of a range counts only what lies in it", () => {
+  const best = (marks: string, from: ISODate, to: ISODate, habit = DAILY) =>
+    bestIn(habit, from, to, TODAY, ticks(marks, "2026-11-30")).best;
+  // Ended the day before the range does: it is still its longest.
+  expect(best("xxxx.x...", "2026-11-30", "2026-12-05")).toBe(4);
+  expect(best("xxxxxxxxx", "2026-12-03", "2026-12-06")).toBe(4);
+  expect(best("xxxx.xxxx", "2026-12-04", "2026-12-04")).toBe(0);
+  const weekly = make({ doses: 2, goal: { period: "week", target: 1 } });
+  expect(bestIn(weekly, "2026-11-30", TODAY, TODAY, ticks("x......x", "2026-11-30"))).toMatchObject(
+    { best: 2, unit: "week" },
+  );
+});
 
 describe("daily streaks", () => {
   it("counts days in a row, and today only once it is done", () => {
