@@ -41,3 +41,4 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Keyboard shortcuts | `?`; Menu → Keyboard shortcuts (with a mouse); Settings → Behaviour | `shortcuts.spec.ts` | The list; `2` ticks the second habit |
 | App-icon shortcuts and launching again | `public/manifest.webmanifest`; `#/new`, `#/new/note` | `shortcuts.spec.ts` | The form over Today |
 | Accessibility and finger size | Every screen and sheet | `a11y.spec.ts`, `scripts/lighthouse.mjs` | No violation; 95 / 95 / 100 or more |
+| Everyday use: place on the screen, messages over a sheet, two tabs | Any screen; a sheet with a reminder due | `daily.spec.ts`, `reminders.spec.ts` | A new screen starts at its top; the message is in front of the sheet |

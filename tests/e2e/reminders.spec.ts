@@ -417,6 +417,17 @@ test.describe("without permission", () => {
     await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("a reminder shows in front of an open sheet", async ({ page }) => {
+    await openReady(page);
+    await page.getByRole("button", { name: "New habit" }).click();
+    await page.clock.runFor("02:10");
+    const sheet = page.getByRole("dialog");
+    await sheet.getByText("Vitamins: 18:32").waitFor();
+    await sheet.locator(".toast").getByRole("button", { name: "Done" }).click();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", "true");
+  });
+
   test("a reminder that nobody could see is listed in Today", async ({ page }) => {
     await openReady(page);
     await look(page, "hidden");

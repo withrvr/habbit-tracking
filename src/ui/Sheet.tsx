@@ -1,6 +1,8 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef } from "preact/hooks";
 import { Icon } from "./Icon";
+import { Toasts } from "./Toasts";
+import { openSheets } from "./toast";
 
 /** A bottom sheet on phones, a centred dialog on wide screens. Esc and the backdrop close it. */
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren }) {
@@ -9,7 +11,9 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
     const d = ref.current;
     const opener = document.activeElement;
     if (d && !d.open) d.showModal();
+    openSheets.value += 1;
     return () => {
+      openSheets.value -= 1;
       d?.close();
       // Back to the button that opened it, so the keyboard keeps its place.
       if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
@@ -38,6 +42,7 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
         </header>
         {props.children}
       </div>
+      <Toasts />
     </dialog>
   );
 }

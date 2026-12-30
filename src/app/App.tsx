@@ -5,6 +5,7 @@ import { Announcer } from "../ui/announce";
 import { lazy } from "../ui/lazy";
 import { SubPage } from "../ui/SubPage";
 import { Toasts } from "../ui/Toasts";
+import { openSheets } from "../ui/toast";
 import { Menu } from "../views/Menu";
 import { Today } from "../views/Today";
 import { Nav } from "./Nav";
@@ -95,7 +96,7 @@ export function App() {
       <main class={`main ${width(r)}`}>{view}</main>
       <Nav />
       {sheet.value && <Sheets />}
-      <Toasts />
+      {openSheets.value === 0 && <Toasts />}
       <Announcer />
     </>
   );

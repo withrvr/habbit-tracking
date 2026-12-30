@@ -1873,6 +1873,12 @@ button.cell-box::after {
   pointer-events: none;
 }
 
+/* In a sheet the buttons are at the bottom. */
+.sheet .toasts {
+  top: calc(var(--s3) + env(safe-area-inset-top));
+  bottom: auto;
+}
+
 .toast {
   display: flex;
   align-items: center;

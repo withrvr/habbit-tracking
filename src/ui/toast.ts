@@ -8,6 +8,9 @@ export interface Toast {
 }
 
 export const toasts = signal<Toast[]>([]);
+
+/** Sheets on screen. Nothing outside a sheet can be seen or pressed, so messages show in it. */
+export const openSheets = signal(0);
 let next = 1;
 
 /** Show a short message; errors stay longer. Returns a function that hides it. */
