@@ -24,6 +24,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   range ends, so a week has the same number everywhere.
 - "On time" leaves out days on which a habit was not tracked, and stays as it was when the hour
   at which the day ends is changed.
+- A page that comes back by merging, or from a damaged file, always has a section to add habits
+  to.
 
 ## 0.9.0 - 2026-12-30
 
