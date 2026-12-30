@@ -17,6 +17,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   keep a habit out of a backup that is read back.
 - A dose after midnight comes last when the day ends later than it, so each dose reminds at its
   own time, and "due" and "on time" are right.
+- Erasing everything while an automatic backup is being written no longer empties that day's
+  file.
 
 ## 0.9.0 - 2026-12-30
 
