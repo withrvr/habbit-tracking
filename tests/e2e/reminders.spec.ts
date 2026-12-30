@@ -433,8 +433,10 @@ test.describe("without permission", () => {
     await openReady(page);
     await look(page, "hidden");
     await runPastLook(page, "01:30");
-    // It knows that it is 18:32, and still waits for a tab on screen.
-    await page.clock.runFor("00:32");
+    // It knows that it is 18:32, and still waits for a tab on screen. To the second, however long
+    // the app took to open.
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.runFor(new Date(`${TODAY}T18:32:02`).getTime() - now);
     await look(page, "visible");
     await page.clock.runFor(500);
     await expect(page.locator(".toast")).toContainText("Vitamins");
