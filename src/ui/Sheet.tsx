@@ -7,6 +7,7 @@ import { openSheets } from "./toast";
 /** A bottom sheet on phones, a centred dialog on wide screens. Esc and the backdrop close it. */
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pressed = useRef<EventTarget | null>(null);
   useEffect(() => {
     const d = ref.current;
     const opener = document.activeElement;
@@ -29,8 +30,12 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
         e.preventDefault();
         props.onClose();
       }}
+      onPointerDown={(e) => {
+        pressed.current = e.target;
+      }}
       onClick={(e) => {
-        if (e.target === ref.current) props.onClose();
+        // Selecting text and letting go outside the sheet is no click on the backdrop.
+        if (e.target === ref.current && pressed.current === ref.current) props.onClose();
       }}
     >
       <div class="sheet-body">

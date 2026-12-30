@@ -29,6 +29,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
 - Another screen opens at its top instead of half-way down. Back returns to where one was.
 - Reminders and other messages show in front of an open form or menu. Before, they were hidden
   behind it, and gone when it closed.
+- Selecting text in a form and letting go outside it no longer closes the form and loses what
+  was typed.
 
 ## 0.9.0 - 2026-12-30
 

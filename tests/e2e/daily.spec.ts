@@ -24,3 +24,21 @@ test("another day keeps the place on the screen", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("8 Dec");
   expect(await scrollTop(page)).toBe(40);
 });
+
+test("letting go of selected text outside a sheet keeps it open", async ({ page, isMobile }) => {
+  test.skip(isMobile, "text is selected with the mouse");
+  await openDemo(page);
+  await page.getByRole("button", { name: "New habit" }).click();
+  const name = page.getByRole("dialog").getByLabel("Name");
+  await name.fill("Read ten pages");
+  const box = await name.boundingBox();
+  if (!box) throw new Error("not visible");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(20, box.y + 10, { steps: 5 });
+  await page.mouse.up();
+  await expect(name).toHaveValue("Read ten pages");
+  // A click beside it still closes it.
+  await page.mouse.click(20, 20);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
