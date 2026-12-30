@@ -88,7 +88,6 @@ export function Plot(props: {
   return (
     <div class="plot" ref={box}>
       {width > 0 && (
-        // biome-ignore lint/a11y/useSemanticElements: an interactive chart; no element has this role.
         <div
           class="plot-hit"
           role="slider"

@@ -18,7 +18,8 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
-      "a11y": { "noAutofocus": "off" }
+      "a11y": { "noAutofocus": "off" },
+      "style": { "noDescendingSpecificity": "off" }
     }
   },
   "assist": { "actions": { "source": { "organizeImports": "on" } } }

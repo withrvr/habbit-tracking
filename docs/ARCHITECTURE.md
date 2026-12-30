@@ -364,7 +364,7 @@ records, and one commit saves them.
 
 ## 11. Quality gates (CI from 0.1.0)
 
-- `biome check`, `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
+- `biome check` (a warning fails it), `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
 - Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz, later CSS ≤ 5 KB gz, each lazy route ≤ 25 KB gz,
   service worker ≤ 15 KB gz.
