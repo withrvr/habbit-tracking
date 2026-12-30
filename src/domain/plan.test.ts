@@ -160,6 +160,18 @@ describe("archive and restore", () => {
     expect(isPlannedOn(later, "2026-12-06")).toBe(true); // a Sunday, before
   });
 
+  it("comes back as it was edited in the archive", () => {
+    const archived = archiveHabit(habit(), "2026-12-09");
+    const edited = {
+      ...archived,
+      plan: editPlan(archived.plan, { doses: 3 }, "today", "2026-12-11"),
+    };
+    const back = restoreHabit(edited, "2026-12-12");
+    expect(planOn(back, "2026-12-12").doses).toBe(3);
+    expect(planOn(back, "2026-12-08").doses).toBe(1);
+    expect(isPlannedOn(back, "2026-12-11")).toBe(false);
+  });
+
   it("leaves no trace when restored the same day", () => {
     const h = habit();
     expect(restoreHabit(archiveHabit(h, "2026-12-09"), "2026-12-09")).toEqual(h);

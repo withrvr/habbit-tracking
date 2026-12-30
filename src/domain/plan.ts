@@ -90,7 +90,7 @@ export function editPlan(
   return tidy([...plan.filter((v) => v.from < from), { ...current, ...patch, from }]);
 }
 
-/** Dose times in the order they are taken, and no goal beyond the planned days. */
+/** Dose times by the clock, so that the same ones compare as equal, and no goal beyond the planned days. */
 export function tidyTerms<T extends PlanPatch>(plan: T): T {
   const { doseTimes, goal, days } = plan;
   return {
@@ -129,7 +129,8 @@ export const archiveHabit = (habit: Habit, today: ISODate): Habit => ({
 export function restoreHabit({ archivedWithPage: _, ...habit }: Habit, today: ISODate): Habit {
   const gap = habit.archivedAt;
   if (gap === null || gap >= today) return { ...habit, archivedAt: null };
-  const current = planOn(habit, gap);
+  // As it was, or as it was edited since.
+  const current = planOn(habit, today);
   const plan = [
     ...habit.plan.filter((v) => v.from < gap),
     { ...current, days: [], from: gap },
