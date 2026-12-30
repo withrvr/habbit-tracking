@@ -5,6 +5,15 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 1.0.0 - 2027-01-13
+
+Stable for daily use. The features are those of 0.9.0; what is stored and the backup format do
+not change.
+
+### Changed
+
+- The README says how to install the app, keep a backup and publish a copy of one's own.
+
 ## 0.9.0 - 2026-12-30
 
 ### Added

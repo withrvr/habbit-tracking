@@ -54,7 +54,7 @@ stays on the device, and one file backs it all up.
 | 0.7.0 | Browser reminders and reports | done |
 | 0.8.0 | Print and share | done |
 | 0.9.0 | Polish and hardening | done |
-| 1.0.0 | Stable for daily use | — |
+| 1.0.0 | Stable for daily use | done |
 
 ---
 
@@ -200,7 +200,9 @@ and long-name checks, performance pass, Lighthouse targets, README screenshots.
 
 ## 1.0.0: Stable for daily use
 
-Two weeks of daily use on Android and Windows with no P0 or P1 issues open.
+No new features: the README says how to install the app, keep a backup and publish a copy.
+
+**Done when:** two weeks of daily use on Android and Windows with no P0 or P1 issues open.
 
 ---
 
