@@ -2,8 +2,17 @@
 /**
  * Service worker (ADR-003): precaches every built file so the app opens offline, and
  * never fetches anything from another origin. Built to dist/sw.js by vite.config.ts,
- * which replaces the two placeholders below.
+ * which replaces the two placeholders below. Its own file, with everything it needs inside.
+ *
+ * It also answers the buttons of a reminder, so that Done counts even when the app has been
+ * closed since. There is no push: only the open app shows notifications (ADR-006).
  */
+import { openStore } from "./db/store";
+import { setWeekStart, todayISO } from "./domain/dates";
+import { leftOn, type Notice } from "./domain/schedule";
+import { DEFAULT_SETTINGS, type Entry, entryKey } from "./domain/types";
+import { answer } from "./state/answer";
+
 declare const self: ServiceWorkerGlobalScope;
 declare const __PRECACHE__: string[];
 declare const __CACHE_VERSION__: string;
@@ -52,5 +61,56 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// A module, so `self` above can be typed as the service worker scope.
-export {};
+let answered: Promise<void> = Promise.resolve();
+
+self.addEventListener("notificationclick", (event) => {
+  const { action, notification } = event;
+  const { notice, hash = "#/today" } = (notification.data ?? {}) as {
+    notice?: Notice;
+    hash?: string;
+  };
+  notification.close();
+  if (notice && (action === "done" || action === "snooze")) {
+    // One after the other: each reads what the one before it wrote.
+    answered = answered.then(() => answerFrom(action, notice)).catch(() => open(hash));
+    event.waitUntil(answered);
+  } else event.waitUntil(open(hash));
+});
+
+/** Ticks the habit, or keeps the reminder for later, in the database the app reads. */
+async function answerFrom(action: "done" | "snooze", notice: Notice) {
+  const store = await openStore();
+  try {
+    const data = await store.load();
+    const settings = { ...DEFAULT_SETTINGS, ...data.settings };
+    setWeekStart(settings.weekStart);
+    const ticks = new Map<string, Entry>(data.entries.map((e) => [entryKey(e.habitId, e.date), e]));
+    const getEntry = (id: string, date: string) => ticks.get(entryKey(id, date));
+    const ops = answer(action, notice, { ...data, getEntry });
+    await store.apply(ops);
+    // Every open tab reads it again.
+    const channel = new BroadcastChannel("habit-tracker");
+    channel.postMessage("changed");
+    channel.close();
+    for (const op of ops)
+      if (op.type === "put" && op.store === "entries")
+        ticks.set(entryKey(op.value.habitId, op.value.date), op.value);
+    if (settings.badge) {
+      const inUse = new Set(data.pages.filter((p) => !p.archivedAt).map((p) => p.id));
+      const habits = data.habits.filter((h) => inUse.has(h.pageId));
+      const left = leftOn(habits, todayISO(new Date(), settings.dayStartHour), getEntry);
+      await self.navigator.setAppBadge?.(left).catch(() => {});
+    }
+  } finally {
+    store.close();
+  }
+}
+
+/** Brings the app to the front, or opens it. */
+async function open(hash: string) {
+  const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+  const client = windows.find((c) => c.visibilityState === "visible") ?? windows[0];
+  if (!client) return void (await self.clients.openWindow(scopeUrl(hash)));
+  client.postMessage({ hash });
+  await client.focus();
+}

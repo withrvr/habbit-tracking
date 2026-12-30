@@ -9,26 +9,31 @@ type Plain = Exclude<keyof Settings, "dayParts" | "newHabit" | "templates" | "co
 /** A key whose values are of type T, with those values. */
 type KeyOf<T> = { [K in Plain]: Settings[K] extends T ? K : never }[Plain];
 
+type TimeKey = "morningAt" | "eveningAt" | "quietFrom" | "quietTo";
+
 interface Text {
   label: string;
   hint?: string;
+  /** Shown only while this one is on. */
+  needs?: KeyOf<boolean>;
 }
 type ChoiceField = {
-  [K in KeyOf<string>]: Text & {
+  [K in Exclude<KeyOf<string>, TimeKey>]: Text & {
     kind: "choice";
     key: K;
     options: readonly (readonly [Settings[K], string])[];
   };
-}[KeyOf<string>];
+}[Exclude<KeyOf<string>, TimeKey>];
 type ToggleField = Text & { kind: "toggle"; key: KeyOf<boolean> };
 type NumberField = Text & {
   kind: "number";
   key: KeyOf<number>;
   options: readonly (readonly [number, string])[];
 };
+type TimeField = Text & { kind: "time"; key: TimeKey };
 type ColorField = Text & { kind: "color"; key: "accent" };
 export type SettingField =
-  Exclude<ChoiceField, { key: "accent" }> | ToggleField | NumberField | ColorField;
+  Exclude<ChoiceField, { key: "accent" }> | ToggleField | NumberField | TimeField | ColorField;
 
 export interface SettingGroup {
   id: string;
@@ -131,6 +136,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
     title: "Behaviour",
     fields: [
       { kind: "toggle", key: "haptics", label: "Vibrate when a row lifts" },
+      { kind: "toggle", key: "celebrate", label: "Celebrate streaks of 7, 30, 100 … days" },
       { kind: "toggle", key: "swipe", label: "Swipe to change the day" },
       {
         kind: "toggle",
@@ -179,6 +185,72 @@ export const SETTING_GROUPS: SettingGroup[] = [
           [90, "90%"],
           [100, "100%"],
         ],
+      },
+    ],
+  },
+  {
+    id: "notifications",
+    title: "Notifications",
+    fields: [
+      {
+        kind: "toggle",
+        key: "morningBrief",
+        label: "Morning brief",
+        hint: "Today's plan, and how yesterday went.",
+      },
+      { kind: "time", key: "morningAt", label: "At", needs: "morningBrief" },
+      {
+        kind: "toggle",
+        key: "eveningReport",
+        label: "End-of-day report",
+        hint: "What is done, what is still open, and streaks at risk.",
+      },
+      { kind: "time", key: "eveningAt", label: "At", needs: "eveningReport" },
+      {
+        kind: "toggle",
+        key: "habitReminders",
+        label: "Habit reminders",
+        hint: "For the habits you choose below, at their time.",
+      },
+      {
+        kind: "number",
+        key: "snoozeMinutes",
+        label: "Snooze for",
+        needs: "habitReminders",
+        options: [
+          [5, "5 min"],
+          [10, "10 min"],
+          [15, "15 min"],
+          [30, "30 min"],
+          [60, "1 hour"],
+        ],
+      },
+      {
+        kind: "number",
+        key: "nagMinutes",
+        label: "“Ends soon” comes before the end by",
+        hint: "For ranges and parts of the day, where a habit has it switched on.",
+        needs: "habitReminders",
+        options: [
+          [10, "10 min"],
+          [15, "15 min"],
+          [30, "30 min"],
+          [60, "1 hour"],
+        ],
+      },
+      {
+        kind: "toggle",
+        key: "quietHours",
+        label: "Quiet hours",
+        hint: "Nothing is shown then, except what you snoozed.",
+      },
+      { kind: "time", key: "quietFrom", label: "From", needs: "quietHours" },
+      { kind: "time", key: "quietTo", label: "To", needs: "quietHours" },
+      {
+        kind: "toggle",
+        key: "badge",
+        label: "Number on the app icon",
+        hint: "How many habits are left today. Only for the installed app.",
       },
     ],
   },

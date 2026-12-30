@@ -1,10 +1,12 @@
 import type { PlanPatch } from "./plan";
+import { REMIND_AT } from "./schedule";
 import {
   DEFAULT_SETTINGS,
   type Habit,
   type ISODate,
   type Page,
   type PlanVersion,
+  type Reminder,
   type Section,
 } from "./types";
 
@@ -29,6 +31,14 @@ export function newSection(
   return { id: newId(), collapsed: false, defaults: {}, createdAt: now, updatedAt: now, ...input };
 }
 
+export const NO_REMINDER: Reminder = { enabled: false, at: "start", nagAtEnd: false };
+
+/** Switched on or off. A habit without a time of its own (`own`) needs one to be reminded at. */
+export const reminderFor = (r: Reminder, enabled: boolean, own: boolean): Reminder => {
+  const at = enabled && !own ? "custom" : r.at;
+  return { ...r, enabled, at, ...(at === "custom" && { customTime: r.customTime ?? REMIND_AT }) };
+};
+
 export function newHabit(
   input: {
     pageId: string;
@@ -38,6 +48,7 @@ export function newHabit(
     color: string;
     order: number;
     startDate: ISODate;
+    reminder?: Reminder;
   },
   now: string,
   plan: PlanPatch = {},
@@ -45,7 +56,7 @@ export function newHabit(
   return {
     id: newId(),
     plan: [{ ...defaultPlan(input.startDate), ...plan }],
-    reminder: { enabled: false, at: "start", nagAtEnd: false },
+    reminder: NO_REMINDER,
     archivedAt: null,
     createdAt: now,
     updatedAt: now,

@@ -18,7 +18,8 @@ enough, and if they do not arrive in some situation, that is acceptable.
 - **Browser notifications only**, fired by an in-app scheduler through
   `registration.showNotification` while the app is open (a tab, or the installed
   app's window, even minimised). Done and Snooze actions are handled by the
-  service worker; no `push` handler.
+  service worker; no `push` handler. With several tabs open, one of them reminds
+  (Web Locks).
 - When the app is closed, nothing fires. Today shows what was missed on the next
   open.
 - The app works fully when notifications are blocked or unsupported.
@@ -36,3 +37,4 @@ enough, and if they do not arrive in some situation, that is acceptable.
 
 - 2026-12-07: proposed with calendar export and an optional push relay; the owner
   chose browser notifications only, and moved both to future scope.
+- 2026-12-29: built in 0.7.0 as decided.

@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { drag, hold, openAt, openDemo, row } from "./helpers.ts";
+import { drag, hold, openAt, openDemo, row, TODAY } from "./helpers.ts";
 
 const cell = (page: Page, habit: string, day: string) =>
   page.getByRole("button", { name: new RegExp(`^${habit}, ${day}`) });
@@ -204,29 +204,63 @@ test("on a wide screen the week fits its card, whatever day it starts on", async
   }
 });
 
-test("no screen is wider than the window", async ({ page }) => {
-  await openDemo(page);
-  for (const hash of [
-    "today",
-    "week",
-    "month",
-    "notes",
-    "menu",
-    "pages",
-    "parts",
-    "templates",
-    "settings",
-    "backup",
-    "stats",
-    "stats?range=365d",
-    "stats/habit/metformin",
-    "compare/year/year-1",
-  ]) {
+const SCREENS = [
+  "today",
+  "week",
+  "month",
+  "notes",
+  "menu",
+  "pages",
+  "parts",
+  "templates",
+  "settings",
+  "backup",
+  "stats",
+  "stats?range=365d",
+  "stats/habit/metformin",
+  "compare/year/year-1",
+  "notifications",
+  "report/morning",
+  "report/eod",
+];
+
+/** Pixels that every screen sticks out of the window. */
+async function expectToFit(page: Page) {
+  for (const hash of SCREENS) {
     await page.goto(`./#/${hash}`);
     await page.locator("main h1, main .day-head").first().waitFor();
-    const extra = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(extra, hash).toBe(0);
+    await page.evaluate(() => {
+      for (const d of document.querySelectorAll("main details")) d.setAttribute("open", "");
+    });
+    const wide = await page.evaluate(() => {
+      const { clientWidth, scrollWidth } = document.documentElement;
+      if (scrollWidth <= clientWidth) return [];
+      const out = [...document.querySelectorAll("main *")].filter(
+        (e) => e.getBoundingClientRect().right > clientWidth,
+      );
+      return [`${scrollWidth}`, ...out.map((e) => `${e.tagName}.${e.className}`)];
+    });
+    expect.soft(wide, hash).toEqual([]);
   }
+}
+
+test("no screen is wider than the window", async ({ page }) => {
+  await openDemo(page);
+  await expectToFit(page);
+});
+
+test("nor with a small phone and names without a space", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await openDemo(page, (data) => {
+    const long = "व्यायामW".repeat(12);
+    for (const list of [data.habits, data.pages, data.sections])
+      for (const x of list) x.name = `${x.name}${long}`;
+    for (const n of data.notes) n.text += long;
+    for (const t of data.todos) Object.assign(t, { text: t.text + long, date: TODAY });
+    const [habit] = data.habits;
+    if (habit)
+      habit.reminder = { enabled: true, at: "custom", customTime: "19:00", nagAtEnd: false };
+    data.settings = { morningBrief: true, eveningReport: true, clock: "12" };
+  });
+  await expectToFit(page);
 });

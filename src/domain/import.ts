@@ -18,6 +18,7 @@ import {
   type Note,
   type Page,
   type PlanVersion,
+  type Reminder,
   type SavedCompare,
   type Section,
   type Settings,
@@ -115,6 +116,7 @@ const page = (r: Raw): Page | null =>
         color: color(r.color),
         order: order(r.order),
         archivedAt: date(r.archivedAt),
+        ...(r.muted === true ? { muted: true as const } : {}),
         ...stamps(r),
       }
     : null;
@@ -139,6 +141,17 @@ const section = (r: Raw): Section | null =>
       }
     : null;
 
+function reminder(v: unknown): Reminder {
+  const r = isRaw(v) ? v : {};
+  const customTime = time(r.customTime);
+  return {
+    enabled: r.enabled === true,
+    at: r.at === "custom" && customTime ? "custom" : "start",
+    ...(customTime ? { customTime } : {}),
+    nagAtEnd: r.nagAtEnd === true,
+  };
+}
+
 function habit(r: Raw): Habit | null {
   const plan = list(r.plan)
     .filter(isRaw)
@@ -146,8 +159,6 @@ function habit(r: Raw): Habit | null {
     .sort((a, b) => (a.from < b.from ? -1 : 1));
   const startDate = date(r.startDate) ?? plan[0]?.from;
   if (!id(r.id) || !text(r.name) || !startDate || plan.length === 0) return null;
-  const reminder = isRaw(r.reminder) ? r.reminder : {};
-  const customTime = time(reminder.customTime);
   return {
     id: id(r.id),
     pageId: id(r.pageId),
@@ -157,12 +168,7 @@ function habit(r: Raw): Habit | null {
     color: color(r.color),
     order: order(r.order),
     plan,
-    reminder: {
-      enabled: reminder.enabled === true,
-      at: reminder.at === "custom" && customTime ? "custom" : "start",
-      ...(customTime ? { customTime } : {}),
-      nagAtEnd: reminder.nagAtEnd === true,
-    },
+    reminder: reminder(r.reminder),
     startDate,
     archivedAt: date(r.archivedAt),
     ...(r.archivedWithPage === true ? { archivedWithPage: true as const } : {}),
@@ -252,7 +258,12 @@ function newHabit(v: unknown): HabitDefaults | null {
   if (!isRaw(v) || !isRaw(v.plan)) return null;
   const plan = terms(v.plan);
   if (plan.days.length === 0) plan.days = [...ALL_WEEKDAYS];
-  return { emoji: text(v.emoji, 20), color: color(v.color), plan };
+  return {
+    emoji: text(v.emoji, 20),
+    color: color(v.color),
+    plan,
+    ...(isRaw(v.reminder) && { reminder: reminder(v.reminder) }),
+  };
 }
 
 function compare(v: unknown): SavedCompare | null {
@@ -278,7 +289,9 @@ function readSettings(raw: unknown, problems: Problems): Partial<Settings> {
         ? typeof value === "boolean"
         : field.kind === "color"
           ? HABIT_COLORS.includes(value as HabitColor)
-          : field.options.some(([v]) => v === value);
+          : field.kind === "time"
+            ? time(value) !== null
+            : field.options.some(([v]) => v === value);
     if (allowed) out[field.key] = value;
     else problems.add(1, "setting has a value this version does not know", "keeps its default");
   }

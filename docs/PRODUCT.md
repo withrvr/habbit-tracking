@@ -130,6 +130,8 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
   in the header, in a place kept free for it, so the page never moves.
 - A **Now** chip counts what is due on any page and jumps to the first one. It reads
   **Overdue** when only overdue habits are left.
+- **While the app was closed** lists the reminders that came in the meantime and are still to
+  do, each with **Done**. It is gone once they are done, or with **Hide**.
 - Habits not scheduled on this weekday are hidden under **Not today**, where they
   can still be ticked as an extra (counted as a bonus, never as a miss).
 
@@ -250,6 +252,10 @@ Reminder · Points (under *More*) · Start date.
 | At a time | Wake → 06:00 | `06:00` | On time within ± the grace period (30 min) |
 | Range | Gym → 18:00–20:00 | `18:00–20:00` | Due inside the range; may cross midnight |
 
+**Reminder** (off by default): at the habit's own time (each dose at its time), or at another
+time; a habit for any time of the day needs one. For a range or a part of the day it can come
+again shortly before the end.
+
 New habits start from the defaults in Settings and inherit the page's and section's
 defaults.
 
@@ -367,22 +373,32 @@ than 100 days are drawn week by week.
 
 ## 15. Notifications
 
-| Notification | When (default, editable) | Content (built on the device when it fires) |
-|---|---|---|
-| **Morning brief** | 06:00 | "Today: 18 habits on 3 pages, first: Wake 06:00. Yesterday: 15/21 (71%) ▲ 8%. 🔥 Gym 12" |
-| **Habit / dose reminder** | At its time, or the start of its range or part | "💊 Metformin, dose 1 of 2, 08:00" with **Done** and **Snooze 15 min** |
-| **Window closing** (optional) | 15 min before a range ends, if not done | "⏳ Gym window ends at 20:00" |
-| **End-of-day report** | 22:00 | "Today: 15/21 (71%) ▼ 4% vs last Monday. Missed: Water, Reading. 🔥 at risk: Gym (12)" |
+Everything is set up in Menu → **Notifications**, which also shows what comes next.
 
-- Switches per kind, **per page** (e.g. only Medicine reminds you), and per habit.
-  Quiet hours block everything.
-- **Done** ticks the habit straight from the notification. Tapping opens the right
-  screen (`#/today`, `#/report/morning`, `#/report/eod`).
-- Permission is asked only when you switch a reminder on, after one sentence
-  explaining why.
+| Notification | When (default, editable) | Content (built on the device when it is shown) |
+|---|---|---|
+| **Morning brief** (off) | 06:00 | "Today: 18 habits on 3 pages, first: Wake 06:00. Yesterday: 15/21 (71%) ▲ 8 pp vs last Tuesday. 🔥 Gym 12" |
+| **Habit or dose reminder** (per habit) | At its time, the start of its range or part, or a time of its own | "💊 Metformin: 1 of 2 · 08:00 · 🔥 12 days" with **Done** and **Snooze 15 min** |
+| **Ends soon** (per habit) | 15 min before a range or part ends, if not done | "⏳ Gym: Until 20:00." |
+| **End-of-day report** (off) | 22:00 | "Today: 15/21 (71%) ▼ 4 pp vs last Monday. Open: Water, Reading. 🔥 at risk: Gym (12)" |
+
+- Switches per kind, **per page** (e.g. only Medicine reminds you), and per habit. Quiet hours
+  drop everything, except what you snoozed yourself.
+- Only what is still to do reminds: not a habit that is done, skipped, not planned, or whose
+  week or month goal is reached. A notification goes away once its habit is ticked in the app.
+  More than three habits at the same minute come as one.
+- **Done** ticks the habit straight from the notification, also when the app was closed in the
+  meantime. Tapping opens the right screen (the day, `#/report/morning`, `#/report/eod`).
+- The brief and the report compare a day with the same weekday a week before, and can be opened
+  from the Menu at any time.
+- The icon of the installed app shows how many habits are left today.
+- Permission is asked only when you switch a reminder on, or tap **Allow notifications**.
+  Without it, reminders appear inside the app while it is on screen, and Today lists those
+  that came while it was not.
+- A habit without a time reminds at 09:00 until you choose another.
 - These are **browser notifications**: they arrive while the app is open (a tab or
   the installed app, even minimised). When it is closed they do not fire, and Today
-  shows what was missed the next time you open it. No server is involved
+  shows what was missed the next time you open it, until it is done or you hide it. No server is involved
   ([ARCHITECTURE.md §7](ARCHITECTURE.md#7-notifications-delivery), ADR-006).
   Exact-time reminders with the app closed are future scope (ROADMAP).
 
@@ -397,10 +413,10 @@ than 100 days are drawn week by week.
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |
 | Defaults for new habits | Emoji, colour, weekdays, time, doses, goal, points, reminder |
-| Notifications | Morning brief, end-of-day report, per-page and per-habit reminders, window-closing nag, snooze length, quiet hours, streak milestones, app badge, test notification |
+| Notifications (a screen of its own, §15) | Morning brief, end-of-day report, per-page and per-habit reminders, "ends soon", snooze length, quiet hours, app badge, test notification |
 | Backup | The backup reminder: after 7, 14 or 30 days, or never |
 | Charts | Show the plan |
-| Behaviour | Haptics, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
+| Behaviour | Haptics, streak milestones, swipe to change day, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
 | Backup and data (a screen of its own) | Export everything, export settings, import, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, erase all data. Reset settings is at the end of Settings; saving a page as a template is in the page's menu |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
 

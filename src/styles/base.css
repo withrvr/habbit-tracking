@@ -1502,6 +1502,12 @@ button.cell-box::after {
   box-shadow: var(--shadow);
 }
 
+@media (max-width: 360px) {
+  .segmented button {
+    padding: 0 var(--s2);
+  }
+}
+
 /* ---- sheet and form ------------------------------------------------------------------ */
 
 .sheet {
@@ -2011,4 +2017,74 @@ button.cell-box::after {
 .settings > .action {
   margin: 0 calc(-1 * var(--s4));
   width: calc(100% + 2 * var(--s4));
+}
+
+/* ---- notifications and reports ---- */
+
+.switch-line input[type="time"] {
+  min-height: 40px;
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+.link-line {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  align-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.tips {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: 1.2em;
+}
+:is(.missed-list, .report-list) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:is(.missed-list, .report-list) li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 44px;
+  padding-block: var(--s1);
+}
+:is(.missed-list, .report-list) li + li {
+  border-top: 1px solid var(--line);
+}
+:is(.missed-list, .report-list) li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+:is(.missed-list, .report-list) .btn,
+.report-list small {
+  flex: none;
+}
+.missed-list {
+  padding-inline: var(--s3);
+}
+.report-any,
+.more summary,
+.menu-card .small {
+  overflow-wrap: anywhere;
+}
+.report-any {
+  margin-block: var(--s2) var(--s3);
+}
+.menu > .extras + .sheet-sub {
+  margin-top: var(--s3);
 }

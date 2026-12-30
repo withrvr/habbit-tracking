@@ -36,6 +36,7 @@ const PATHS = {
   star: "M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7L12 17l-5.1 2.7 1-5.7-4.1-4 5.7-.8z",
   note: "M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 13h4",
   skip: "M5 5l8 7-8 7zM18 5v14",
+  bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4M12 5V3",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
   back: "M19 12H5M11 18l-6-6 6-6",
 } as const;

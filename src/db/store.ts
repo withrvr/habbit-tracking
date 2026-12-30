@@ -1,5 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { SCHEMA_VERSION } from "../domain/backup";
+import type { Notice } from "../domain/schedule";
 import type { Entry, Habit, Note, Page, Section, Settings, Todo } from "../domain/types";
 
 /** Everything the app keeps (ADR-002). Loaded into memory at start. */
@@ -28,6 +29,10 @@ export interface Meta {
   backupReminderAt?: string;
   /** A row was held or dragged once, so the "hold a habit" tip is no longer shown. */
   holdTipSeen?: boolean;
+  /** Reminders to show again; `at` is the new time. */
+  snoozed?: Notice[];
+  /** Reminders that came while nobody could see them, for the card in Today. */
+  missed?: Notice[];
   /** Open to-dos from before this day were left there on purpose. */
   todosFrom?: string;
 }
@@ -85,7 +90,8 @@ function group(name: KvGroup, keys: string[], values: unknown[]): object {
   );
 }
 
-export async function openStore(name = DB_NAME): Promise<Store> {
+/** `outdated` is called once a newer version of the app has taken over the database. */
+export async function openStore(name = DB_NAME, outdated = () => {}): Promise<Store> {
   const db: IDBPDatabase<HabitDB> = await openDB<HabitDB>(name, SCHEMA_VERSION, {
     async upgrade(db, oldVersion, _newVersion, tx) {
       // Migrations run in order; each block upgrades from one version to the next.
@@ -118,7 +124,7 @@ export async function openStore(name = DB_NAME): Promise<Store> {
       // A newer version of the app wants to upgrade the database: let it, then become it.
       // Staying open would show changes that are no longer saved.
       db.close();
-      globalThis.location?.reload();
+      outdated();
     },
   });
 

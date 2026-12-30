@@ -1,5 +1,5 @@
 import { signal } from "@preact/signals";
-import { isISODate, isPeriodKey, type Scope } from "../domain/dates";
+import { isPeriodKey, type Scope } from "../domain/dates";
 import type { ISODate } from "../domain/types";
 
 export type GridScope = "week" | "month";
@@ -16,12 +16,14 @@ export type Route =
   | { name: "pages" }
   | { name: "parts" }
   | { name: "settings" }
+  | { name: "notifications" }
+  | { name: "report"; kind: "morning" | "eod"; date: ISODate | null }
   | { name: "backup" }
   | { name: "templates" };
 
 /**
  * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
- * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
+ * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/report/morning, #/report/eod/2026-12-07, #/notifications, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
  */
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
@@ -37,15 +39,22 @@ export function parseRoute(hash: string): Route {
     case "compare":
       return { name: "compare", a: parts[1] || "week", b: parts[2] || "week-1", picks };
     case "day":
-      return parts[1] && isISODate(parts[1])
+      return isShown("day", parts[1])
         ? { name: "day", date: parts[1] }
         : { name: "day", date: null };
     case "week":
     case "month": {
-      const key = parts[1] && isPeriodKey(parts[0], parts[1]) ? parts[1] : null;
+      const key = isShown(parts[0], parts[1]) ? parts[1] : null;
       return { name: "grid", scope: parts[0], key };
     }
+    case "report":
+      return {
+        name: "report",
+        kind: parts[1] === "eod" ? "eod" : "morning",
+        date: isShown("day", parts[2]) ? parts[2] : null,
+      };
     case "notes":
+    case "notifications":
     case "new":
     case "menu":
     case "settings":
@@ -58,6 +67,10 @@ export function parseRoute(hash: string): Route {
       return { name: "day", date: null };
   }
 }
+
+/** A day, week or month to show. Not from the ends of the calendar, where days run out. */
+const isShown = (scope: Scope, key: string | undefined): key is string =>
+  key !== undefined && isPeriodKey(scope, key) && key > "1900" && key < "3000";
 
 /** A hand-typed address may hold a lone "%". */
 function decode(part: string): string {
