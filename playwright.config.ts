@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Locally, point PW_CHROMIUM_PATH at an installed Chromium if it differs from
 // the one this Playwright version downloads. CI runs `npx playwright install`.
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
-const launchOptions = executablePath ? { executablePath } : {};
+// Otherwise the full browser, not the "headless shell": that one never shows notifications.
+const launchOptions = executablePath ? { executablePath } : { channel: "chromium" };
 
 // Set PORT to test two checkouts at the same time.
 const port = process.env.PORT || "4173";
