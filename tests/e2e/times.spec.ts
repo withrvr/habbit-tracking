@@ -365,7 +365,11 @@ test("what is next is what comes first on the screen, and Done moves on", async 
   await expect(row(page, "Second")).toHaveAttribute("aria-pressed", "false");
   await page.waitForTimeout(450);
   await next(page).getByRole("button", { name: "Done: Second" }).click();
-  await expect(next(page)).toContainText("All done");
+  await expect(next(page)).toContainText("All habits done");
+  // It does not say that nothing is left while something is.
+  await expect(next(page)).toContainText("1 to-do left");
+  await page.getByRole("button", { name: "Call the dentist" }).first().click();
+  await expect(next(page)).toContainText("Nothing left today");
 });
 
 test("clearing the ticks of a past day goes by that day's doses", async ({ page }) => {

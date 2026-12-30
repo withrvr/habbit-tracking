@@ -3,6 +3,7 @@ import type { Habit, ISODate } from "../../domain/types";
 import { toggleHabit, updateSection } from "../../state/actions";
 import { currentPageId, sections, selectedPageId, today } from "../../state/app";
 import { type NextUp as Next, nextUp } from "../../state/live";
+import { todosLeft } from "../../ui/DayScore";
 import { unfoldPage } from "./DayPage";
 import { factsOf } from "./facts";
 
@@ -28,8 +29,8 @@ export function NextUp() {
             🎉
           </span>
           <p class="next-text">
-            <strong>All done</strong>
-            <small>Nothing left today</small>
+            <strong>All habits done</strong>
+            <small>{todosLeft(today.value) || "Nothing left today"}</small>
           </p>
           <a class="btn btn-block" href="#/report/eod">
             See the day

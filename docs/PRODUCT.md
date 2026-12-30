@@ -134,7 +134,8 @@ and at the top of a sheet while one is open.
   Text keeps its contrast on both parts.
 - **Next** shows one habit at a time, from any page: what is due now, then what is late, then what
   comes next. **Done** ticks it and the next one takes its place; a double tap ticks only
-  one. A tap on the habit goes to its row. When everything is done it says so.
+  one. A tap on the habit goes to its row. When every habit is done it says so, and how many to-dos
+  are left.
 - **Today opens on the first page** (normally *Daily*). To change which page opens,
   drag another page to the top in Menu → Pages.
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
