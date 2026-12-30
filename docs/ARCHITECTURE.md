@@ -193,8 +193,11 @@ theme.
 - **Timing** of the next dose today: `later`, `due` or `overdue` (`times.ts`). A range past
   midnight belongs to the day it starts on, and is still `due` after midnight until it ends.
   Past days are never overdue, and neither is a day the week or month goal can do without.
+  Doses with their own times come in the order of that day: 00:30 is the last one of a day that
+  ends at 3:00 (`doseTimesOf`).
 - **On time:** a dose is on time if its `doneAt` is inside the habit's time (part,
-  window, or `at` ± grace). Anytime habits and `doneAt = null` are left out.
+  window, or `at` ± grace) by the clock, whatever hour the day ended at then. Anytime habits,
+  `doneAt = null` and days on which the habit was not tracked are left out.
 - **Streaks:** day goals: consecutive planned days with value 1, passing over
   non-planned and skipped days; today counts only once done, and a past day not done ends
   the streak also when it is looked back at. Week and month goals: consecutive periods with
