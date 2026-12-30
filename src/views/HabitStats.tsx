@@ -1,6 +1,6 @@
 import "../styles/charts.css";
 import { useState } from "preact/hooks";
-import { back, dayHash, go, habitHash, statsHash } from "../app/router";
+import { back, dayHash, go, habitHash, statsHash, streakHash } from "../app/router";
 import { change, goalHits } from "../domain/analysis";
 import { formatLong, later } from "../domain/dates";
 import { daysLabel, dayValue, isPlannedOn, planOn } from "../domain/plan";
@@ -10,13 +10,13 @@ import { clockText, timeLabel } from "../domain/times";
 import type { Habit, ISODate } from "../domain/types";
 import { toggleHabit } from "../state/actions";
 import { getEntry, habits, sections, settings, today } from "../state/app";
-import { figures } from "../state/figures";
+import { figures, pastDays } from "../state/figures";
 import { score, streak } from "../state/scores";
 import { openSheet } from "../state/sheet";
 import { Icon } from "../ui/Icon";
 import { StreakRuns } from "../ui/StreakRuns";
 import { Onboarding } from "./Onboarding";
-import { pastDays, YearMap } from "./Stats";
+import { YearMap } from "./Stats";
 import { ChangeMark } from "./stats/ChangeMark";
 import { PeriodBars, ScoreChart, WeekdayBars } from "./stats/charts";
 import { RangeBar, rangeOr } from "./stats/Filters";
@@ -41,6 +41,11 @@ export default function HabitStats(props: { id: string; range: string }) {
       <h1 class="page-heading" dir="auto">
         {title}
       </h1>
+      {habit && (
+        <a class="icon-btn" aria-label="Share the streak" href={streakHash(habit.id)}>
+          <Icon name="share" />
+        </a>
+      )}
       {habit && (
         <button
           type="button"

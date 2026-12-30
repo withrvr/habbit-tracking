@@ -33,6 +33,8 @@ export interface Meta {
   snoozed?: Notice[];
   /** Reminders that came while nobody could see them, for the card in Today. */
   missed?: Notice[];
+  /** Pictures to share leave out the names of habits. */
+  hideNames?: boolean;
   /** Open to-dos from before this day were left there on purpose. */
   todosFrom?: string;
 }

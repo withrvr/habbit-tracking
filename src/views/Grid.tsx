@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { dayHash, type GridScope, periodHash } from "../app/router";
+import { dayHash, type GridScope, periodHash, printHash, summaryHash } from "../app/router";
 import { CELL_WORDS, cellState } from "../domain/cells";
 import { formatLong, periodDates, periodLabel, periodOf, weekday } from "../domain/dates";
 import { GENERAL_SECTION } from "../domain/factory";
@@ -72,17 +72,35 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   return (
     <div class={`grid-view is-${scope}`}>
       <PeriodHeader scope={scope} periodKey={key} />
-      <div class="segmented scope-switch">
-        {(["week", "month"] as const).map((s) => (
-          <a
-            key={s}
-            class={s === scope ? "is-on" : ""}
-            aria-current={s === scope ? "true" : undefined}
-            href={periodHash(s, periodOf(s, dates.includes(now) ? now : (dates[0] ?? now)), now)}
-          >
-            {s === "week" ? "Week" : "Month"}
-          </a>
-        ))}
+      <div class="grid-tools">
+        <div class="segmented scope-switch">
+          {(["week", "month"] as const).map((s) => (
+            <a
+              key={s}
+              class={s === scope ? "is-on" : ""}
+              aria-current={s === scope ? "true" : undefined}
+              href={periodHash(s, periodOf(s, dates.includes(now) ? now : (dates[0] ?? now)), now)}
+            >
+              {s === "week" ? "Week" : "Month"}
+            </a>
+          ))}
+        </div>
+        <a
+          class="icon-btn"
+          aria-label="Print"
+          title="Print"
+          href={printHash({ scope, periodKey: key, page: pageId })}
+        >
+          <Icon name="print" />
+        </a>
+        <a
+          class="icon-btn"
+          aria-label="Share a picture"
+          title="Share a picture"
+          href={summaryHash(key)}
+        >
+          <Icon name="share" />
+        </a>
       </div>
       <section class="card summary" aria-label="Progress">
         <ProgressRing percent={total.percent} />

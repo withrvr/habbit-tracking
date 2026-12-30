@@ -38,6 +38,7 @@ const PATHS = {
   skip: "M5 5l8 7-8 7zM18 5v14",
   bell: "M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4M12 5V3",
   clock: "M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",
+  print: "M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z",
   back: "M19 12H5M11 18l-6-6 6-6",
 } as const;
 

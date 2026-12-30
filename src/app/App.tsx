@@ -22,6 +22,8 @@ const Settings = lazy(() => import("../views/Settings"));
 const Backup = lazy(() => import("../views/Backup"));
 const Notifications = lazy(() => import("../views/Notifications"));
 const Report = lazy(() => import("../views/Report"));
+const Print = lazy(() => import("../views/Print"));
+const Share = lazy(() => import("../views/Share"));
 const Sheets = lazy(() => import("../views/sheets"));
 
 export function App() {
@@ -56,7 +58,10 @@ export function App() {
   else if (r.name === "grid") view = <Grid scope={r.scope} periodKey={r.key} />;
   else if (r.name === "stats") view = <Stats range={r.range} picks={r.picks} />;
   else if (r.name === "habit") view = <HabitStats key={r.id} id={r.id} range={r.range} />;
-  else if (r.name === "compare") view = <Compare a={r.a} b={r.b} picks={r.picks} />;
+  else if (r.name === "compare") view = <Compare {...r} />;
+  else if (r.name === "share") view = <Share card={r.card} picks={r.picks} />;
+  else if (r.name === "print")
+    view = <Print scope={r.scope} periodKey={r.key} page={r.page} blank={r.blank} />;
   else if (r.name === "notes") view = <Notes />;
   else if (r.name === "pages") view = <Pages />;
   else if (r.name === "parts") view = <Parts />;

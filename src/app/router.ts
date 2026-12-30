@@ -4,13 +4,21 @@ import type { ISODate } from "../domain/types";
 
 export type GridScope = "week" | "month";
 
+/** Which picture to share. */
+export type ShareCard =
+  | { kind: "summary"; range: string }
+  | { kind: "compare"; a: string; b: string; sameDays: boolean }
+  | { kind: "streak"; id: string };
+
 export type Route =
   | { name: "day"; date: ISODate | null } // null = today
   | { name: "new" } // app shortcut: Today with the add-habit sheet open
   | { name: "grid"; scope: GridScope; key: string | null } // null = the current one
   | { name: "stats"; range: string; picks: string[] }
   | { name: "habit"; id: string; range: string }
-  | { name: "compare"; a: string; b: string; picks: string[] }
+  | { name: "compare"; a: string; b: string; picks: string[]; sameDays: boolean }
+  | { name: "share"; card: ShareCard; picks: string[] }
+  | { name: "print"; scope: GridScope; key: string | null; page: string | null; blank: boolean }
   | { name: "notes" }
   | { name: "menu" }
   | { name: "pages" }
@@ -23,7 +31,9 @@ export type Route =
 
 /**
  * Hash routes (ADR-003): #/today, #/day/2026-12-07, #/week/2026-W49, #/month/2026-12, #/notes,
- * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/report/morning, #/report/eod/2026-12-07, #/notifications, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
+ * #/stats?range=30d&show=p.ID,s.ID, #/stats/habit/ID, #/compare/week/week-1, #/report/morning, #/report/eod/2026-12-07, #/notifications,
+ * #/share/summary/month, #/share/compare/week/week-1?same=1, #/share/streak/ID,
+ * #/print/month/2026-12?page=ID&blank=1, #/new, #/menu, #/settings, #/backup, #/pages, #/parts, #/templates.
  */
 export function parseRoute(hash: string): Route {
   const [path = "", query = ""] = hash.replace(/^#\/?/, "").split("?");
@@ -37,7 +47,28 @@ export function parseRoute(hash: string): Route {
         ? { name: "habit", id: parts[2], range }
         : { name: "stats", range, picks };
     case "compare":
-      return { name: "compare", a: parts[1] || "week", b: parts[2] || "week-1", picks };
+      return { name: "compare", ...sides(parts, params), picks };
+    case "share":
+      return {
+        name: "share",
+        picks,
+        card:
+          parts[1] === "compare"
+            ? { kind: "compare", ...sides(parts.slice(1), params) }
+            : parts[1] === "streak"
+              ? { kind: "streak", id: parts[2] ?? "" }
+              : { kind: "summary", range: parts[2] || "month" },
+      };
+    case "print": {
+      const scope = parts[1] === "week" ? "week" : "month";
+      return {
+        name: "print",
+        scope,
+        key: isShown(scope, parts[2]) ? parts[2] : null,
+        page: params.get("page"),
+        blank: params.has("blank"),
+      };
+    }
     case "day":
       return isShown("day", parts[1])
         ? { name: "day", date: parts[1] }
@@ -68,6 +99,12 @@ export function parseRoute(hash: string): Route {
   }
 }
 
+const sides = (parts: string[], params: URLSearchParams) => ({
+  a: parts[1] || "week",
+  b: parts[2] || "week-1",
+  sameDays: params.has("same"),
+});
+
 /** A day, week or month to show. Not from the ends of the calendar, where days run out. */
 const isShown = (scope: Scope, key: string | undefined): key is string =>
   key !== undefined && isPeriodKey(scope, key) && key > "1900" && key < "3000";
@@ -94,8 +131,27 @@ const withQuery = (path: string, range: string | null, picks: string[]) => {
 export const statsHash = (range: string, picks: string[]) => withQuery("#/stats", range, picks);
 export const habitHash = (id: string, range = DEFAULT_RANGE) =>
   withQuery(`#/stats/habit/${encodeURIComponent(id)}`, range, []);
-export const compareHash = (a: string, b: string, picks: string[]) =>
-  withQuery(`#/compare/${a}/${b}`, null, picks);
+export function compareHash(a: string, b: string, picks: string[], sameDays = false) {
+  const hash = withQuery(`#/compare/${a}/${b}`, null, picks);
+  return sameDays ? `${hash}${hash.includes("?") ? "&" : "?"}same=1` : hash;
+}
+export const summaryHash = (range: string, picks: string[] = []) =>
+  withQuery(`#/share/summary/${range}`, null, picks);
+export const streakHash = (id: string) => `#/share/streak/${encodeURIComponent(id)}`;
+
+/** `page` is a page's id or "all"; null takes the page that is open. */
+export const printHash = (p: {
+  scope: GridScope;
+  periodKey: string | null;
+  page: string | null;
+  blank?: boolean;
+}) => {
+  const params = [
+    ...(p.page ? [`page=${encodeURIComponent(p.page)}`] : []),
+    ...(p.blank ? ["blank=1"] : []),
+  ];
+  return `#/print/${p.scope}${p.periodKey ? `/${p.periodKey}` : ""}${params.length > 0 ? `?${params.join("&")}` : ""}`;
+};
 
 export const route = signal<Route>(
   parseRoute(typeof location === "undefined" ? "" : location.hash),

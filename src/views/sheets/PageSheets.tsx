@@ -1,4 +1,5 @@
 import { useState } from "preact/hooks";
+import { go, printHash } from "../../app/router";
 import { cleanName } from "../../domain/factory";
 import type { Page } from "../../domain/types";
 import {
@@ -141,6 +142,15 @@ const OpenPageActions = ({ page }: { page: Page }) => (
     </Action>
     <Action icon="template" onClick={() => void savePageAsTemplate(page).then(closeSheet)}>
       Save as a template
+    </Action>
+    <Action
+      icon="print"
+      onClick={() => {
+        closeSheet();
+        go(printHash({ scope: "month", periodKey: null, page: page.id }));
+      }}
+    >
+      Print a sheet
     </Action>
     <Action icon="archive" onClick={() => void setPageArchived(page, true).then(closeSheet)}>
       Archive page
