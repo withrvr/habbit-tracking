@@ -39,6 +39,8 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
 - An open form closes for good when its habit is deleted in another tab.
 - A swipe over the summary, notes and to-dos of Today changes the day too, not only one over the
   habits; and pushing the page chips past their end does not leave the app.
+- "Done" for a habit with several doses says "1 of 2" in the end-of-day report and under "While
+  the app was closed".
 
 ## 0.9.0 - 2026-12-30
 

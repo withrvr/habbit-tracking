@@ -156,3 +156,13 @@ test("a swipe over the summary changes the day, over the chips it does not", asy
   await swipe("Progress");
   await expect(title).toContainText("8 Dec");
 });
+
+test("one of two doses is seen to count in the end-of-day report", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/report/eod");
+  const line = page.getByRole("listitem").filter({ hasText: "Metformin" });
+  await line.getByRole("button", { name: "Done" }).click();
+  await expect(line).toContainText("1 of 2");
+  await line.getByRole("button", { name: "Done" }).click();
+  await expect(line.getByRole("button", { name: "Done" })).toHaveCount(0);
+});

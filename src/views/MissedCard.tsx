@@ -2,6 +2,7 @@ import { clockText, toTime } from "../domain/times";
 import { habits, settings, today, updateMeta } from "../state/app";
 import { missed } from "../state/notices";
 import { doneHere, reportHash, wanted } from "../state/reminders";
+import { DoseCount } from "../ui/DoseCount";
 
 /** What would have been a notification while the app was closed. */
 export default function MissedCard() {
@@ -29,6 +30,7 @@ export default function MissedCard() {
                   : n.kind === "morning"
                     ? "☀️ Morning brief"
                     : "🌙 End-of-day report"}
+                {habit && <DoseCount habit={habit} date={n.date} />}
               </span>
               {habit ? (
                 <button

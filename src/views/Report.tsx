@@ -7,6 +7,7 @@ import type { Habit, ISODate } from "../domain/types";
 import { toggleHabit } from "../state/actions";
 import { canTick, settings, today } from "../state/app";
 import { evening, morning } from "../state/reports";
+import { DoseCount } from "../ui/DoseCount";
 import { ProgressRing } from "../ui/ProgressRing";
 import { SubPage } from "../ui/SubPage";
 import { NotesCard } from "./NotesCard";
@@ -141,6 +142,7 @@ function Evening({ date }: { date: ISODate }) {
             <li key={h.id}>
               <span dir="auto">
                 {name(h)}
+                <DoseCount habit={h} date={date} />
                 {run && (
                   <small class="muted"> 🔥 {streakWords(run.current, run.unit)}, ends today</small>
                 )}
