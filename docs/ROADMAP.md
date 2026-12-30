@@ -54,7 +54,8 @@ stays on the device, and one file backs it all up.
 | 0.7.0 | Browser reminders and reports | done |
 | 0.8.0 | Print and share | done |
 | 0.9.0 | Polish and hardening | done |
-| 0.10.0 | What daily use of 0.9.0 brings up | next |
+| 0.10.0 | Review follow-ups, and a light start | done |
+| 0.11.0 | What daily use brings up | next |
 | 1.0.0 | Stable for daily use | on hold |
 
 ---
@@ -199,14 +200,19 @@ and long-name checks, performance pass, Lighthouse targets, README screenshots.
 
 **Done when:** every quality gate in ARCHITECTURE §11 passes. **Done** in 0.9.0.
 
-## 0.10.0: What daily use of 0.9.0 brings up
+## 0.10.0: Review follow-ups, and a light start
 
-It starts with a last look at every pull request, issue and review of 0.1.0 to 0.9.0: what was
-still open there, and what two new reviews of the whole app found, is fixed (see the changelog).
+A last look at every pull request, issue and review of 0.1.0 to 0.9.0: what was still open there,
+and what two new reviews of the whole app found, is fixed (see the changelog). The app opens in
+the light theme.
 
-The owner uses 0.9.0 every day on Android and Windows. Every problem, change or wish found
+**Done when:** every finding of those reviews is fixed or answered. **Done** in 0.10.0.
+
+## 0.11.0: What daily use brings up
+
+The owner uses the app every day on Android and Windows. Every problem, change or wish found
 there becomes an issue, and those issues are the scope of this version. More versions follow
-in the same way (0.11.0, 0.12.0, …) for as long as they are needed.
+in the same way (0.12.0, 0.13.0, …) for as long as they are needed.
 
 **Done when:** every issue chosen for it is closed.
 

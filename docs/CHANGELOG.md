@@ -5,7 +5,7 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
-## 0.10.0 - Unreleased
+## 0.10.0 - 2026-12-30
 
 What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 brought up, and a light start.
 
