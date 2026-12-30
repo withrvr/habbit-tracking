@@ -1,5 +1,5 @@
 import { useState } from "preact/hooks";
-import { addDays } from "../../domain/dates";
+import { addDays, FIRST_DATE, LAST_DATE } from "../../domain/dates";
 import { cleanName } from "../../domain/factory";
 import { deleteTodo, updateTodo } from "../../state/actions";
 import { today, todos } from "../../state/app";
@@ -38,6 +38,8 @@ export function TodoSheet({ id }: { id: string }) {
           <span>Day</span>
           <input
             type="date"
+            min={FIRST_DATE}
+            max={LAST_DATE}
             value={date}
             onInput={(e) => e.currentTarget.value && setDate(e.currentTarget.value)}
           />

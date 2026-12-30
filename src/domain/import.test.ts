@@ -263,7 +263,20 @@ describe("merging", () => {
       pages: [page, { ...page, id: "p2" }],
       sections: [{ ...section, pageId: "p2", updatedAt: T2 }],
     };
-    expect(mergeData(mine, theirs).changes.habits).toMatchObject([{ id: "h", pageId: "p2" }]);
+    const { changes } = mergeData(mine, theirs);
+    expect(changes.habits).toMatchObject([{ id: "h", pageId: "p2" }]);
+    // The page it left still has a place for a habit.
+    expect(changes.sections).toMatchObject([
+      { id: section.id, pageId: "p2" },
+      { pageId: page.id, name: "General" },
+    ]);
+    const after = {
+      ...mine,
+      pages: theirs.pages,
+      sections: changes.sections,
+      habits: changes.habits,
+    };
+    expect(mergeData(after, theirs).changes).toEqual(same);
   });
 });
 

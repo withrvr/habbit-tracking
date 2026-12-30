@@ -135,7 +135,9 @@ is committed at once, without reading first, and survives closing the app that i
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB
 transaction. `BroadcastChannel('habit-tracker')` tells other tabs and the service worker
-to reload.
+to reload. A tick adds to an entry, so its transaction first reads whether the entry is still
+the one that was counted on from: two tabs, or a tab and a notification, that tick at the same
+moment add up (`Over` in `db/store.ts`).
 
 **Migrations:** `meta.schemaVersion` and ordered migration functions. Import reads
 files of any older version: what a version did not have yet gets its default.
@@ -191,8 +193,11 @@ theme.
 - **Timing** of the next dose today: `later`, `due` or `overdue` (`times.ts`). A range past
   midnight belongs to the day it starts on, and is still `due` after midnight until it ends.
   Past days are never overdue, and neither is a day the week or month goal can do without.
+  Doses with their own times come in the order of that day: 00:30 is the last one of a day that
+  ends at 3:00 (`doseTimesOf`).
 - **On time:** a dose is on time if its `doneAt` is inside the habit's time (part,
-  window, or `at` ± grace). Anytime habits and `doneAt = null` are left out.
+  window, or `at` ± grace) by the clock, whatever hour the day ended at then. Anytime habits,
+  `doneAt = null` and days on which the habit was not tracked are left out.
 - **Streaks:** day goals: consecutive planned days with value 1, passing over
   non-planned and skipped days; today counts only once done, and a past day not done ends
   the streak also when it is looked back at. Week and month goals: consecutive periods with
@@ -355,14 +360,14 @@ records, and one commit saves them.
   themes. Page colours tint the page chip and its section headers.
 - "Due now" = accent bar; "overdue" = small red dot; charts have colours of
   their own (tokens `--chart-*`), whatever the accent. Every state also has a text label for screen readers.
-- Dark mode follows the system unless set; `color-scheme` and `theme-color` follow.
+- Light unless Dark or System (the one of the device) is chosen; `color-scheme` and `theme-color` follow.
 - Touch targets ≥ 44 px (`--tap`; seven days across are as wide as the screen allows); rows 56 px (48 px compact).
 - System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans
   Devanagari", sans-serif` + system emoji).
 
 ## 11. Quality gates (CI from 0.1.0)
 
-- `biome check`, `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
+- `biome check` (a warning fails it), `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
 - Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz, later CSS ≤ 5 KB gz, each lazy route ≤ 25 KB gz,
   service worker ≤ 15 KB gz.

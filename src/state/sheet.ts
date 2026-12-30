@@ -1,9 +1,9 @@
-import { effect, signal } from "@preact/signals";
+import { effect, type Signal, signal } from "@preact/signals";
 import { route } from "../app/router";
 import type { Scope } from "../domain/dates";
 import type { ISODate } from "../domain/types";
 import type { SortItem } from "../ui/sortable";
-import { habits, pages, sections } from "./app";
+import { habits, pages, sections, todos } from "./app";
 
 /** The bottom sheet that is open, if any. Any screen can open one. */
 export type SheetState =
@@ -49,4 +49,22 @@ export const closeSheet = () => {
 effect(() => {
   void route.value;
   sheet.value = null;
+});
+
+const SUBJECTS: { [K in SheetState["kind"]]?: Signal<{ id: string }[]> } = {
+  habit: habits,
+  "edit-habit": habits,
+  cell: habits,
+  section: sections,
+  "edit-section": sections,
+  page: pages,
+  "edit-page": pages,
+  todo: todos,
+};
+
+/** Deleted in another tab: the sheet goes too, and does not come back with an Undo there. */
+effect(() => {
+  const s = sheet.value;
+  const list = s && SUBJECTS[s.kind];
+  if (list && "id" in s && !list.value.some((x) => x.id === s.id)) sheet.value = null;
 });

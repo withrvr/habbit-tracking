@@ -69,7 +69,6 @@ export function Heatmap(props: {
   return (
     <>
       <div class="heatmap" ref={box}>
-        {/* biome-ignore lint/a11y/useSemanticElements: one stop for the keyboard, not 365. */}
         <div
           class="heat-days"
           role="slider"
@@ -114,7 +113,6 @@ export function Heatmap(props: {
               const level = levelOf(values[i] ?? null);
               return (
                 // biome-ignore lint/a11y/noStaticElementInteractions: keys work on the whole chart.
-                // biome-ignore lint/a11y/useKeyWithClickEvents: keys work on the whole chart.
                 <rect
                   key={c.date}
                   class={`heat ${level === null ? "is-none" : `is-${level}`} ${c.date === active ? "is-active" : ""}`}

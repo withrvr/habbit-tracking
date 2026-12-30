@@ -5,6 +5,52 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.10.0 - 2026-12-30
+
+What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 brought up, and a light start.
+
+### Changed
+
+- The app opens in the **light theme**, whatever the device uses. The moon at the top switches to
+  dark, and Settings → Appearance → Theme → System follows the device as before. A theme that was
+  chosen stays.
+
+### Fixed
+
+- A dose ticked in a notification and one ticked in the app, or in two tabs, at the same moment
+  both count. Before, the later one replaced the other.
+- A mistyped year in a date (0202 for 2026) is refused. Before, it could leave Today blank, or
+  keep a habit out of a backup that is read back.
+- A dose after midnight comes last when the day ends later than it, so each dose reminds at its
+  own time, and "due" and "on time" are right.
+- Erasing everything while an automatic backup is being written no longer empties that day's
+  file.
+- A habit edited while it was archived keeps those changes when it is restored.
+- "Week by week" and "Month by month" show whole weeks and months, also the one in which the
+  range ends, so a week has the same number everywhere.
+- "On time" leaves out days on which a habit was not tracked, and stays as it was when the hour
+  at which the day ends is changed.
+- A page that comes back by merging, or from a damaged file, always has a section to add habits
+  to.
+- Another screen opens at its top instead of half-way down. Back returns to where one was.
+- Reminders and other messages show in front of an open form or menu. Before, they were hidden
+  behind it, and gone when it closed.
+- Selecting text in a form and letting go outside it no longer closes the form and loses what
+  was typed.
+- Ticking many habits in a row shows one celebration at a time, not a pile of them over the
+  list.
+- The past days of archived pages can be opened when only one page, or none, is left in use.
+- "Add another" starts again at the top of the form, with the name to type.
+- With many pages, the chip of the one on screen is in view when coming back to Today.
+- An open form closes for good when its habit is deleted in another tab.
+- A swipe over the summary, notes and to-dos of Today changes the day too, not only one over the
+  habits; and pushing the page chips past their end does not leave the app.
+- "Done" for a habit with several doses says "1 of 2" in the end-of-day report and under "While
+  the app was closed".
+- On a narrow phone the week shows all seven days and whole names, sections show their totals,
+  and a long link in an old to-do does not widen the screen.
+- Templates no longer show "Every day ·" with nothing behind it.
+
 ## 0.9.0 - 2026-12-30
 
 ### Added

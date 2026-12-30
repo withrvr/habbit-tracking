@@ -9,10 +9,13 @@ import {
 } from "../../domain/analysis";
 import {
   addDays,
+  earlier,
   formatDay,
   formatLong,
   monthName,
+  periodDates,
   periodLabel,
+  periodOf,
   type Scope,
   weekOrder,
 } from "../../domain/dates";
@@ -187,7 +190,9 @@ export function PeriodBars({ habits, end }: { habits: Habit[]; end: ISODate }) {
   const [by, setBy] = useState<Exclude<Scope, "day">>("week");
   const first = habits.map((h) => h.startDate).sort()[0] ?? end;
   const days: ISODate[] = [];
-  for (let d = addDays(end, by === "week" ? -7 * BARS : -365); d <= end; d = addDays(d, 1))
+  // Each bar is a whole week or month, also the one in which the range ends.
+  const last = earlier(periodDates(by, periodOf(by, end)).at(-1) ?? end, today.value);
+  for (let d = addDays(last, by === "week" ? -7 * BARS : -365); d <= last; d = addDays(d, 1))
     if (d >= first) days.push(d);
   const groups = groupDates(days, by).slice(-BARS);
   const scores = groups.map((g) => score(habits, g.dates).percent);

@@ -92,7 +92,8 @@ export const currentPageId = computed(() => {
   const list = activePages.value;
   if (sel === "all") return "all";
   if (sel && list.some((p) => p.id === sel)) return sel;
-  return list[0]?.id ?? null;
+  // With every page archived, their days can still be looked at.
+  return list[0]?.id ?? (pages.value.length > 0 ? "all" : null);
 });
 
 /** The pages to show from `from` on. An archived page still shows on the days it was in use. */
@@ -262,7 +263,11 @@ export async function commit(ops: Op[]): Promise<(() => void) | null> {
   applyToMemory(ops);
   try {
     if (!store) throw new Error("Storage is not open");
-    await store.apply(ops);
+    const joined = await store.apply(ops);
+    if (joined.length > 0) {
+      commits += 1;
+      applyToMemory(joined.map((value) => ({ type: "put", store: "entries", value })));
+    }
     channel?.postMessage("changed");
     return () => void commit(back);
   } catch (err) {

@@ -89,19 +89,21 @@ async function prune(folder: FileSystemDirectoryHandle, id: string): Promise<voi
 async function writeNow(): Promise<void> {
   const folder = meta.value.backupFolder;
   if (!folder || !ready.value) return;
+  // Taken before anything is waited for: an erase in the meantime must not empty the file.
+  const fingerprint = dataFingerprint();
+  const json = fingerprint === written ? null : backupJson();
   try {
     if ((await permission(folder, false)) !== "granted") {
       autoBackup.value = { state: "paused", folder: folder.name };
       return;
     }
-    const fingerprint = dataFingerprint();
-    if (fingerprint !== written) {
+    if (json !== null) {
       const id = await installId();
       const file = await folder.getFileHandle(autoBackupFileName(today.value, id), {
         create: true,
       });
       const out = await file.createWritable();
-      await out.write(backupJson());
+      await out.write(json);
       await out.close();
       written = fingerprint;
       localStorage.setItem(LAST_KEY, new Date().toISOString());

@@ -230,7 +230,7 @@ export interface Template {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  theme: "system",
+  theme: "light",
   look: "soft",
   accent: "indigo",
   density: "roomy",

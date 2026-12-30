@@ -268,6 +268,41 @@ test("going to another day and back never moves the page (#14)", async ({ page }
   expect(await top()).toBe(before);
 });
 
+test("a mistyped year is refused", async ({ page }) => {
+  await openDemo(page);
+  const save = page.getByRole("button", { name: "Save" });
+  await row(page, "Vitamins").click({ button: "right" });
+  await page.getByRole("button", { name: "Edit", exact: true }).click();
+  await page.getByLabel("Tracked from").fill("0202-12-02");
+  await save.click();
+  await expect(page.getByLabel("Tracked from")).toBeFocused();
+  await page.getByLabel("Tracked from").fill("2026-12-02");
+  await save.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  await page
+    .getByRole("button", { name: /^More for / })
+    .last()
+    .click();
+  await page.getByLabel("Day", { exact: true }).fill("0202-12-02");
+  await save.click();
+  await expect(page.getByLabel("Day", { exact: true })).toBeFocused();
+});
+
+test("a tick is kept even when the app closes the same instant", async ({ page }) => {
+  await openDemo(page);
+  for (let round = 0; round < 6; round++) {
+    const vitamins = row(page, "Vitamins");
+    const before = await vitamins.getAttribute("aria-pressed");
+    await vitamins.evaluate((el: HTMLElement) => {
+      el.click();
+      location.reload();
+    });
+    await page.waitForLoadState();
+    await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", String(before !== "true"));
+  }
+});
+
 test("a setting is kept even when the app closes the same instant", async ({ page }) => {
   await openDemo(page);
   // Several rounds: a save that is too slow only shows now and then.

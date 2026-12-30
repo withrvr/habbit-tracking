@@ -7,6 +7,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   color-scheme: light;
+  /* Pushing a row of chips past its end must not make the browser go back. */
+  overscroll-behavior-x: none;
 }
 
 /* What gets the focus must not scroll to below the tab bar. */
@@ -244,6 +246,11 @@ small {
   justify-content: space-between;
   gap: var(--s2);
   margin: 0 var(--s4) var(--s2);
+}
+
+.old-todos span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .note {
@@ -904,6 +911,7 @@ button.cell-box::after {
   flex: 1;
   min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding: 2px 2px var(--s3);
   scrollbar-width: none;
 }
@@ -973,8 +981,9 @@ button.cell-box::after {
   margin: 0 0 var(--s3);
 }
 
-.day-list {
-  touch-action: pan-y;
+/* A swipe to the side changes the day. */
+.today {
+  touch-action: pan-y pinch-zoom;
 }
 
 .page-title {
@@ -1010,6 +1019,12 @@ button.cell-box::after {
   padding: 0 var(--s4) 0 var(--s2);
   font-size: 1.1rem;
   font-weight: 700;
+}
+
+.score,
+.section-time {
+  flex: none;
+  white-space: nowrap;
 }
 
 .score {
@@ -1544,6 +1559,21 @@ button.cell-box::after {
   .segmented button {
     padding: 0 var(--s2);
   }
+
+  /* The seven days stay on screen, and the names get what is left. */
+  .is-week .grid-day a {
+    min-width: 30px;
+  }
+
+  .is-week .grid-habit {
+    gap: var(--s1);
+    padding-left: var(--s2);
+  }
+
+  .is-week .grid-habit .habit-emoji {
+    width: auto;
+    font-size: 1.1rem;
+  }
 }
 
 /* ---- sheet and form ------------------------------------------------------------------ */
@@ -1871,6 +1901,12 @@ button.cell-box::after {
   width: min(560px, calc(100vw - 2 * var(--s4)));
   z-index: 30;
   pointer-events: none;
+}
+
+/* In a sheet the buttons are at the bottom. */
+.sheet .toasts {
+  top: calc(var(--s3) + env(safe-area-inset-top));
+  bottom: auto;
 }
 
 .toast {

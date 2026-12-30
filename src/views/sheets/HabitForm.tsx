@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { FIRST_DATE } from "../../domain/dates";
 import { cleanName, GENERAL_SECTION, NO_REMINDER } from "../../domain/factory";
 import { type PlanPatch, planDiff, planOn, tidyTerms } from "../../domain/plan";
 import {
@@ -51,6 +52,14 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
     const { emoji, color, reminder = NO_REMINDER } = settings.value.newHabit;
     return { name: "", emoji, color, sectionId, plan: startingPlan(sectionId), reminder };
   });
+  /** A new form after each habit: at its top, with the name to type. */
+  const [added, setAdded] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (added === 0) return;
+    form.current?.querySelector<HTMLElement>("[autofocus]")?.focus();
+    form.current?.closest("dialog")?.scrollTo(0, 0);
+  }, [added]);
   /** Set once the plan is changed by hand, so changing section stops replacing them. */
   const chosen = useRef(false);
   const valid = cleanName(draft.name).length > 0;
@@ -70,6 +79,7 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
     if (!habit) return;
     if (!another) return closeSheet();
     chosen.current = false;
+    setAdded(added + 1);
     setDraft({
       name: "",
       emoji: settings.value.newHabit.emoji,
@@ -84,13 +94,14 @@ export function NewHabit(props: { date: ISODate; sectionId: string | null }) {
   return (
     <Sheet title="New habit" onClose={closeSheet}>
       <form
+        ref={form}
         class="form"
         onSubmit={(e) => {
           e.preventDefault();
           void submit(false);
         }}
       >
-        <HabitFields draft={draft} onChange={change} autoFocus />
+        <HabitFields key={added} draft={draft} onChange={change} autoFocus />
         <div class="actions sheet-actions">
           <button type="button" class="btn" disabled={!valid} onClick={() => void submit(true)}>
             Add another
@@ -190,6 +201,7 @@ function EditForm({ habit, focus }: { habit: Habit; focus?: "days" }) {
           <input
             type="date"
             value={startDate}
+            min={FIRST_DATE}
             max={today.value}
             onInput={(e) => setStartDate(e.currentTarget.value)}
           />

@@ -4,7 +4,7 @@ import type { GetEntry } from "../domain/goals";
 import { planOn } from "../domain/plan";
 import { isWanted, moment, type Notice, noticeId, withDose } from "../domain/schedule";
 import { timing } from "../domain/times";
-import { DEFAULT_SETTINGS, type Habit } from "../domain/types";
+import { DEFAULT_SETTINGS, type Entry, type Habit } from "../domain/types";
 
 /**
  * What a button of a reminder does to the data. Used by the service worker, where there are no
@@ -36,9 +36,16 @@ export function answer(
     (notice.date === addDays(today, -1) &&
       timing(planOn(habit, notice.date), entry, 1, minutes, settings) === "due");
   const updatedAt = now.toISOString();
-  const value = withDose(habit, notice.date, entry, {
-    doneAt: live ? updatedAt : null,
-    updatedAt,
-  });
-  return value ? [{ type: "put", store: "entries", value }] : [];
+  const time = { doneAt: live ? updatedAt : null, updatedAt };
+  const value = withDose(habit, notice.date, entry, time);
+  if (!value) return [];
+  // Ticked in the app at the same moment: only a dose that is still missing is added.
+  const join = (theirs: Entry) =>
+    (isWanted(notice, habit, (id, date) =>
+      id === habit.id && date === notice.date ? theirs : data.getEntry(id, date),
+    )
+      ? withDose(habit, notice.date, theirs, time)
+      : null) ?? theirs;
+  const over = { seen: entry, join };
+  return [{ type: "put", store: "entries", value, over }];
 }

@@ -61,11 +61,12 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   const cells = useSortable({
     onMenu: openMenu,
   });
-  if (activePages.value.length === 0) return <Onboarding />;
   const parts: GridParts = { dates, labels: dates.map((d) => formatLong(d)), names, cells };
   const total = score(habits.value, past);
   const last = dates.at(-1) ?? now;
   const shown = pagesFrom(dates[0] ?? now);
+  if (activePages.value.length === 0 && shown.length === 0)
+    return <Onboarding period={{ scope, periodKey: key }} />;
   const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
   const inView = habits.value.filter((h) => pageId === "all" || h.pageId === pageId);
 
@@ -257,6 +258,7 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
   const { section, showHeader, dates, labels, names, cells } = props;
   const list = (habitsBySection.value.get(section.id) ?? []).filter(inPeriod(dates));
   const collapsed = showHeader && section.collapsed;
+  const sum = sumOver(list, dates);
   const item = { kind: "section", id: section.id, fixed: !props.open } as const;
   return (
     <tbody data-sort-section={props.open ? section.id : undefined} data-sort-page={section.pageId}>
@@ -279,11 +281,14 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
                 <span class="section-name">
                   {section.emoji} {section.name}
                 </span>
+                <span class="grid-sub score">
+                  {sum.achieved}/{sum.goal}
+                </span>
                 <Icon name="chevron" size={16} />
               </button>
             </div>
           </th>
-          <Totals {...sumOver(list, dates)} />
+          <Totals {...sum} />
         </tr>
       )}
       {!collapsed &&

@@ -26,7 +26,7 @@ export interface Span {
 export type TimeRules = Pick<Settings, "dayParts" | "graceMinutes" | "dayStartHour">;
 
 /** A time in the hours that still belong to the day before counts from that day's midnight. */
-const onDay = (time: HHMM, { dayStartHour }: TimeRules) =>
+const onDay = (time: HHMM, { dayStartHour }: Pick<TimeRules, "dayStartHour">) =>
   toMinutes(time) + (toMinutes(time) < dayStartHour * 60 ? DAY : 0);
 
 const range = (start: HHMM, end: HHMM, rules: TimeRules): Span => {
@@ -47,9 +47,15 @@ function spanOf(time: HabitTime, rules: TimeRules): Span | null {
   return part ? range(part.start, part.end, rules) : null;
 }
 
+/** The times of the doses as they come that day: 00:30 is the last one of a day that ends at 3. */
+export const doseTimesOf = (
+  { doseTimes }: Pick<PlanVersion, "doseTimes">,
+  rules: Pick<TimeRules, "dayStartHour">,
+): HHMM[] | undefined => doseTimes?.toSorted((a, b) => onDay(a, rules) - onDay(b, rules));
+
 /** When dose `index` (0 first) is due: its own time, or the habit's. */
 export function doseSpan(plan: PlanVersion, index: number, rules: TimeRules): Span | null {
-  const own = plan.doseTimes?.[index];
+  const own = doseTimesOf(plan, rules)?.[index];
   return spanOf(own ? { kind: "at", time: own } : plan.time, rules);
 }
 
@@ -59,7 +65,8 @@ export function startOf(
   index: number,
   rules: TimeRules,
 ): number | null {
-  const own = plan.doseTimes?.[index] ?? (plan.time.kind === "at" ? plan.time.time : null);
+  const own =
+    doseTimesOf(plan, rules)?.[index] ?? (plan.time.kind === "at" ? plan.time.time : null);
   return own ? onDay(own, rules) : (spanOf(plan.time, rules)?.start ?? null);
 }
 
@@ -102,15 +109,16 @@ export function clockText(time: HHMM, clock: Settings["clock"]): string {
 /** "06:00", "18:00–20:00", "☀️ Morning", "08:00, 20:00", or "" for anytime. */
 export function timeLabel(
   plan: Pick<PlanVersion, "time" | "doseTimes">,
-  { dayParts, clock }: Pick<Settings, "dayParts" | "clock">,
+  rules: Pick<Settings, "dayParts" | "clock" | "dayStartHour">,
 ): string {
-  const text = (t: HHMM) => clockText(t, clock);
-  if (plan.doseTimes?.length) return plan.doseTimes.map(text).join(", ");
+  const text = (t: HHMM) => clockText(t, rules.clock);
+  const doses = doseTimesOf(plan, rules);
+  if (doses?.length) return doses.map(text).join(", ");
   const { time } = plan;
   if (time.kind === "at") return text(time.time);
   if (time.kind === "window") return `${text(time.start)}–${text(time.end)}`;
   if (time.kind === "anytime") return "";
-  const part = dayParts.find((p) => p.id === time.partId);
+  const part = rules.dayParts.find((p) => p.id === time.partId);
   return part ? `${part.emoji} ${part.name}`.trim() : "";
 }
 

@@ -60,6 +60,19 @@ it("Done changes nothing when that dose was ticked in the app meanwhile", () => 
   });
 });
 
+it("Done at the moment the app ticks adds only a dose that is missing", () => {
+  const now = at("2026-12-09T08:05:00");
+  const join = (n: Notice, ...seen: Entry[]) => {
+    const op = answer("done", n, data(...seen), now)[0];
+    return op?.type === "put" && op.store === "entries" ? op.over : undefined;
+  };
+  expect(join(morning)?.seen).toBeUndefined();
+  expect(join(morning)?.join(taken(1))).toEqual(taken(1));
+  const second = { ...morning, at: 485, dose: 1 };
+  expect(join(second)?.join(taken(1))).toMatchObject({ count: 2 });
+  expect(join(second)?.join(taken(2))).toEqual(taken(2));
+});
+
 it("Done the next day ticks the day of the reminder, without a time once it is over", () => {
   const second = { ...morning, at: 1430, dose: 1 };
   // Still within the grace of 23:50.

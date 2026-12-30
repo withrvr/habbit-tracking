@@ -50,10 +50,11 @@ export const SETTING_GROUPS: SettingGroup[] = [
         kind: "choice",
         key: "theme",
         label: "Theme",
+        hint: "System follows this device.",
         options: [
-          ["system", "System"],
           ["light", "Light"],
           ["dark", "Dark"],
+          ["system", "System"],
         ],
       },
       {

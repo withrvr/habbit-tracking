@@ -57,6 +57,20 @@ test("export, erase, import gives identical data", async ({ page }) => {
   expect(contents((await download(page)).data)).toEqual(contents(before.data));
 });
 
+test("the app starts light on a dark device, and System follows the device", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openAt(page);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.goto("./#/settings");
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
 test("replacing saves what was there first, and can be undone", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/backup");
@@ -224,6 +238,54 @@ test("a folder turned on again after an erase gets a file of its own", async ({ 
     });
   // While a file is being written it is empty for a moment.
   await expect.poll(() => files().catch(() => null)).toEqual(["After", "Before"]);
+});
+
+test("erasing while a backup is being written leaves it whole", async ({ page }) => {
+  await page.addInitScript(() => {
+    const slow = window as unknown as { hold: boolean; free?: () => void };
+    Object.assign(window, {
+      showDirectoryPicker: async () =>
+        (await navigator.storage.getDirectory()).getDirectoryHandle("picked", { create: true }),
+    });
+    // A folder in the cloud takes its time.
+    const { getFileHandle } = FileSystemDirectoryHandle.prototype;
+    FileSystemDirectoryHandle.prototype.getFileHandle = async function (...args) {
+      if (slow.hold) await new Promise<void>((free) => Object.assign(slow, { free }));
+      return getFileHandle.apply(this, args);
+    };
+  });
+  await openAt(page);
+  await button(page, /Add my first habit/).click();
+  await page.getByLabel("Name").fill("Walk");
+  await button(page, "Add").click();
+  await button(page, "Turn on").click();
+  await expect(page.getByText(/Automatic backup is on/)).toBeVisible();
+  await page.evaluate(() => Object.assign(window, { hold: true }));
+  await page.locator(".habit-row").click();
+  await page.waitForFunction(() => "free" in window);
+  await page.goto("./#/backup");
+  await button(page, "Erase…").click();
+  await button(page, "Erase").click();
+  await expect(button(page, /Add my first habit/)).toBeVisible();
+  await page.evaluate(() => {
+    const slow = window as unknown as { hold: boolean; free: () => void };
+    slow.hold = false;
+    slow.free();
+  });
+  const saved = () =>
+    page.evaluate(async () => {
+      const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle("picked");
+      const out: string[] = [];
+      for await (const handle of (
+        dir as unknown as { values(): AsyncIterable<FileSystemFileHandle> }
+      ).values()) {
+        const { habits, entries } = JSON.parse(await (await handle.getFile()).text());
+        out.push(`${habits.length} ${entries.length}`);
+      }
+      return out;
+    });
+  await expect.poll(() => saved().catch(() => null)).toContain("1 1");
+  expect(await saved()).not.toContain("0 0");
 });
 
 test("calendar settings change weeks, the clock, the night and the future", async ({ page }) => {

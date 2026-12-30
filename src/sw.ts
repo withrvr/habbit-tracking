@@ -87,7 +87,7 @@ async function answerFrom(action: "done" | "snooze", notice: Notice) {
     const ticks = new Map<string, Entry>(data.entries.map((e) => [entryKey(e.habitId, e.date), e]));
     const getEntry = (id: string, date: string) => ticks.get(entryKey(id, date));
     const ops = answer(action, notice, { ...data, getEntry });
-    await store.apply(ops);
+    const joined = await store.apply(ops);
     // Every open tab reads it again.
     const channel = new BroadcastChannel("habit-tracker");
     channel.postMessage("changed");
@@ -95,6 +95,7 @@ async function answerFrom(action: "done" | "snooze", notice: Notice) {
     for (const op of ops)
       if (op.type === "put" && op.store === "entries")
         ticks.set(entryKey(op.value.habitId, op.value.date), op.value);
+    for (const e of joined) ticks.set(entryKey(e.habitId, e.date), e);
     if (settings.badge) {
       const inUse = new Set(data.pages.filter((p) => !p.archivedAt).map((p) => p.id));
       const habits = data.habits.filter((h) => inUse.has(h.pageId));

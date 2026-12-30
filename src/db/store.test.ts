@@ -2,7 +2,8 @@ import "fake-indexeddb/auto";
 import { openDB } from "idb";
 import { describe, expect, it } from "vitest";
 import { newHabit, newPage, newSection } from "../domain/factory";
-import { openStore } from "./store";
+import type { Entry } from "../domain/types";
+import { type Op, openStore } from "./store";
 
 const NOW = "2026-12-07T06:00:00.000Z";
 
@@ -105,6 +106,43 @@ describe("IndexedDB store", () => {
     await a.apply([{ type: "meta", patch: { lastBackupAt: undefined } }]);
     await b.apply([{ type: "meta", patch: { backupNudgeDismissedAt: NOW } }]);
     expect((await a.load()).meta).toEqual({ persistAsked: true, backupNudgeDismissedAt: NOW });
+    a.close();
+    b.close();
+  });
+
+  it("adds up two ticks that did not know of each other", async () => {
+    const a = await openStore("test-same-moment");
+    const b = await openStore("test-same-moment");
+    const tick = (count: number, updatedAt: string): Entry => ({
+      habitId: "pill",
+      date: "2026-12-07",
+      count,
+      skipped: false,
+      doneAt: Array.from({ length: count }, () => updatedAt),
+      updatedAt,
+    });
+    const from = (seen: Entry | undefined, by: string): Op => ({
+      type: "put",
+      store: "entries",
+      value: tick((seen?.count ?? 0) + 1, by),
+      over: { seen, join: (theirs) => tick(theirs.count + 1, by) },
+    });
+    const count = async () => (await a.load()).entries.map((e) => e.count);
+
+    // Each counts on from what it knows: nothing to join.
+    expect(await a.apply([from(undefined, "1")])).toEqual([]);
+    expect(await b.apply([from(tick(1, "1"), "2")])).toEqual([]);
+    expect(await count()).toEqual([2]);
+    // Both saw two doses. Neither may be lost, in whatever order they are saved.
+    const results = await Promise.all([
+      a.apply([from(tick(2, "2"), "3a")]),
+      b.apply([from(tick(2, "2"), "3b")]),
+    ]);
+    expect(await count()).toEqual([4]);
+    expect(results.flat()).toEqual((await a.load()).entries);
+    // Three at once, too.
+    await Promise.all(["4a", "4b", "4c"].map((by) => a.apply([from(tick(4, "3b"), by)])));
+    expect(await count()).toEqual([7]);
     a.close();
     b.close();
   });

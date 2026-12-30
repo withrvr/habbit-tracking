@@ -37,6 +37,18 @@ describe("timing", () => {
     expect(at(wake, "06:31")).toBe("overdue");
   });
 
+  it("a dose after midnight is the last one of a day that ends later", () => {
+    const rules = { ...DEFAULT_SETTINGS, dayStartHour: 3 };
+    const pills = plan({ doses: 3, doseTimes: ["00:30", "08:00", "16:00"] });
+    const now = (minutes: number, count: number) => timing(pills, taken(count), 0, minutes, rules);
+    expect(now(8 * 60, 0)).toBe("due");
+    expect(now(16 * 60, 1)).toBe("due");
+    expect(now(24 * 60 + 30, 2)).toBe("due");
+    expect(timeLabel(pills, rules)).toBe("08:00, 16:00, 00:30");
+    // When the day ends at midnight it is the first one.
+    expect(at(pills, "00:30", taken(0))).toBe("due");
+  });
+
   it("each dose has its own time", () => {
     const metformin = plan({ doses: 2, doseTimes: ["08:00", "20:00"] });
     expect(at(metformin, "08:10")).toBe("due");

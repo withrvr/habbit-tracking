@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { chip, hold, openDemo, row, section } from "./helpers.ts";
+import { chip, hold, NOW, openDemo, row, section } from "./helpers.ts";
 
 const facts = (page: Page, name: string) => row(page, name).locator(".habit-facts");
 const tick = async (page: Page, name: string) => row(page, name).locator(".tick");
@@ -25,6 +25,23 @@ test("Metformin twice a day is half done after one tick", async ({ page }) => {
   await expect(metformin).toHaveAttribute("aria-pressed", "false");
   await page.getByRole("button", { name: "Undo" }).click();
   await expect(metformin).toHaveAttribute("aria-pressed", "true");
+});
+
+test("two tabs that tick at the same moment lose no dose", async ({ page, context }) => {
+  // This tab does not hear of the other one, as when it was asleep.
+  await page.addInitScript(() => {
+    BroadcastChannel.prototype.postMessage = () => {};
+  });
+  await openDemo(page);
+  const other = await context.newPage();
+  await other.clock.setFixedTime(NOW);
+  await other.goto("./");
+  for (const tab of [page, other]) await chip(tab, "Medicine").click();
+  await row(page, "Metformin").click();
+  await expect(await tick(page, "Metformin")).toHaveText("1/2");
+  await expect(facts(other, "Metformin")).toContainText("0 of 2 today");
+  await row(other, "Metformin").click();
+  await expect(row(other, "Metformin")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Gym 18:00–20:00 is due at 18:30 and overdue at 20:01, wherever you are", async ({ page }) => {

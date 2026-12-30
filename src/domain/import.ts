@@ -1,5 +1,6 @@
 import { APP_ID, type AppData, type FileContent, SCHEMA_VERSION } from "./backup";
 import { isISODate, isPeriodKey, type Scope } from "./dates";
+import { GENERAL_SECTION, newSection } from "./factory";
 import { archiveHabit } from "./plan";
 import { resolveRange } from "./ranges";
 import { SETTING_FIELDS } from "./settings";
@@ -411,6 +412,7 @@ export function readFile(json: string): ReadResult {
     (s) => pageIds.has(s.pageId),
     "section belongs to a page that is not in the file",
   );
+  sections.push(...missingSections(pages, sections));
   const pageOf = new Map(sections.map((s) => [s.id, s.pageId]));
   const habits = kept(
     records("habit", raw.habits, habit, byId),
@@ -439,6 +441,28 @@ export function readFile(json: string): ReadResult {
 const joined = <T extends { id: string }>(first: T[], second: T[] = []): T[] => {
   const ids = new Set(first.map((x) => x.id));
   return [...first, ...second.filter((x) => !ids.has(x.id))];
+};
+
+/**
+ * A page without any section has no place for a habit, so it gets one. Its id follows from the
+ * page: reading the same file twice adds nothing new.
+ */
+const missingSections = (pages: Page[], sections: Section[]): Section[] => {
+  const filled = new Set(sections.map((s) => s.pageId));
+  return pages
+    .filter((p) => !filled.has(p.id))
+    .map((p) =>
+      newSection(
+        {
+          id: `${p.id}.1`.slice(-100),
+          pageId: p.id,
+          name: GENERAL_SECTION,
+          emoji: "",
+          order: 0,
+        },
+        p.updatedAt,
+      ),
+    );
 };
 
 /** Settings from a file. Its parts, templates and comparisons join yours; they replace none. */
@@ -500,6 +524,13 @@ export function mergeData(
     notes: newer(mine.notes, theirs.notes, byId),
     todos: newer(mine.todos, theirs.todos, byId),
   };
+  // All sections of a page may have moved to another one.
+  changes.sections.push(
+    ...missingSections(
+      [...mine.pages.filter((p) => !changes.pages.some((c) => c.id === p.id)), ...changes.pages],
+      joined(changes.sections, mine.sections),
+    ),
+  );
   // A habit's page is its section's page, also when only one of the two moved. On an archived
   // page it is archived too, or it would count in the score without being on any screen.
   const pageOf = new Map([...mine.sections, ...changes.sections].map((s) => [s.id, s.pageId]));

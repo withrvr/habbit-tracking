@@ -160,13 +160,16 @@ export function onTime(
   let timed = 0;
   for (const habit of habits)
     for (const date of dates) {
+      if (!isActiveOn(habit, date)) continue;
       const plan = planOn(habit, date);
       getEntry(habit.id, date)?.doneAt.forEach((moment, i) => {
         const span = moment === null ? null : doseSpan(plan, i, rules);
         if (moment === null || !span) return;
-        const at = minutesFrom(date, moment);
         timed += 1;
-        if (at >= span.start && at <= span.end) good += 1;
+        // Only the time of the clock counts: the hour at which the day ends may have been
+        // another one then, and 00:30 belonged to the day before.
+        const after = (((minutesFrom(date, moment) - span.start) % DAY) + DAY) % DAY;
+        if (after <= span.end - span.start) good += 1;
       });
     }
   return { onTime: good, timed, percent: timed > 0 ? Math.round((good / timed) * 100) : null };

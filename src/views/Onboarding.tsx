@@ -1,14 +1,20 @@
 import { go } from "../app/router";
-import { today } from "../state/app";
+import type { Scope } from "../domain/dates";
+import { pages, today } from "../state/app";
 import { openSheet } from "../state/sheet";
 import { lazy } from "../ui/lazy";
+import { PeriodHeader } from "../ui/PeriodHeader";
 
 const TemplateList = lazy(() => import("./Templates"));
 
-/** First launch: no default habits. Add your own, or pick a template (PRODUCT §4). */
-export function Onboarding() {
+/**
+ * First launch: no default habits. Add your own, or pick a template (PRODUCT §4). Once every page
+ * is archived, it keeps the way back to their days.
+ */
+export function Onboarding(props: { period?: { scope: Scope; periodKey: string } }) {
   return (
     <div class="onboarding">
+      {props.period && pages.value.length > 0 && <PeriodHeader {...props.period} />}
       <div class="hero">
         <div class="logo" aria-hidden="true">
           ✓

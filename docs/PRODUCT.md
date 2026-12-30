@@ -68,6 +68,9 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
 Desktop (≥ 900 px): a left sidebar with the same items and the pages below them.
 
+Another screen opens at its top; Back returns to where one was. Messages show above the tab bar,
+and at the top of a sheet while one is open.
+
 ---
 
 ## 4. First launch: no default habits
@@ -77,8 +80,8 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
 │        Let's build your day      │
 │   [ + Add my first habit ]       │
 │   or start from a template:      │
-│   📄 Daily essentials (8)     ›   │
-│   🏋 Gym (6)                  ›   │
+│   📄 Daily essentials (6)     ›   │
+│   🏋 Gym (5)                  ›   │
 │   💊 Medicine (empty, add yours) ›│
 │   📚 Study & DSA (5)          ›   │
 │   ☀ Morning routine (6)      ›   │
@@ -121,12 +124,13 @@ Desktop (≥ 900 px): a left sidebar with the same items and the pages below the
 - **Today opens on the first page** (normally *Daily*). To change which page opens,
   drag another page to the top in Menu → Pages.
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
-  page order.
+  page order. On a past day it also has the pages archived since, even when no page is in use
+  any more.
 - Tap a row or its checkbox to tick or untick. For a habit with several doses
   (Metformin 2×), each tap adds a dose (`1/2`, then ✓). One tap more, or its menu, clears the
   day, with Undo.
 - Ticking today records the time (used for "on time" in Stats).
-- Swipe left or right to change the day. On other days a **Back to today** button shows
+- Swipe left or right anywhere but on the chips or a text field to change the day. On other days a **Back to today** button shows
   in the header, in a place kept free for it, so the page never moves.
 - A **Now** chip counts what is due on any page and jumps to the first one. It reads
   **Overdue** when only overdue habits are left.
@@ -213,7 +217,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
   view. Page chips filter it (the current page, or All). Section headers show as
-  full-width rows with their own Goal and Achieved.
+  full-width rows with their own Goal and Done.
 - Today's column: accent outline and the date in a filled circle.
 - Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
@@ -221,8 +225,9 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
   the day or edit the habit. With a keyboard, the arrow keys walk the cells.
 - A **skipped** day is neutral: left out of the score and of streaks. It can also be set from
   the habit's menu in Today.
-- On a phone the totals sit under the name, so the name keeps its room.
-- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
+- On a phone the totals sit under the name and in the section's header, so the name keeps its
+  room.
+- End columns on a wide screen: **Goal**, **Done** (green when met), **🔥 Streak**.
 - Under the grid: the score of each day in % and the period's notes. A chart of
   plan and done (§13.2) comes in between.
 
@@ -408,7 +413,7 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (system / light / dark), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
+| Appearance | Theme (light at first; or dark, or the one of the device), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
 | Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |

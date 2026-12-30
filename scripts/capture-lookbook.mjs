@@ -139,13 +139,16 @@ async function open(device, { empty = false, dark = false, settings = {}, scale 
     isMobile: device.touch,
     serviceWorkers: "block",
     reducedMotion: "reduce",
-    colorScheme: dark ? "dark" : "light",
   });
   const page = await context.newPage();
   await page.clock.install({ time: new Date(NOW) });
   await page.goto(base);
   await page.locator("main:not([aria-busy])").waitFor();
-  if (!empty) await page.evaluate(writeToIndexedDB, { ...demoData(NOW.slice(0, 10)), settings });
+  if (!empty)
+    await page.evaluate(writeToIndexedDB, {
+      ...demoData(NOW.slice(0, 10)),
+      settings: dark ? { theme: "dark", ...settings } : settings,
+    });
   return page;
 }
 
