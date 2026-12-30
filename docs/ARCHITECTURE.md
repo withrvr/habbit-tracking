@@ -235,7 +235,9 @@ force on its own dates.
 
 Hash routes: `#/today`, `#/day/:date`, `#/page/:pageId/day/:date`, `#/week/:week`,
 `#/month/:month`, `#/stats?range=…&show=p.ID,s.ID`, `#/stats/habit/:id`,
-`#/compare/:a/:b?show=…`, `#/notes`,
+`#/compare/:a/:b?show=…&same=1`, `#/notes`,
+`#/print/month/:month?page=ID&blank=1`, `#/print/week/:week`, `#/share/summary/:range`,
+`#/share/compare/:a/:b`, `#/share/streak/:id`,
 `#/settings`, `#/notifications`, `#/report/morning`, `#/report/eod`, `#/templates`.
 Screens other than Today, Menu and Templates, and all bottom sheets, are lazy chunks
 (`ui/lazy.tsx`). The service worker precaches them, so they open offline; the sheets are
@@ -243,6 +245,16 @@ fetched right after start. Which sheet is open is state (`state/sheet.ts`), not 
 changing route closes it.
 
 ---
+
+### Print and pictures (PRODUCT §18)
+
+`views/Print.tsx` lays the sheets out in millimetres; on screen they are zoomed to fit, and
+`@media print` hides everything else. An `@page` rule turns the paper. `fitPaper` in
+`domain/paper.ts` works out how high the rows are, so that a list of ordinary length stays on one
+sheet. `state/cards.ts` gathers
+the words and numbers of a picture from the same functions as Stats, `ui/drawCard.ts` only
+paints them on a canvas. Tests read the size and number of pages from a real PDF, and check
+that no text leaves the picture.
 
 ## 6. Service worker
 
@@ -311,6 +323,7 @@ habbit-tracking/
 │  │  ├─ stats.ts analysis.ts #   scores; plan line, projection, change, weekdays, on time
 │  │  ├─ ranges.ts            #   "week-1", "30d", "2026-W50" as dates
 │  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
+│  │  ├─ paper.ts             #   what a square of a printed sheet shows
 │  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
 │  │  ├─ backup.ts import.ts  #   the file format; reading, checking and merging files
 │  │  └─ settings.ts pageTemplate.ts   # every setting as data; a page as a template
@@ -319,7 +332,7 @@ habbit-tracking/
 │  │  │                       #   sortable.ts (hold, drag, drop), lazy.tsx
 │  │  └─ charts/              #   LineChart, Columns, Bars, Heatmap, and ChartCard with its table
 │  ├─ views/                  # Onboarding, Today, DayPage, Pages*, Grid*, Stats*, Compare*,
-│  │  │                       #   Notes*, Settings*, Templates, Print*, Report*
+│  │  │                       #   Notes*, Settings*, Templates, Print, Share, Report
 │  │  └─ sheets/*             # every bottom sheet
 │  ├─ sw.ts
 │  └─ styles/                 # tokens.css, base.css, looks.css, print.css
@@ -351,7 +364,7 @@ records, and one commit saves them.
 
 - `biome check`, `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
-- Budget (ADR-010): initial JS ≤ 40 KB gz, CSS ≤ 10 KB gz, each lazy route ≤ 25 KB gz,
+- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz, later CSS ≤ 5 KB gz, each lazy route ≤ 25 KB gz,
   service worker ≤ 15 KB gz.
 - Domain coverage ≥ 90%. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in

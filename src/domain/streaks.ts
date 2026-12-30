@@ -1,4 +1,4 @@
-import { addDays, periodDates, periodOf, type Scope, shiftPeriod } from "./dates";
+import { addDays, later, periodDates, periodOf, type Scope, shiftPeriod } from "./dates";
 import { doneOver, type GetEntry, isNeededOn, targetOver } from "./goals";
 import { dayValue, isPlannedOn, planOn } from "./plan";
 import { type ShareOn, scoreOf } from "./stats";
@@ -66,6 +66,17 @@ export function streakOf(habit: Habit, upTo: ISODate, today: ISODate, getEntry: 
     best: Math.max(0, ...runs.map((r) => r.length)),
     runs,
   };
+}
+
+/** The longest run within `from` and `to`: what came before `from` does not count. */
+export function bestIn(
+  habit: Habit,
+  from: ISODate,
+  to: ISODate,
+  today: ISODate,
+  getEntry: GetEntry,
+): Pick<Streak, "best" | "unit"> {
+  return streakOf({ ...habit, startDate: later(habit.startDate, from) }, to, today, getEntry);
 }
 
 function dayStep(habit: Habit, date: ISODate, today: ISODate, getEntry: GetEntry): Step {

@@ -1,12 +1,12 @@
 import "../styles/charts.css";
-import { compareHash, dayHash, go, habitHash, statsHash } from "../app/router";
+import { compareHash, dayHash, go, habitHash, statsHash, summaryHash } from "../app/router";
 import { type Change, change, inScope, type Pick } from "../domain/analysis";
-import { addDays, earlier, later } from "../domain/dates";
-import { datesIn, type RangeKey, resolveRange, shiftRange } from "../domain/ranges";
+import { addDays, later } from "../domain/dates";
+import { datesIn, type RangeKey, shiftRange } from "../domain/ranges";
 import type { Streak } from "../domain/streaks";
 import type { Habit, ISODate, Page } from "../domain/types";
 import { habits, pages, sectionsByPage, today } from "../state/app";
-import { figures } from "../state/figures";
+import { figures, pastDays } from "../state/figures";
 import { goodDays, score, streak } from "../state/scores";
 import { Bars } from "../ui/charts/Bars";
 import { ChartCard } from "../ui/charts/ChartCard";
@@ -19,17 +19,6 @@ import { RangeBar, rangeOr, ScopeButton } from "./stats/Filters";
 import { type Tile, Tiles } from "./stats/Tiles";
 import { type Column, STREAK_COLUMN, Tree } from "./stats/Tree";
 import { pct } from "./stats/words";
-
-/** The days of a range that have been, from the first day anything was tracked. */
-export function pastDays(key: RangeKey, list: readonly Habit[]): ISODate[] {
-  const range = resolveRange(key, today.value);
-  const first = list.map((h) => h.startDate).sort()[0];
-  if (!range || !first) return [];
-  return datesIn({
-    from: later(range.from, first),
-    to: earlier(range.to, today.value),
-  });
-}
 
 /** How the day goes over time (PRODUCT §13). */
 export default function Stats(props: { range: string; picks: Pick[] }) {
@@ -50,6 +39,9 @@ export default function Stats(props: { range: string; picks: Pick[] }) {
     <div class="stats-view">
       <header class="sub-head">
         <h1 class="page-heading">Stats</h1>
+        <a class="icon-btn" aria-label="Share a picture" href={summaryHash(key, picks)}>
+          <Icon name="share" />
+        </a>
         <a class="btn btn-small" href={compareHash("week", "week-1", picks)}>
           <Icon name="compare" size={16} /> Compare
         </a>

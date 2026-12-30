@@ -222,6 +222,10 @@ const SCREENS = [
   "notifications",
   "report/morning",
   "report/eod",
+  "print/month?page=all",
+  "print/week",
+  "share/summary/month",
+  "share/compare/week/week-1",
 ];
 
 /** Pixels that every screen sticks out of the window. */

@@ -1,0 +1,242 @@
+/* Sheets for paper (PRODUCT §18). Always light, sized in millimetres, the same on screen. */
+.print-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s3);
+}
+.print-options .range-bar {
+  box-shadow: none;
+  padding: 0;
+}
+.print-options .day-title {
+  margin: 0;
+}
+.print-options select {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.print-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+}
+.paper-preview {
+  overflow: hidden;
+}
+.papers {
+  display: grid;
+  gap: 8mm;
+}
+@media screen {
+  .papers {
+    width: var(--w);
+    zoom: var(--fit);
+  }
+}
+.paper {
+  padding: 5mm;
+  background: #fff;
+  color: #111;
+  font-size: 9pt;
+  line-height: 1.2;
+  print-color-adjust: exact;
+  box-shadow: var(--shadow);
+}
+.paper table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.paper th,
+.paper td {
+  height: var(--row);
+  padding: 0;
+  overflow: hidden;
+  border: 0.2mm solid #999;
+  text-align: center;
+  font-weight: 400;
+}
+.paper tr {
+  break-inside: avoid;
+}
+.paper .paper-head td,
+.paper .paper-notes td {
+  height: auto;
+  border: 0;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  text-align: start;
+}
+.paper-head div {
+  display: flex;
+  align-items: baseline;
+  gap: 5mm;
+  height: 9mm;
+}
+.paper h2,
+.paper h3,
+.paper-head p {
+  margin: 0;
+  font-size: 13pt;
+  white-space: nowrap;
+}
+.paper-head p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.paper-head strong {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.paper .paper-days th {
+  height: 8mm;
+  font-weight: 700;
+}
+.paper .paper-days small {
+  display: block;
+  font-size: 6.5pt;
+  font-weight: 400;
+}
+/* The first row is one wide cell, so the columns say their widths themselves. */
+.paper col.paper-name {
+  width: 48mm;
+}
+.paper.is-week col.paper-name {
+  width: 58mm;
+}
+.paper col.paper-time {
+  width: 24mm;
+}
+.paper col.paper-total {
+  width: 10mm;
+}
+.paper .paper-name {
+  padding: 0 1.5mm;
+  text-align: start;
+}
+.paper-label {
+  display: flex;
+  gap: 1mm;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.paper-label span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.paper .paper-time {
+  font-size: 7.5pt;
+}
+.paper td {
+  color: color-mix(in srgb, var(--hc, #111) 80%, black);
+  font-weight: 700;
+}
+.paper.is-month td {
+  font-size: 7.5pt;
+}
+.paper .paper-time,
+.paper .paper-total,
+.paper .paper-score td {
+  color: #111;
+  font-weight: 400;
+}
+.paper .is-off,
+.paper .is-weekend,
+.paper .paper-section th {
+  background: #ececec;
+}
+/* A name of a section never stays behind at the bottom of a sheet. */
+.paper .paper-section {
+  break-after: avoid;
+}
+.paper .paper-section th {
+  padding: 0 1.5mm;
+  text-align: start;
+  font-weight: 700;
+}
+.paper .is-met {
+  color: #047857;
+  font-weight: 700;
+}
+.paper .paper-line > * {
+  height: 24mm;
+}
+.paper .paper-line th {
+  text-align: end;
+}
+.paper .paper-line span {
+  display: grid;
+  height: 8mm;
+  align-content: center;
+  font-size: 7pt;
+}
+.paper .paper-line span:first-child {
+  padding-top: 0.5mm;
+  align-content: start;
+}
+.paper .paper-line span:last-child {
+  align-content: end;
+}
+.paper svg {
+  display: block;
+  width: 100%;
+  height: 24mm;
+}
+.paper svg * {
+  fill: none;
+  stroke: #4f46e5;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.paper svg .rule {
+  stroke: #ccc;
+  stroke-width: 0.6;
+}
+.paper .paper-notes td {
+  padding-top: 3mm;
+}
+.paper-notes h3 {
+  font-size: 10pt;
+}
+.paper-notes p {
+  margin: 1.5mm 0 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.paper-notes hr {
+  height: 7mm;
+  margin: 0;
+  border: 0;
+  border-bottom: 0.2mm solid #999;
+}
+
+@media print {
+  /* Also with the dark theme and "background graphics" switched on. */
+  :root {
+    background: #fff;
+    color-scheme: light;
+  }
+  body,
+  .main {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+  }
+  body:has(.papers) :is(.tabbar, .sub-head, .print-options, .toasts) {
+    display: none;
+  }
+  .paper-preview {
+    overflow: visible;
+  }
+  .papers {
+    display: block;
+  }
+  .paper {
+    padding: 0;
+    box-shadow: none;
+  }
+  .paper + .paper {
+    break-before: page;
+  }
+}

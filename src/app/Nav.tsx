@@ -20,6 +20,8 @@ const TABS: { label: string; icon: IconName; href: string; routes: Route["name"]
       "backup",
       "notifications",
       "report",
+      "print",
+      "share",
     ],
   },
 ];

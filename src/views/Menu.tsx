@@ -71,6 +71,16 @@ export function Menu() {
           <span>End-of-day report</span>
           <Icon name="right" size={18} />
         </button>
+        <button type="button" class="action" onClick={() => go("#/print/month")}>
+          <Icon name="print" size={20} />
+          <span>Print a sheet</span>
+          <Icon name="right" size={18} />
+        </button>
+        <button type="button" class="action" onClick={() => go("#/share/summary/month")}>
+          <Icon name="share" size={20} />
+          <span>Share a picture</span>
+          <Icon name="right" size={18} />
+        </button>
       </nav>
 
       <section class="card menu-card">

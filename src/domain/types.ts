@@ -194,6 +194,8 @@ export interface HabitDefaults {
 
 /** Two ranges (domain/ranges.ts) and the filter they are compared with. */
 export interface SavedCompare {
+  /** Only as many days of the longer side as the running one has had. */
+  sameDays?: boolean;
   id: string;
   name: string;
   a: string;

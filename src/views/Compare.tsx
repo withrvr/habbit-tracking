@@ -1,14 +1,13 @@
 import "../styles/charts.css";
-import { useState } from "preact/hooks";
 import { back, compareHash, go, periodHash, statsHash } from "../app/router";
 import { type Change, change, inScope, type Pick } from "../domain/analysis";
 import { formatLong, periodOf } from "../domain/dates";
-import { datesIn, type RangeKey, resolveRange } from "../domain/ranges";
+import { type RangeKey, resolveRange } from "../domain/ranges";
 import type { Streak } from "../domain/streaks";
 import type { Habit, ISODate } from "../domain/types";
 import { deleteCompare, saveCompare } from "../state/actions";
 import { habits, pages, selectedPageId, settings, today } from "../state/app";
-import { figures } from "../state/figures";
+import { figures, sidesOf } from "../state/figures";
 import { score, streak } from "../state/scores";
 import { Bars } from "../ui/charts/Bars";
 import { ChartCard, type LegendItem } from "../ui/charts/ChartCard";
@@ -32,28 +31,23 @@ const PRESETS: [string, RangeKey, RangeKey][] = [
 const round = (n: number) => Math.round(n * 10) / 10;
 
 /** Two stretches of time side by side (PRODUCT §13.5). */
-export default function Compare(props: { a: string; b: string; picks: Pick[] }) {
-  const { picks } = props;
+export default function Compare(props: { a: string; b: string; picks: Pick[]; sameDays: boolean }) {
+  const { picks, sameDays } = props;
   const a = rangeOr(props.a, "week");
   const b = rangeOr(props.b, "week-1");
-  const [sameDays, setSameDays] = useState(false);
   if (habits.value.length === 0) return <Onboarding />;
-  const now = today.value;
-  const show = (x: RangeKey, y: RangeKey, p = picks) => go(compareHash(x, y, p), true);
+  const show = (x: RangeKey, y: RangeKey, p = picks) => go(compareHash(x, y, p, sameDays), true);
   const list = inScope(habits.value, picks);
 
-  const past = (r: typeof a) => datesIn(r.range).filter((d) => d <= now);
-  let [mine, theirs] = [past(a), past(b)];
-  // While one side is still running, its first days can be set against the other's.
-  const running = [a, b].some((r) => r.range.to > now && r.range.from <= now);
-  if (running && sameDays) {
-    const n = Math.min(mine.length, theirs.length);
-    [mine, theirs] = [mine.slice(0, n), theirs.slice(0, n)];
-  }
-  const names: [string, string] = [a.range.name, b.range.name];
-  if (names[0] === names[1]) names[1] = `${names[1]} (again)`;
+  const sides = sidesOf(a.key, b.key, sameDays);
+  if (!sides) return null;
+  const { mine, theirs, names, running } = sides;
   const saved = settings.value.compares.find(
-    (c) => c.a === a.key && c.b === b.key && c.picks.join() === picks.join(),
+    (c) =>
+      c.a === a.key &&
+      c.b === b.key &&
+      c.picks.join() === picks.join() &&
+      !!c.sameDays === sameDays,
   );
   const title = `${a.range.name} vs ${b.range.name}${picks.length > 0 ? `, ${picksLabel(picks)}` : ""}`;
 
@@ -69,6 +63,13 @@ export default function Compare(props: { a: string; b: string; picks: Pick[] }) 
           <Icon name="back" />
         </button>
         <h1 class="page-heading">Compare</h1>
+        <a
+          class="icon-btn"
+          aria-label="Share a picture"
+          href={`#/share${compareHash(a.key, b.key, picks, sameDays).slice(1)}`}
+        >
+          <Icon name="share" />
+        </a>
         <button
           type="button"
           class={`icon-btn fav ${saved ? "is-on" : ""}`}
@@ -77,7 +78,13 @@ export default function Compare(props: { a: string; b: string; picks: Pick[] }) 
           onClick={() =>
             void (saved
               ? deleteCompare(saved)
-              : saveCompare({ name: title, a: a.key, b: b.key, picks }))
+              : saveCompare({
+                  name: title,
+                  a: a.key,
+                  b: b.key,
+                  picks,
+                  ...(sameDays && { sameDays }),
+                }))
           }
         >
           <Icon name="star" />
@@ -89,7 +96,7 @@ export default function Compare(props: { a: string; b: string; picks: Pick[] }) 
             key={c.id}
             class={`chip chip-small ${c === saved ? "is-on" : ""}`}
             aria-current={c === saved ? "true" : undefined}
-            href={compareHash(c.a, c.b, c.picks)}
+            href={compareHash(c.a, c.b, c.picks, c.sameDays)}
           >
             ★ {c.name}
           </a>
@@ -130,7 +137,7 @@ export default function Compare(props: { a: string; b: string; picks: Pick[] }) 
               role="switch"
               aria-checked={sameDays}
               checked={sameDays}
-              onChange={() => setSameDays(!sameDays)}
+              onChange={() => go(compareHash(a.key, b.key, picks, !sameDays), true)}
             />
             Same number of days
           </label>

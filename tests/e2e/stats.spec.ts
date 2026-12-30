@@ -1,41 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { hold, openDemo, row, section, TODAY } from "./helpers.ts";
-
-/**
- * Two weeks worked out by hand (the same as src/domain/analysis.test.ts), from Monday
- * 30 November to today, Wednesday 9 December.
- *
- * walk, every day, 1 point:       x x x x . . x | x x .
- * gym, 3 a week, 2 points:        x . x . . . . | x . .
- * pills, twice a day, 1 point:    2 2 2 2 2 2 2 | 2 1 0
- *
- * Last week 16 of 20 points: 80%. This week 5.5 of 8: 69%.
- */
-const MARKS = { walk: "xxxx..xxx.", strength: "x.x....x..", metformin: "2222222210" };
-
-const openWeeks = (page: Page) =>
-  openDemo(page, (data) => {
-    data.habits = data.habits.filter((h) => h.id in MARKS);
-    for (const h of data.habits)
-      h.plan = [
-        {
-          from: h.startDate,
-          days: [0, 1, 2, 3, 4, 5, 6],
-          time: { kind: "anytime" },
-          doses: h.id === "metformin" ? 2 : 1,
-          goal: h.id === "strength" ? { period: "week", target: 3 } : { period: "day", target: 1 },
-          points: h.id === "strength" ? 2 : 1,
-        },
-      ];
-    data.entries = Object.entries(MARKS).flatMap(([habitId, marks]) =>
-      [...marks].flatMap((m, i) => {
-        const count = m === "x" ? 1 : Number(m) || 0;
-        const date = new Date(Date.UTC(2026, 10, 30 + i)).toISOString().slice(0, 10);
-        const doneAt = Array.from({ length: count }, () => null);
-        return count ? [{ habitId, date, count, skipped: false, doneAt, updatedAt: "" }] : [];
-      }),
-    );
-  });
+import { hold, openDemo, openWeeks, row, section, TODAY } from "./helpers.ts";
 
 const card = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
 const line = (page: Page, table: string, name: string | RegExp) =>

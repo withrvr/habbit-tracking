@@ -1481,10 +1481,15 @@ button.cell-box::after {
   text-decoration: none;
 }
 
+.grid-tools {
+  display: flex;
+  justify-content: center;
+  gap: var(--s1);
+  margin-bottom: var(--s3);
+}
 .scope-switch.segmented {
   display: flex;
-  max-width: 300px;
-  margin: 0 auto var(--s3);
+  flex: 0 1 300px;
 }
 
 .segmented a,

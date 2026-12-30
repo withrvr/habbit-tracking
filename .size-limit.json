@@ -1,5 +1,11 @@
 [
   { "name": "Initial JS", "path": "dist/assets/index-*.js", "limit": "40 KB", "gzip": true },
-  { "name": "CSS", "path": "dist/assets/*.css", "limit": "10 KB", "gzip": true },
+  { "name": "CSS at start", "path": "dist/assets/index-*.css", "limit": "10 KB", "gzip": true },
+  {
+    "name": "CSS of screens opened later",
+    "path": ["dist/assets/*.css", "!dist/assets/index-*.css"],
+    "limit": "5 KB",
+    "gzip": true
+  },
   { "name": "Service worker", "path": "dist/sw.js", "limit": "15 KB", "gzip": true }
 ]

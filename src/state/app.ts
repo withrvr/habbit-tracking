@@ -96,12 +96,10 @@ export const currentPageId = computed(() => {
 });
 
 /** The pages to show from `from` on. An archived page still shows on the days it was in use. */
-export const pagesFrom = (from: ISODate) => {
-  const id = currentPageId.value;
-  return pages.value
+export const pagesFrom = (from: ISODate, id = currentPageId.value) =>
+  pages.value
     .filter((p) => (id === "all" ? !p.archivedAt || from < p.archivedAt : p.id === id))
     .sort(byOrder);
-};
 
 /** Where a new habit goes unless told otherwise: the page being shown, or the first one. */
 export const defaultSectionId = (end: "first" | "last" = "first"): string | null => {

@@ -90,6 +90,8 @@ const SCENES = [
   ["Menu", "#/menu"],
   ["Settings", "#/settings"],
   ["Backup and data", "#/backup"],
+  ["Print a sheet", "#/print/month?page=daily"],
+  ["Share a picture", "#/share/summary/month"],
   ["Notifications", "#/notifications"],
   ["Morning brief", "#/report/morning"],
   ["End-of-day report", "#/report/eod"],

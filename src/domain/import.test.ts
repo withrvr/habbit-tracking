@@ -277,7 +277,7 @@ it("merging: habits that come to an archived page are archived with it", () => {
 });
 
 it("kept comparisons are read, checked and merged", () => {
-  const one = { id: "c1", name: "Weeks", a: "week", b: "week-1", picks: ["p.x"] };
+  const one = { id: "c1", name: "Weeks", a: "week", b: "week-1", picks: ["p.x"], sameDays: true };
   const bad = [
     { ...one, id: "c2", a: "9999d-999" },
     { ...one, id: "c3", b: "soon" },

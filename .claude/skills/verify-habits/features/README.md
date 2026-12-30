@@ -36,3 +36,5 @@ One row per feature a user can reach. "Proof" is the state to see after a reload
 | Reminders | Habit form → Reminder; Menu → Notifications; `#/notifications` | `reminders.spec.ts` | A notification at the minute; Done in it is a tick after a reload |
 | Morning brief and end-of-day report | Menu; `#/report/morning`, `#/report/eod` | `reminders.spec.ts` | The same numbers as Today |
 | Missed while closed | Today, after opening the app late | `reminders.spec.ts` | "While the app was closed" with a Done button |
+| Print a sheet | Menu, the printer on the Grid, a page's menu; `#/print/month`, `#/print/week` | `print.spec.ts` | A PDF of one A4 page for each sheet |
+| Share a picture | Menu, Grid, Stats, Compare, a habit's page; `#/share/summary/month` | `share.spec.ts` | A PNG of 1080×1920 with the numbers of Stats |

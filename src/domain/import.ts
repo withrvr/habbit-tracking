@@ -272,7 +272,14 @@ function compare(v: unknown): SavedCompare | null {
   // Any day will do: it only has to be a range at all.
   if (!resolveRange(a, "2026-01-01") || !resolveRange(b, "2026-01-01")) return null;
   const picks = list(v.picks).filter((p) => typeof p === "string");
-  return { id: id(v.id), name: text(v.name), a, b, picks };
+  return {
+    id: id(v.id),
+    name: text(v.name),
+    a,
+    b,
+    picks,
+    ...(v.sameDays === true && { sameDays: true }),
+  };
 }
 
 const present = <T>(items: (T | null)[]): T[] => items.filter((x) => x !== null);

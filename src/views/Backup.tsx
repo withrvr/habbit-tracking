@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import {
   autoBackup,
-  canShareFiles,
+  canShareBackup,
   chooseBackupFolder,
   downloadBackup,
   downloadContent,
@@ -54,7 +54,7 @@ export default function Backup() {
           <button type="button" class="btn" onClick={() => void downloadBackup()} disabled={empty}>
             <Icon name="download" size={18} /> Download backup
           </button>
-          {canShareFiles() && (
+          {canShareBackup() && (
             <button type="button" class="btn" onClick={() => void shareBackup()} disabled={empty}>
               <Icon name="share" size={18} /> Share…
             </button>

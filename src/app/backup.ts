@@ -8,6 +8,7 @@ import {
 } from "../domain/backup";
 import { allData, installId, meta, ready, settings, today, updateMeta } from "../state/app";
 import { showToast } from "../ui/toast";
+import { canShare, download, share } from "./files";
 
 const everything = () => ({ kind: "full" as const, settings: settings.value, ...allData() });
 
@@ -25,24 +26,13 @@ const jsonFile = (json: string, name: string) =>
   new File([json], name, { type: "application/json" });
 const backupFile = () => jsonFile(backupJson(), backupFileName(today.value));
 
-function download(file: File): void {
-  const url = URL.createObjectURL(file);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = file.name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
-
 /** Saves settings or a template in the same format as a backup. */
 export function downloadContent(content: FileContent, name: string): void {
   download(jsonFile(jsonOf(content), name));
   showToast({ text: `Saved ${name}.` });
 }
 
-export const canShareFiles = () =>
-  typeof navigator.canShare === "function" &&
-  navigator.canShare({ files: [new File(["{}"], "x.json", { type: "application/json" })] });
+export const canShareBackup = () => canShare("x.json", "application/json");
 
 export async function downloadBackup(): Promise<void> {
   const file = backupFile();
@@ -52,18 +42,8 @@ export async function downloadBackup(): Promise<void> {
 }
 
 export async function shareBackup(): Promise<void> {
-  const file = backupFile();
-  try {
-    await navigator.share({ files: [file], title: "Habit Tracker backup" });
+  if (await share(backupFile(), "Habit Tracker backup"))
     await updateMeta({ lastBackupAt: new Date().toISOString() });
-  } catch (err) {
-    if ((err as Error).name !== "AbortError") {
-      showToast({
-        kind: "error",
-        text: "Sharing did not work here. Use “Download backup” instead.",
-      });
-    }
-  }
 }
 
 // ---- automatic backup to a folder (ADR-011) ------------------------------------------------
