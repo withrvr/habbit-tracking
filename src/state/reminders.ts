@@ -262,6 +262,10 @@ export function startReminders() {
     void [today.value, minutes.value];
     if (ready.value) untracked(look);
   });
+  // Back on screen: no more waiting for the others.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") look();
+  });
   effect(() => {
     void [ticksBy.value, habits.value];
     untracked(() => void tidy());

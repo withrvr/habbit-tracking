@@ -389,6 +389,12 @@ test("the icon shows how many habits are left", async ({ page }) => {
   await expect.poll(badge).toBe(before - 1);
 });
 
+const look = (page: Page, state: "hidden" | "visible") =>
+  page.evaluate((state) => {
+    Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, state);
+
 test.describe("without permission", () => {
   test.use({ permissions: [] });
 
@@ -402,18 +408,23 @@ test.describe("without permission", () => {
 
   test("a reminder that nobody could see is listed in Today", async ({ page }) => {
     await openReady(page);
-    const look = (state: "hidden" | "visible") =>
-      page.evaluate((state) => {
-        Object.defineProperty(document, "visibilityState", { value: state, configurable: true });
-        document.dispatchEvent(new Event("visibilitychange"));
-      }, state);
-    await look("hidden");
+    await look(page, "hidden");
     // A tab in the background lets the others look at the clock first.
     await page.clock.runFor("02:30");
-    await look("visible");
+    await look(page, "visible");
     await expect(page.getByRole("region", { name: "While the app was closed" })).toContainText(
       "Vitamins",
     );
+  });
+
+  test("coming back to the tab shows a reminder at once", async ({ page }) => {
+    await openReady(page);
+    await look(page, "hidden");
+    // It knows of the new minute, and still waits for a tab on screen.
+    await page.clock.runFor("02:02");
+    await look(page, "visible");
+    await page.clock.runFor(500);
+    await expect(page.locator(".toast")).toContainText("Vitamins");
   });
 
   test("only a reminder asks for permission", async ({ page }) => {
