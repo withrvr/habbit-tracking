@@ -112,6 +112,7 @@ function Next() {
   const next = [-1, 0, 1]
     .map((n) => addDays(today.value, n))
     .flatMap((d) => noticesOn(d, all))
+    .sort((a, b) => moment(a.date, a.at) - moment(b.date, b.at))
     .find((n) => moment(n.date, n.at) > now && wanted(n));
   if (!next) return null;
   // By the calendar on the wall, whatever hour the day starts at.

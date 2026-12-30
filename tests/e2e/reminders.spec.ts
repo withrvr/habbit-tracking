@@ -25,14 +25,16 @@ const withReminder = (data: DemoData) => remind(data, "vitamins", "18:32");
 async function openReady(page: Page, change = withReminder) {
   await openDemo(page, change);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await expect
-    .poll(() =>
-      page.evaluate(async () => {
-        const { held = [] } = await navigator.locks.query();
-        return held.some((l) => l.name === "habit-tracker-reminders");
-      }),
-    )
-    .toBe(true);
+  // Written at the first look at the clock, so not from before the last reload.
+  const seen = (value?: null) =>
+    page.evaluate((value) => {
+      if (value === null) localStorage.removeItem("habit-tracker.seen");
+      return localStorage.getItem("habit-tracker.seen");
+    }, value);
+  await seen(null);
+  await page.reload();
+  await expect.poll(() => seen()).not.toBeNull();
+  await page.locator(".habit-row").first().waitFor();
 }
 
 const shown = (page: Page) =>
@@ -288,31 +290,14 @@ test("one tab reminds, however many are open", async ({ page, context }) => {
   await expect.poll(async () => (await shown(page)).length).toBe(1);
 });
 
-test("the tab that is looked at takes over from one that is stuck", async ({ page, context }) => {
+test("a tab that is stuck does not stop the others", async ({ page, context }) => {
   await openReady(page);
   const other = await context.newPage();
   await openAt(other);
-  await expect
-    .poll(async () => {
-      const ids = await Promise.all(
-        [page, other].map((p) =>
-          p.evaluate(async () => {
-            const { held = [] } = await navigator.locks.query();
-            return held.find((l) => l.name === "habit-tracker-reminders")?.clientId;
-          }),
-        ),
-      );
-      return ids[0] === ids[1] && !!ids[0];
-    })
-    .toBe(true);
-  // The first one hears nothing any more, as if it was frozen: its clock stands still.
+  // As if it was frozen in the background: its clock stands still.
+  await page.clock.pauseAt(at("18:31:00"));
   await other.clock.runFor("02:10");
   await expect.poll(async () => (await shown(other)).length).toBe(1);
-  // And it takes its turn again when the other one is closed.
-  await press(other, "done");
-  await other.close();
-  await page.clock.runFor("02:00");
-  await expect(row(page, "Vitamins")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("quiet hours, silent pages and the switch keep it quiet", async ({ page }) => {

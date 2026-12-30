@@ -267,9 +267,10 @@ brief and the report. While the app is open (a tab or the installed app's window
 minimised), `state/reminders.ts` looks at the clock every minute and shows what came due since
 the last look through `registration.showNotification`.
 
-- **Only one tab reminds**: the one that holds the Web Lock `habit-tracker-reminders`. The tab
-  that is looked at takes it, because one in the background may be frozen; when that tab closes,
-  the next one takes over.
+- **Each reminder comes once, however many tabs are open**: every tab looks at the clock, one
+  after the other through the Web Lock `habit-tracker-reminders`, and the first one writes down
+  that it did. No tab keeps the lock, because one in the background may be frozen. The tab on
+  screen goes first.
 - **Nothing twice, nothing lost**: the minute of the last look is in `localStorage`, because it
   has to be written as the app closes. What is more than 10 minutes late was missed while closed
   or asleep; it goes to `meta.missed`, the card in Today, instead of being shown one by one.

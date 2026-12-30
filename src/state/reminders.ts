@@ -30,7 +30,7 @@ import { wordsOf } from "./reports";
 
 /**
  * Shows each reminder when its time comes, while the app is open somewhere (ADR-006). Loaded
- * after the first screen. Only one tab does it at a time.
+ * after the first screen. However many tabs are open, each comes once.
  */
 
 /** A reminder this many minutes late came while the app was closed or the device slept. */
@@ -228,51 +228,18 @@ function badge() {
   void (left > 0 ? navigator.setAppBadge?.(left) : navigator.clearAppBadge?.())?.catch(() => {});
 }
 
-/** Look at the clock until the function it gives back is called. */
-function run(): () => void {
-  const stops = [
-    effect(() => {
-      void [today.value, minutes.value];
-      if (ready.value) untracked(check);
-    }),
-    effect(() => {
-      void [ticksBy.value, habits.value];
-      untracked(() => void tidy());
-    }),
-    effect(badge),
-  ];
-  return () => {
-    for (const stop of stops) stop();
-  };
-}
-
 /**
- * One tab reminds: the one looked at last. It takes the lock from the tab that has it, which may
- * be frozen in the background and then would never let go.
+ * Every open tab looks at the clock, one after the other. Whoever is first writes down that it
+ * did, and the rest find nothing new. No tab keeps the lock, since one in the background may be
+ * frozen. One that is on screen goes first: it can also show a reminder inside the app.
  */
-function takeTurns() {
-  if (!navigator.locks) return void run();
-  let mine = false;
-  const hold = async (steal: boolean) => {
-    let stop = () => {};
-    try {
-      await navigator.locks.request("habit-tracker-reminders", { steal }, () => {
-        mine = true;
-        stop = run();
-        return new Promise(() => {});
-      });
-    } catch {
-      // Taken by another tab. Wait in line, for when that one is closed.
-      mine = false;
-      stop();
-      void hold(false);
-    }
-  };
-  const visible = () => document.visibilityState === "visible";
-  document.addEventListener("visibilitychange", () => {
-    if (visible() && !mine) void hold(true);
-  });
-  void hold(visible());
+function look() {
+  const ask = () =>
+    navigator.locks
+      ? void navigator.locks.request("habit-tracker-reminders", check).catch(console.error)
+      : check();
+  if (document.visibilityState === "visible") ask();
+  else setTimeout(ask, 2000);
 }
 
 /** A reminder names its day. If that is today, the screen moves on with the calendar. */
@@ -290,5 +257,13 @@ export function startReminders() {
     plainToday();
   });
   plainToday();
-  takeTurns();
+  effect(() => {
+    void [today.value, minutes.value];
+    if (ready.value) untracked(look);
+  });
+  effect(() => {
+    void [ticksBy.value, habits.value];
+    untracked(() => void tidy());
+  });
+  effect(badge);
 }
