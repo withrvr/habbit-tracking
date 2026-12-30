@@ -413,7 +413,7 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (system / light / dark), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
+| Appearance | Theme (light at first; or dark, or the one of the device), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
 | Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |

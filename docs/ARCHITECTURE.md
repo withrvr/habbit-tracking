@@ -360,7 +360,7 @@ records, and one commit saves them.
   themes. Page colours tint the page chip and its section headers.
 - "Due now" = accent bar; "overdue" = small red dot; charts have colours of
   their own (tokens `--chart-*`), whatever the accent. Every state also has a text label for screen readers.
-- Dark mode follows the system unless set; `color-scheme` and `theme-color` follow.
+- Light unless Dark or System (the one of the device) is chosen; `color-scheme` and `theme-color` follow.
 - Touch targets ≥ 44 px (`--tap`; seven days across are as wide as the screen allows); rows 56 px (48 px compact).
 - System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans
   Devanagari", sans-serif` + system emoji).

@@ -41,7 +41,6 @@ try {
     ...device,
     serviceWorkers: "block",
     reducedMotion: "reduce",
-    colorScheme: values.theme === "dark" ? "dark" : "light",
   });
   const page = await context.newPage();
   page.on("console", (m) => {
@@ -58,7 +57,7 @@ try {
   await page.locator("main:not([aria-busy])").waitFor();
   if (!values.empty) {
     const data = demoData(values.now.slice(0, 10));
-    Object.assign(data.settings, JSON.parse(values.settings));
+    Object.assign(data.settings, { theme: values.theme }, JSON.parse(values.settings));
     await page.evaluate(writeToIndexedDB, data);
     await page.reload();
     await page.locator("main:not([aria-busy])").waitFor();

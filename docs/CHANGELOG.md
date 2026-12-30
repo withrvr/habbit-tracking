@@ -7,7 +7,13 @@ builds.
 
 ## 0.10.0 - Unreleased
 
-What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 brought up.
+What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 brought up, and a light start.
+
+### Changed
+
+- The app opens in the **light theme**, whatever the device uses. The moon at the top switches to
+  dark, and Settings → Appearance → Theme → System follows the device as before. A theme that was
+  chosen stays.
 
 ### Fixed
 

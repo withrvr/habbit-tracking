@@ -129,8 +129,13 @@ test("Windows high contrast shows ticks, switches and what is chosen", async ({ 
   await page.goto("./#/settings");
   expect(await look(".segmented .is-on")).not.toEqual(await look(".segmented :not(.is-on)"));
   // A white knob on white is no knob.
-  for (const scheme of ["dark", "light"] as const) {
+  for (const [scheme, theme] of [
+    ["dark", "dark"],
+    ["dark", "light"],
+    ["light", "light"],
+  ] as const) {
     await page.emulateMedia({ forcedColors: "active", colorScheme: scheme });
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
     for (const s of ["checked", "not(:checked)"]) {
       const { fill } = await look(`[role=switch]:${s}`);
       const [area, knob] = fill.match(/rgba?\([^)]*\)/g) ?? [];

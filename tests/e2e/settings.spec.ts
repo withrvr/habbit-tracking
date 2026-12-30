@@ -57,6 +57,20 @@ test("export, erase, import gives identical data", async ({ page }) => {
   expect(contents((await download(page)).data)).toEqual(contents(before.data));
 });
 
+test("the app starts light on a dark device, and System follows the device", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await openAt(page);
+  const html = page.locator("html");
+  await expect(html).toHaveAttribute("data-theme", "light");
+  await page.goto("./#/settings");
+  await page.getByRole("button", { name: "System", exact: true }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(html).toHaveAttribute("data-theme", "light");
+});
+
 test("replacing saves what was there first, and can be undone", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/backup");
