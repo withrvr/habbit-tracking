@@ -352,7 +352,6 @@
 /* ---- the year ---- */
 .heatmap {
   overflow-x: auto;
-  overscroll-behavior-x: contain;
 }
 .heat-days {
   width: max-content;

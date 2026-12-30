@@ -173,7 +173,8 @@ test("a swipe over the summary changes the day, over the chips it does not", asy
     }
     await finger.up();
   };
-  await swipe(page.getByRole("navigation", { name: "Pages" }));
+  // Pushing the chips past their start must not make the browser go back either.
+  for (let i = 0; i < 5; i++) await swipe(page.getByRole("navigation", { name: "Pages" }));
   await expect(title).toContainText("9 Dec");
   await swipe(page.getByRole("region", { name: "Progress" }));
   await expect(title).toContainText("8 Dec");

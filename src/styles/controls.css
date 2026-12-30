@@ -142,7 +142,6 @@
 
 .chips {
   overflow-x: auto;
-  overscroll-behavior-x: contain;
   padding: 3px var(--gutter);
   scrollbar-width: none;
 }

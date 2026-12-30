@@ -10,5 +10,15 @@ export function media(query: string): ReadonlySignal<boolean> {
   return on;
 }
 
+/**
+ * Marks what has been scrolled sideways. At its start, base.css lets a finger push a row one way
+ * only: pushed past the start, Chromium now and then goes back a page, `overscroll-behavior` or not.
+ */
+export function watchSideways(): void {
+  const mark = ({ target }: Event) =>
+    target instanceof HTMLElement && target.toggleAttribute("data-moved", target.scrollLeft > 0);
+  document.addEventListener("scroll", mark, { capture: true, passive: true });
+}
+
 /** Room for the panel at the left. The same width as in styles/layout.css. */
 export const wide = media("(min-width: 960px)");

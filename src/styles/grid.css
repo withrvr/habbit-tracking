@@ -163,7 +163,6 @@
   /* Holds the hidden labels inside, or they would widen the page. */
   position: relative;
   overflow-x: auto;
-  overscroll-behavior-x: contain;
 }
 
 .grid {

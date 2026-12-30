@@ -14,6 +14,15 @@ html {
   overscroll-behavior-x: none;
 }
 
+/* Rows that scroll sideways. At its start a row can only be pushed onwards (app/screen.ts). */
+:is(.chips, .heatmap, .grid-scroll, .table-scroll) {
+  overscroll-behavior-x: contain;
+}
+
+:is(.chips, .heatmap, .grid-scroll, .table-scroll):not([data-moved]) {
+  touch-action: pan-y pan-right pinch-zoom;
+}
+
 body {
   margin: 0;
   font-family: var(--font);
