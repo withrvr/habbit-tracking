@@ -80,8 +80,8 @@ and at the top of a sheet while one is open.
 │        Let's build your day      │
 │   [ + Add my first habit ]       │
 │   or start from a template:      │
-│   📄 Daily essentials (8)     ›   │
-│   🏋 Gym (6)                  ›   │
+│   📄 Daily essentials (6)     ›   │
+│   🏋 Gym (5)                  ›   │
 │   💊 Medicine (empty, add yours) ›│
 │   📚 Study & DSA (5)          ›   │
 │   ☀ Morning routine (6)      ›   │

@@ -201,6 +201,9 @@ and long-name checks, performance pass, Lighthouse targets, README screenshots.
 
 ## 0.10.0: What daily use of 0.9.0 brings up
 
+It starts with a last look at every pull request, issue and review of 0.1.0 to 0.9.0: what was
+still open there, and what two new reviews of the whole app found, is fixed (see the changelog).
+
 The owner uses 0.9.0 every day on Android and Windows. Every problem, change or wish found
 there becomes an issue, and those issues are the scope of this version. More versions follow
 in the same way (0.11.0, 0.12.0, …) for as long as they are needed.
