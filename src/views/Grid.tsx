@@ -258,6 +258,7 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
   const { section, showHeader, dates, labels, names, cells } = props;
   const list = (habitsBySection.value.get(section.id) ?? []).filter(inPeriod(dates));
   const collapsed = showHeader && section.collapsed;
+  const sum = sumOver(list, dates);
   const item = { kind: "section", id: section.id, fixed: !props.open } as const;
   return (
     <tbody data-sort-section={props.open ? section.id : undefined} data-sort-page={section.pageId}>
@@ -280,11 +281,14 @@ function SectionRows(props: GridParts & { section: Section; showHeader: boolean;
                 <span class="section-name">
                   {section.emoji} {section.name}
                 </span>
+                <span class="grid-sub score">
+                  {sum.achieved}/{sum.goal}
+                </span>
                 <Icon name="chevron" size={16} />
               </button>
             </div>
           </th>
-          <Totals {...sumOver(list, dates)} />
+          <Totals {...sum} />
         </tr>
       )}
       {!collapsed &&

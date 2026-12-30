@@ -115,6 +115,22 @@ test("the chip of the page on screen is in view", async ({ page }) => {
   await expect(chip(page, "Extra page 8")).toBeInViewport({ ratio: 1 });
 });
 
+test("a long link in an open to-do does not widen the screen", async ({ page }) => {
+  await openDemo(page, (data) => {
+    data.todos = data.todos.filter((t) => t.date >= "2026-12-09");
+    const [todo] = data.todos;
+    if (!todo) throw new Error("the demo has no to-do");
+    const text = `https://example.com/${"a".repeat(170)}`;
+    data.todos.push({ ...todo, id: "link", date: "2026-12-08", done: false, text });
+  });
+  await expect(page.getByText(/is still open from/)).toBeVisible();
+  const [wide, screen] = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.documentElement.clientWidth,
+  ]);
+  expect(wide).toBe(screen);
+});
+
 test("a sheet goes with what was deleted in another tab, for good", async ({ page, context }) => {
   await openDemo(page);
   const other = await context.newPage();
@@ -165,4 +181,22 @@ test("one of two doses is seen to count in the end-of-day report", async ({ page
   await expect(line).toContainText("1 of 2");
   await line.getByRole("button", { name: "Done" }).click();
   await expect(line.getByRole("button", { name: "Done" })).toHaveCount(0);
+});
+
+test("the week fits a narrow phone, with names and the totals of sections", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "a phone's width");
+  await page.setViewportSize({ width: 360, height: 780 });
+  await openDemo(page);
+  await page.goto("./#/week");
+  await expect(page.locator(".grid-section").first()).toContainText(/\d+\/\d+/);
+  const name = page.locator(".grid-habit .habit-name").filter({ hasText: "Vitamins" });
+  // One line: the word is not cut in two.
+  expect((await name.boundingBox())?.height).toBeLessThan(24);
+  const [wide, seen] = await page
+    .locator(".grid-scroll")
+    .evaluate((el) => [el.scrollWidth, el.clientWidth]);
+  expect(wide).toBeLessThanOrEqual(seen ?? 0);
 });

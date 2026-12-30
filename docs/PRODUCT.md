@@ -217,7 +217,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
   view. Page chips filter it (the current page, or All). Section headers show as
-  full-width rows with their own Goal and Achieved.
+  full-width rows with their own Goal and Done.
 - Today's column: accent outline and the date in a filled circle.
 - Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
@@ -225,8 +225,9 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
   the day or edit the habit. With a keyboard, the arrow keys walk the cells.
 - A **skipped** day is neutral: left out of the score and of streaks. It can also be set from
   the habit's menu in Today.
-- On a phone the totals sit under the name, so the name keeps its room.
-- End columns: **Goal**, **Achieved** (green when met), **🔥 Streak**.
+- On a phone the totals sit under the name and in the section's header, so the name keeps its
+  room.
+- End columns on a wide screen: **Goal**, **Done** (green when met), **🔥 Streak**.
 - Under the grid: the score of each day in % and the period's notes. A chart of
   plan and done (§13.2) comes in between.
 

@@ -248,6 +248,11 @@ small {
   margin: 0 var(--s4) var(--s2);
 }
 
+.old-todos span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .note {
   display: block;
   width: 100%;
@@ -1016,6 +1021,12 @@ button.cell-box::after {
   font-weight: 700;
 }
 
+.score,
+.section-time {
+  flex: none;
+  white-space: nowrap;
+}
+
 .score {
   margin-left: auto;
   font-variant-numeric: tabular-nums;
@@ -1547,6 +1558,21 @@ button.cell-box::after {
 @media (max-width: 360px) {
   .segmented button {
     padding: 0 var(--s2);
+  }
+
+  /* The seven days stay on screen, and the names get what is left. */
+  .is-week .grid-day a {
+    min-width: 30px;
+  }
+
+  .is-week .grid-habit {
+    gap: var(--s1);
+    padding-left: var(--s2);
+  }
+
+  .is-week .grid-habit .habit-emoji {
+    width: auto;
+    font-size: 1.1rem;
   }
 }
 
