@@ -8,7 +8,7 @@ how it is built, and [adr/](adr/) why.
 ## What this project is
 
 A personal, offline-first habit tracker that runs entirely in the browser, installable
-as an app on Android and Windows. Habits are organised into **pages** (Daily, Gym,
+as an app on phones, tablets and computers. Habits are organised into **pages** (Daily, Gym,
 Medicine …) and **sections** (Morning, Before office, Night …). Each habit has its
 **weekdays**, an optional **time**, **doses**, a **goal**, a **streak** and
 **reminders**. **Stats** show the whole day or any page or section, compare any two
@@ -22,15 +22,14 @@ stays on the device, and one file backs it all up.
 - **History stays true.** Edits apply from a date; the past never changes (ADR-005).
 - **Never lose data.** Confirm or Undo every destructive action; validated, previewed
   imports; backup reminders.
-- **Light and fast.** Under 50 KB gzipped first load; no UI libraries (ADR-010).
-- **Generic standards** for Android and Windows on Chromium (ADR-007).
+- **Light and fast.** The first screen needs under 50 KB; no UI libraries (ADR-010).
+- **Works everywhere:** phone, tablet, desktop; Chrome, Edge, Firefox, Safari (ADR-007).
 - **Small, usable steps.** Every version deploys and is usable on its own.
 
 ## Non-goals (before 1.0)
 
 - Accounts, cloud sync, sharing between users, social features.
 - Ads, premium, promotion, telemetry.
-- iOS- or Safari-specific work (ADR-007).
 - Any server, including for notifications (browser notifications only, ADR-006).
 
 ## Versions (ADR-008)
@@ -55,7 +54,8 @@ stays on the device, and one file backs it all up.
 | 0.8.0 | Print and share | done |
 | 0.9.0 | Polish and hardening | done |
 | 0.10.0 | Review follow-ups, and a light start | done |
-| 0.11.0 | What daily use brings up | next |
+| 0.11.0 | The Focus look, your own colours, every browser | done |
+| 0.12.0 | What daily use brings up | next |
 | 1.0.0 | Stable for daily use | on hold |
 
 ---
@@ -208,11 +208,23 @@ the light theme.
 
 **Done when:** every finding of those reviews is fixed or answered. **Done** in 0.10.0.
 
-## 0.11.0: What daily use brings up
+## 0.11.0: The Focus look, your own colours, every browser
+
+- The design the owner chose out of eight, on every screen, for phone, tablet and desktop, light
+  and dark (ADR-012). Pictures of all of them in [design/](../design/).
+- **Next:** one habit at a time at the top of Today, with one button.
+- Settings → **Colours:** the colour and the background, for light and for dark apart.
+- Firefox, Safari, iPhone and iPad besides Chrome and Edge, tested in CI (ADR-007).
+- A README for people who want to use the app; code grouped by screen.
+
+**Done when:** every screen has the new look in all six variants and passes the accessibility
+checks with any colours; the core of the app passes in Firefox and WebKit. **Done** in 0.11.0.
+
+## 0.12.0: What daily use brings up
 
 The owner uses the app every day on Android and Windows. Every problem, change or wish found
 there becomes an issue, and those issues are the scope of this version. More versions follow
-in the same way (0.12.0, 0.13.0, …) for as long as they are needed.
+in the same way (0.13.0, 0.14.0, …) for as long as they are needed.
 
 **Done when:** every issue chosen for it is closed.
 
@@ -260,7 +272,7 @@ fixed number of versions before it.
 
 ### Removed or deferred
 
-- iOS work: install guide, iOS notification and storage notes (ADR-007).
+- iOS work: install guide, iOS notification and storage notes (ADR-007). *Came after all, in 0.11.0.*
 - Push notifications through a server, calendar (`.ics`) alarms, Notification
   Triggers and Periodic Background Sync: browser notifications only for now
   (ADR-006); see After 1.0.

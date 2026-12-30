@@ -4,8 +4,9 @@ What the app does and how each screen behaves. **Why** it is built this way is i
 [ARCHITECTURE.md](ARCHITECTURE.md) and [adr/](adr/); **when** each part is built
 is in [ROADMAP.md](ROADMAP.md).
 
-Targets: Android and Windows, on Chromium browsers, in a tab or installed as an
-app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
+Made for phones first, and as good on a tablet and a computer: Chrome, Edge, Firefox and Safari,
+on Android, iPhone, iPad, Windows and Mac, in a tab or installed as an app (ADR-007). A picture of
+every screen, for each size in light and dark, is in [design/](../design/).
 
 ---
 
@@ -13,8 +14,8 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 
 **Keep:**
 - A month grid with a sticky habit-name column and horizontally scrolling day columns.
-- Today's column outlined in the accent colour, and today's date in a filled circle.
-- A different colour for each habit's ticks.
+- Today's date in a filled circle.
+- A different colour for each habit's ticks (a switch in Settings; off at first).
 - **Goal** and **Achieved** columns; Achieved turns green when the goal is met.
 - Notes with a timestamp; a sheet to write a note.
 - From the paper journal: a **line chart of the daily score** under the month.
@@ -65,8 +66,9 @@ app (ADR-007). Mobile-first; desktop gets more columns, not a different app.
 
 ## 3. Navigation
 
-Mobile: a bottom tab bar with **Today · Grid · Stats · Notes · Menu**.
-Desktop (≥ 900 px): a left sidebar with the same items and the pages below them.
+Phone and tablet: a bar at the bottom with **Today · Week · Stats · Notes · Menu**; the month is one
+tap from the week. From 960 px on: a panel at the left with the same and **Month**. The panel fills
+up with the day, so the score is in view on every screen.
 
 Another screen opens at its top; Back returns to where one was. Messages show above the tab bar,
 and at the top of a sheet while one is open.
@@ -101,17 +103,24 @@ and at the top of a sheet while one is open.
 
 ```
 ┌──────────────────────────────────┐
-│ ‹   Mon, 7 Dec 2026   ›        ☾ │  ← tap date: calendar; swipe ←/→: change day
-│      ◔ 14/22 done · 64%          │  ← whole day (pages that count in the score)
-│ [📄 Daily 9/12] [🏋 Gym 2/5] [💊 Meds 3/5] [All] [+] │ ← page chips; [+] adds a habit, section or page
+│ Mon 7 December 📅      ‹  ›  (+) │  ← tap date: calendar; swipe ←/→: change day;
+│                                  │     (+) adds a habit, section or page
+│ ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │  ← the colour rises as the day is done
+│ ░64%░░░░░░░░░░░░░░░░░░░░░░░░░░░░ │  ← the whole day, every page
+│ ░14 of 22 done░░░░░░░░░░░░░░░░☾░ │  ← ☾ dark, ☀ light
 ├──────────────────────────────────┤
-│ ☀ MORNING  05:00–09:00     4/6 ⌄ │  ← section: own time, own progress, collapsible
-│ ⏰ Wake          06:00   🔥4   [✓] │
-│ ☕ Black coffee          🔥1   [ ] │
-│▌🏋 Gym + cardio 06:30–07:30   [ ] │  ← "▌" accent bar = due now
-│ 💊 Vitamin D    08:00 •       [ ] │  ← "•" = overdue
-│ 🌙 NIGHT  21:00–23:00         0/3 │
-│ 😴 Sleep         23:00         [ ] │
+│ Now · 2 waiting                  │
+│ 🏋 Gym + cardio                  │  ← what comes next, one thing at a time
+│    06:30–07:30, now              │
+│ [             Done             ] │
+├──────────────────────────────────┤
+│ (📄 Daily 9/12) (🏋 Gym 2/5) (💊 Meds 3/5) (All) │ ← page chips
+│ ☀ Morning                  4/6 ⌄ │  ← section: own time, own progress, collapsible
+│ ⏰ Wake                 06:00 (✓) │
+│    🔥4                           │
+│ 💊 Vitamin D      08:00, late ( ) │
+│ 🌙 Night                   0/3 ⌄ │
+│ 😴 Sleep                23:00 ( ) │
 ├──────────────────────────────────┤
 │ Not today (2) ⌄                  │  ← habits not scheduled on this weekday
 ├──────────────────────────────────┤
@@ -121,6 +130,11 @@ and at the top of a sheet while one is open.
 └──────────────────────────────────┘
 ```
 
+- **The top of the day fills up** with your colour, from the bottom, as far as the day is done.
+  Text keeps its contrast on both parts.
+- **Next** shows one habit at a time, from any page: what is due now, then what is late, then what
+  comes next. **Done** ticks it and the next one takes its place; a double tap ticks only
+  one. A tap on the habit goes to its row. When everything is done it says so.
 - **Today opens on the first page** (normally *Daily*). To change which page opens,
   drag another page to the top in Menu → Pages.
 - **Page chips** switch the list. **All** shows every page as a collapsible group in
@@ -130,10 +144,9 @@ and at the top of a sheet while one is open.
   (Metformin 2×), each tap adds a dose (`1/2`, then ✓). One tap more, or its menu, clears the
   day, with Undo.
 - Ticking today records the time (used for "on time" in Stats).
-- Swipe left or right anywhere but on the chips or a text field to change the day. On other days a **Back to today** button shows
-  in the header, in a place kept free for it, so the page never moves.
-- A **Now** chip counts what is due on any page and jumps to the first one. It reads
-  **Overdue** when only overdue habits are left.
+- Swipe left or right anywhere but on the chips or a text field to change the day. On other days a
+  **Back to today** button shows in the header.
+- On a wide screen, sections stand in two columns and to-dos beside notes.
 - **While the app was closed** lists the reminders that came in the meantime and are still to
   do, each with **Done**. It is gone once they are done, or with **Hide**.
 - Habits not scheduled on this weekday are hidden under **Not today**, where they
@@ -215,11 +228,13 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 
 ## 9. Grids: Week and Month
 
+- At the top the score, the change to the period before, and **one bar for each day**, filled as far
+  as the day was done (a calendar of them for a month). A tap opens the day.
 - The habit-name column is sticky; day columns scroll. The grid opens with today in
   view. Page chips filter it (the current page, or All). Section headers show as
   full-width rows with their own Goal and Done.
-- Today's column: accent outline and the date in a filled circle.
-- Cells: done = filled in the habit's colour with ✓; part done (doses) = half filled;
+- Today's date is in a filled circle.
+- Cells: done = filled with ✓, in your colour or that of the habit (Settings); part done (doses) = half filled;
   skipped = hatched; not planned that weekday = faded; future = disabled.
 - Tap a cell to tick or untick. Hold it (or right-click) to skip the day, add a note, open
   the day or edit the habit. With a keyboard, the arrow keys walk the cells.
@@ -228,8 +243,7 @@ Presets     Every day · Weekdays · Weekends · Mon-Wed-Fri · Custom
 - On a phone the totals sit under the name and in the section's header, so the name keeps its
   room.
 - End columns on a wide screen: **Goal**, **Done** (green when met), **🔥 Streak**.
-- Under the grid: the score of each day in % and the period's notes. A chart of
-  plan and done (§13.2) comes in between.
+- Under the grid: a chart of plan and done (§13.2) and the period's notes.
 
 ---
 
@@ -357,8 +371,8 @@ ticks (editable).
 ### 13.6 Every chart
 
 Touch, hover or the arrow keys show the values of a day; **Table** shows the same numbers as
-a table. Colours do not follow the accent: done is indigo, the plan green, the other side of a
-comparison orange, checked for colour blindness and contrast in both themes. Ranges of more
+a table. What was done has your colour, the plan is a dashed line in the colour of text, and the other side of
+a comparison is grey, so they differ in more than hue. Ranges of more
 than 100 days are drawn week by week.
 
 ---
@@ -413,7 +427,8 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (light at first; or dark, or the one of the device), **look** (soft, or simple: flat and quiet, #15), accent colour, roomy or compact rows, square or round tick boxes, show emoji, weekend tint |
+| Appearance | Theme (light at first; or dark, or the one of the device), roomy or compact rows, round or square tick boxes, a colour for each habit, show emoji, weekend tint |
+| Colours | **For light and for dark apart:** the colour that fills the day (8 ready ones, or any other) and the background (5 ready ones, or any other). See below |
 | Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
 | Day parts | Name, emoji, start and end of each part of the day |
@@ -424,6 +439,13 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 | Behaviour | Haptics, streak milestones, swipe to change day, keyboard shortcuts, confirm before delete, long-press duration, on-time grace, overall-streak threshold |
 | Backup and data (a screen of its own) | Export everything, export settings, import, **automatic backup to a folder** (Android and Windows, from 0.1.0), storage status, erase all data. Reset settings is at the end of Settings; saving a page as a template is in the page's menu |
 | About | Version, privacy statement ("Nothing leaves this device"), report an issue |
+
+**Colours.** Each theme shows a small Today in its own colours, so dark can be set up while light is
+on. A colour is seen at once while it is being picked, and saved when the picking is over. Whatever is
+chosen, the app stays readable: text on your colour turns black or white, and a background that would
+make text hard to read is moved to the nearest one that does not, and it says so. A colour close to
+the background gets a hint that what is done will be hard to see. **Back to yellow on white** (or
+black) undoes it for that theme.
 
 ---
 
@@ -497,7 +519,9 @@ A picture of 1080×1920 (a phone's screen, a WhatsApp status), drawn on the devi
 
 ## 19. Install, shortcuts and accessibility
 
-- **Install** button in the Menu (`beforeinstallprompt`). App-icon shortcuts: New habit,
+- **Install** button in the Menu (`beforeinstallprompt`). On an iPhone or iPad it says how: Share, then
+  Add to Home Screen, best before the first habit, because Safari may clear a page that was not
+  opened for 7 days, and the app on the Home Screen starts with data of its own. App-icon shortcuts: New habit,
   New note, Stats, Compare, Today, in this order because Android shows only the first
   few and the app opens on Today anyway. The app badge shows habits left today.
 - Opening the app again brings its window back as it was, with whatever is being typed; a

@@ -11,7 +11,7 @@ in [PRODUCT.md](PRODUCT.md).
             GitHub Pages (static files, HTTPS)
                          │  first load / updates only
                          ▼
-┌──────────────────────── Browser (Android / Windows, Chromium) ───────────────┐
+┌──────────────────────── Browser (Chrome, Edge, Firefox, Safari) ─────────────┐
 │                                                                              │
 │  Page (Preact + signals)              Service worker (sw.ts)                 │
 │  ├─ views/  Today, Grid, Stats*,      ├─ precache: app works offline         │
@@ -34,13 +34,13 @@ in [PRODUCT.md](PRODUCT.md).
 | Language | TypeScript, strict | 001 |
 | UI | Preact + @preact/signals | 001 |
 | Build | Vite, `base: '/habbit-tracking/'` | 001, 003 |
-| Styling | Plain CSS with custom properties (design tokens) | 010 |
+| Styling | Plain CSS with custom properties; colours from `domain/colors.ts` | 010, 012 |
 | Storage | IndexedDB via `idb`, behind a `Store` interface | 002 |
 | Charts, drag and drop, sheets | Hand-written | 010 |
 | Routing | Hash router | 003 |
 | PWA | Own `src/sw.ts`, built by a small Vite plugin in `vite.config.ts` | 003 |
 | Lint and format | Biome | 001 |
-| Tests | Vitest (domain), Playwright (Chromium, Pixel and desktop viewports) | 001, 007 |
+| Tests | Vitest (domain), Playwright (Chromium, Firefox, WebKit; phone, tablet, desktop) | 001, 007 |
 | Size guard | `size-limit` | 010 |
 | Hosting | GitHub Pages via Actions from `master` | 003 |
 
@@ -135,12 +135,14 @@ is committed at once, without reading first, and survives closing the app that i
 **Loading:** everything is loaded into signals at start (a few thousand records,
 well under 200 ms). A user action updates memory first, then writes one IndexedDB
 transaction. `BroadcastChannel('habit-tracker')` tells other tabs and the service worker
-to reload. A tick adds to an entry, so its transaction first reads whether the entry is still
-the one that was counted on from: two tabs, or a tab and a notification, that tick at the same
+to reload. A tick is written and committed the same moment, so it is there even if the app closes at once.
+Its transaction also reads what was there: if that was not the entry the tick was counted on from,
+a second transaction joins the two, so two tabs, or a tab and a notification, that tick at the same
 moment add up (`Over` in `db/store.ts`).
 
 **Migrations:** `meta.schemaVersion` and ordered migration functions. Import reads
-files of any older version: what a version did not have yet gets its default.
+files of any older version: what a version did not have yet gets its default. Version 3 (0.11.0)
+turns the accent that was chosen before into the colour of both themes.
 
 **Settings** are described once, as data, in `domain/settings.ts`: the Settings screen
 draws itself from that list, and import accepts only the values in it. A setting missing in
@@ -152,9 +154,9 @@ a record whose page, section or habit is missing is left out and counted in the 
 **Merge** compares `updatedAt` per record and the newer one wins, on ties what is here. Replace is a
 `clear` followed by puts in one transaction, and `inverse()` makes both undoable.
 
-**Appearance** settings become attributes on `<html>` (`app/theme.ts`), and `looks.css`
-does the rest. An end-to-end test checks the contrast (4.5 to 1) of every accent, look and
-theme.
+**Appearance** settings become attributes on `<html>`, and the colours become custom properties
+there (`app/theme.ts`). `domain/colors.ts` works all of them out from the two that are chosen for a
+theme; unit tests check that text is readable (4.5 to 1) on any of them (ADR-012).
 
 ---
 
@@ -253,7 +255,7 @@ changing route closes it.
 
 ### Print and pictures (PRODUCT §18)
 
-`views/Print.tsx` lays the sheets out in millimetres; on screen they are zoomed to fit, and
+`views/reports/Print.tsx` lays the sheets out in millimetres; on screen they are zoomed to fit, and
 `@media print` hides everything else. An `@page` rule turns the paper. `fitPaper` in
 `domain/paper.ts` works out how high the rows are, so that a list of ordinary length stays on one
 sheet. `state/cards.ts` gathers
@@ -305,7 +307,7 @@ in (Chrome and Edge both offer this), so its window is always open.
 ## 8. Security and privacy (ADR-004)
 
 - CSP `<meta>`: `default-src 'self'; connect-src 'self'; img-src 'self' data: blob:;
-  style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'`.
+  style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'`.
 - No `innerHTML` with user text; templates and imports are parsed as data and
   validated against a schema, with size limits.
 - GitHub Actions pinned by commit SHA; Dependabot keeps them current.
@@ -315,35 +317,38 @@ in (Chrome and Edge both offer this), so its window is always open.
 ```
 habbit-tracking/
 ├─ index.html                 # CSP, theme-color, manifest link
-├─ public/                    # icons, manifest.webmanifest, templates/*.json
+├─ public/                    # icons, manifest, screenshots
+├─ design/                    # a picture of every screen: phone, tablet, desktop; light, dark
 ├─ src/
-│  ├─ main.tsx
-│  ├─ app/                    # shell, router, tab bar, toasts
-│  ├─ db/                     # Store interface, IndexedDB, migrations
-│  ├─ domain/                 # pure logic + *.test.ts
-│  │  ├─ dates.ts times.ts    #   dates, weeks, months; HH:MM, windows, day parts
-│  │  ├─ cells.ts notes.ts    #   what a grid cell shows; finding notes
-│  │  ├─ plan.ts              #   plan versions, planned-on, day value
-│  │  ├─ goals.ts streaks.ts  #   targets; current, best, history
-│  │  ├─ stats.ts analysis.ts #   scores; plan line, projection, change, weekdays, on time
-│  │  ├─ ranges.ts            #   "week-1", "30d", "2026-W50" as dates
-│  │  ├─ schedule.ts digest.ts         # notifications: when, and what text
-│  │  ├─ paper.ts             #   what a square of a printed sheet shows
-│  │  ├─ ordering.ts          #   reorder habits and sections, split and merge sections, move between pages
-│  │  ├─ backup.ts import.ts  #   the file format; reading, checking and merging files
-│  │  └─ settings.ts pageTemplate.ts   # every setting as data; a page as a template
-│  ├─ state/                  # app.ts signals and commit/undo; actions.ts what a tap does; sheet.ts
-│  ├─ ui/                     # Sheet, Toast, ActionList, form fields, Icon,
-│  │  │                       #   sortable.ts (hold, drag, drop), lazy.tsx
-│  │  └─ charts/              #   LineChart, Columns, Bars, Heatmap, and ChartCard with its table
-│  ├─ views/                  # Onboarding, Today, DayPage, Pages*, Grid*, Stats*, Compare*,
-│  │  │                       #   Notes*, Settings*, Templates, Print, Share, Report
-│  │  └─ sheets/*             # every bottom sheet
-│  ├─ sw.ts
-│  └─ styles/                 # tokens.css, base.css, looks.css, print.css
-├─ tests/e2e/
+│  ├─ main.tsx  sw.ts         # the app; its service worker
+│  ├─ app/                    # shell: router, navigation, theme, shortcuts, install, backup files
+│  ├─ domain/                 # pure logic + *.test.ts; every number and colour comes from here
+│  │  ├─ dates times ranges   #   days, weeks, months; HH:MM and parts; "week-1" as dates
+│  │  ├─ plan goals streaks   #   plan versions, day value; targets; current, best, history
+│  │  ├─ stats analysis cells #   scores; plan line, change, weekdays; what a grid cell shows
+│  │  ├─ colors palettes      #   the palette of a theme from two colours; the ready ones
+│  │  ├─ schedule digest      #   notifications: when, and what text
+│  │  ├─ ordering notes paper #   moving habits and sections; finding notes; printed squares
+│  │  ├─ backup import        #   the file format; reading, checking and merging files
+│  │  └─ settings templates   #   every setting as data; ready-made pages
+│  ├─ db/                     # Store: IndexedDB and its migrations
+│  ├─ state/                  # signals in memory; actions.ts: what a tap does; scores, reminders
+│  ├─ ui/                     # pieces used by several screens
+│  │  ├─ charts/              #   LineChart, Columns, Bars, Heatmap, ChartCard with its table
+│  │  ├─ drag/                #   hold, drag, drop
+│  │  └─ forms/               #   form fields
+│  ├─ views/                  # screens, one folder for each entry of the navigation
+│  │  ├─ today/ grid/ stats/ notes/ menu/
+│  │  ├─ reports/             #   Print, Share, Report
+│  │  └─ sheets/              #   everything that opens from the bottom
+│  └─ styles/                 # one file for each kind of piece, tokens.css and the font
+├─ scripts/                   # pictures, icons, Lighthouse, checks
+├─ tests/e2e/                 # Playwright, one file for each area
 └─ docs/
 ```
+
+`domain` imports nothing from the other folders, `db` only `domain`, and only `app` imports
+`views`. Unit tests stand beside the code they test.
 
 ### Hold, drag, drop (`ui/sortable.ts`)
 
@@ -354,23 +359,32 @@ records, and one commit saves them.
 
 ## 10. Design system
 
-- Tokens in `styles/tokens.css`: light and dark colours, a 4 px spacing scale, radii,
-  type sizes, shadows, motion.
-- Accent indigo; 10 habit colours, each passing WCAG AA with a white ✓ in both
-  themes. Page colours tint the page chip and its section headers.
-- "Due now" = accent bar; "overdue" = small red dot; charts have colours of
-  their own (tokens `--chart-*`), whatever the accent. Every state also has a text label for screen readers.
+The look is called **Focus** (ADR-012): the day is a surface that fills up, one number is large, and
+one thing comes next. Every screen of it is in [design/](../design/).
+
+- **Two colours are chosen for each theme**, the one that fills and the background. `palette()` in
+  `domain/colors.ts` works out the others (text, lines, soft surfaces, the five steps of the year)
+  and `app/theme.ts` sets them on `<html>`. Styles only use `var(--…)`; no other file has a colour.
+- **Filled surfaces** are two layers (`ui/Fill.tsx`): the content once in normal text and once, on
+  top and hidden from screen readers, in the text colour that is readable on the fill, cut off at
+  the height that is done. So a word is readable even where the edge runs through it.
+- `styles/tokens.css`: sizes, radii, spacing in steps of 4 px and motion.
+- **One font**, Bricolage Grotesque (variable, Latin, served by the app itself, OFL). Other scripts
+  and emoji come from the system.
+- Buttons and chips are pills; the main button is the colour of text, not the accent. There are
+  no shadows and no cards: space and thin lines divide a page.
+- The habits' own 10 colours show only with **A colour for each habit** on.
+- State is never colour alone: a tick has its mark, "now" and "late" are words, skipped is hatched.
 - Light unless Dark or System (the one of the device) is chosen; `color-scheme` and `theme-color` follow.
-- Touch targets ≥ 44 px (`--tap`; seven days across are as wide as the screen allows); rows 56 px (48 px compact).
-- System fonts only (`system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans
-  Devanagari", sans-serif` + system emoji).
+- Touch targets ≥ 44 px (seven days across are as wide as the screen allows).
+- One column on a phone, two from 700 px on, and the panel at the left from 960 px on.
 
 ## 11. Quality gates (CI from 0.1.0)
 
 - `biome check` (a warning fails it), `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
-- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz, later CSS ≤ 5 KB gz, each lazy route ≤ 25 KB gz,
-  service worker ≤ 15 KB gz.
+- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz, later CSS ≤ 6 KB gz, each lazy
+  route ≤ 25 KB gz, font ≤ 90 KB, service worker ≤ 15 KB gz.
 - Domain coverage ≥ 90%, measured by `npm run check`. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in
   streaks, comparisons of unequal length, A = 0.
@@ -382,5 +396,7 @@ records, and one commit saves them.
   app works with other origins blocked.
 - Lighthouse: Performance ≥ 95, Accessibility ≥ 95, Best Practices = 100, on a phone and a
   desktop (`scripts/lighthouse.mjs`, a job of its own in CI).
-- axe finds nothing on any screen or sheet, light, dark and simple; everything to press is
+- `tests/e2e/browsers.spec.ts` runs in Firefox, and in WebKit as a Mac, an iPhone and an iPad: a tick
+  that lasts, every screen, holding a habit, colours of light and dark.
+- axe finds nothing on any screen or sheet, light, dark and in own colours; everything to press is
   ≥ 44 px on touch, except the width of days that stand seven or more across (`tests/e2e/a11y.spec.ts`).

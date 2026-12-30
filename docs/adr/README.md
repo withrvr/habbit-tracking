@@ -12,11 +12,12 @@ request as the code.
 | [004](0004-local-only.md) | Local only: no network for data, strict CSP | Accepted |
 | [005](0005-data-model.md) | Page → section → habit; plan versions; doses; local date strings | Accepted, amended 2026-12-07 |
 | [006](0006-notifications.md) | Browser notifications only; no server | Accepted, amended 2026-12-07 |
-| [007](0007-platform-targets.md) | Android and Windows on Chromium; generic standards; no iOS work | Accepted |
+| [007](0007-platform-targets.md) | Phones, tablets and computers; Chrome, Edge, Firefox and Safari | Accepted, amended 2026-12-30 |
 | [008](0008-versions-branches-tags.md) | `0.y.z` versions, PR-only `master`, one branch per version, tags | Accepted |
 | [009](0009-license.md) | MIT | Accepted |
 | [010](0010-no-ui-libraries.md) | No UI, chart or drag-and-drop libraries; bundle budget | Accepted |
 | [011](0011-automatic-backup.md) | Automatic backup to a folder the user picks | Accepted |
+| [012](0012-focus-look.md) | The Focus look, a font of our own, and colours the user picks | Accepted |
 
 Amended ADRs keep their original decision date and list every change in a
 "History" section at the end.

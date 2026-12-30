@@ -16,9 +16,9 @@ coexist with long-press, and a small set of components.
 - A custom pointer-events sortable (long-press to drag, auto-scroll, keyboard
   fallback).
 - Own components (sheet, toast, checkbox, calendar, time picker, emoji picker).
-- **Budget**, enforced by `size-limit` in CI: initial JS ≤ 40 KB gz, initial CSS ≤ 10 KB gz,
-  CSS of all screens opened later ≤ 5 KB gz, each lazy route ≤ 25 KB gz, service worker
-  ≤ 15 KB gz.
+- **Budget**, enforced by `size-limit` in CI: initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz,
+  CSS of all screens opened later ≤ 6 KB gz, each lazy route ≤ 25 KB gz, the font ≤ 90 KB,
+  service worker ≤ 15 KB gz.
 
 ## Consequences
 
@@ -30,3 +30,5 @@ coexist with long-press, and a small set of components.
 
 - 2026-12-29: the 10 KB for CSS counts what the first screen loads, as for JS; styles of
   screens opened later (charts, paper) have 5 KB of their own.
+- 2026-12-30: 2 KB of CSS less at the start and 1 KB more later, and a limit for the font that
+  came with the Focus look (ADR-012).

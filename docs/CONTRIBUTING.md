@@ -1,11 +1,12 @@
 # Contributing to Habit Tracker
 
-Thanks for helping. Please read [ROADMAP.md](ROADMAP.md) (what we build, in which
+Thanks for helping. The app is TypeScript, Preact and plain CSS, built with Vite, with no server.
+It runs at <https://withrvr.github.io/habbit-tracking/>. Please read [ROADMAP.md](ROADMAP.md) (what we build, in which
 order, and what we will not build), [PRODUCT.md](PRODUCT.md) and
 [ARCHITECTURE.md](ARCHITECTURE.md) first. Decisions are recorded in
 [docs/adr/](adr/).
 
-## Setup (from 0.1.0)
+## Setup
 
 Node: the current LTS (`.nvmrc`; `nvm use` picks it up).
 
@@ -15,9 +16,15 @@ npm run dev        # http://localhost:5173/habbit-tracking/
 npm run build && npm run preview   # the production build with the service worker
 ```
 
-End-to-end tests need Chromium: `npx playwright install chromium` once. If Chromium
-is already installed somewhere else, point the tests at it instead:
-`PW_CHROMIUM_PATH=/path/to/chrome npm run e2e`.
+End-to-end tests need browsers: `npx playwright install chromium firefox webkit` once. With only a
+Chromium that is already installed somewhere, `PW_CHROMIUM_PATH=/path/to/chrome npm run e2e` runs
+everything but the check of the other browsers, which CI does.
+
+`npm run design` takes the pictures in [design/](../design/) and of the README again, from the last
+build.
+
+**A copy of your own:** fork the repository, and choose `Settings → Pages → Source: GitHub Actions`.
+Every push to `master` then publishes it.
 
 ## Branches and pull requests
 
@@ -63,7 +70,7 @@ Examples: `feat(pages): move a habit to another page`,
 `fix(domain): count skipped days as neutral in streaks`,
 `docs(adr): record plan versions decision`.
 
-## Before opening a pull request (from 0.1.0)
+## Before opening a pull request
 
 ```bash
 npm run check   # Biome, TypeScript, Vitest
