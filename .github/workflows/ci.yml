@@ -34,7 +34,9 @@ jobs:
       - name: Bundle budget
         run: npm run size
       - name: Install Chromium
-        run: npx playwright install --with-deps --no-shell chromium
+        # Without --with-deps: the runner has what Chromium needs, and the 22 MB of fonts that
+        # it adds, for scripts this app does not use, can take longer than the whole job.
+        run: npx playwright install --no-shell chromium
       - name: End-to-end tests (Android and Windows viewports)
         run: npm run e2e
 
@@ -51,6 +53,6 @@ jobs:
       - run: npm install --no-save lighthouse@13.9.1
       - run: npm run build
       - name: Install Chromium
-        run: npx playwright install --with-deps --no-shell chromium
+        run: npx playwright install --no-shell chromium
       - name: Speed, accessibility and best practices
         run: node scripts/lighthouse.mjs
