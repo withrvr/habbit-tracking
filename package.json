@@ -16,7 +16,8 @@
     "check": "npm run lint && npm run typecheck && vitest run --coverage",
     "e2e": "playwright test",
     "size": "size-limit",
-    "check:pages": "node scripts/check-pages-build.mjs"
+    "check:pages": "node scripts/check-pages-build.mjs",
+    "design": "node scripts/capture-design.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.12.0",
