@@ -1,0 +1,170 @@
+/* The Menu and the screens behind it. */
+
+.archived li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settings > .field {
+  margin: var(--s5) 0;
+}
+
+.settings > h2 + .field {
+  margin-top: var(--s3);
+}
+
+.sub-title {
+  margin: var(--s5) 0 var(--s1);
+  font-size: 1.125rem;
+}
+
+.tips {
+  display: grid;
+  gap: var(--s2);
+  padding-left: 1.2em;
+  list-style: disc;
+}
+
+.report-any {
+  margin-block: var(--s2) var(--s4);
+  overflow-wrap: anywhere;
+}
+
+.menu-links + .menu-links {
+  margin-top: var(--s6);
+}
+
+.part-delete {
+  margin-left: auto;
+}
+
+@media (min-width: 700px) {
+  .menu-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 56px;
+  }
+
+  .menu-columns > .menu-links {
+    margin-top: 0;
+  }
+
+  .menu .btn-block {
+    width: auto;
+  }
+}
+
+/* ---- the colours of each theme ------------------------------------------------------------ */
+
+.theme-colors {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  justify-items: start;
+  margin-bottom: var(--s5);
+}
+
+.theme-colors h3 {
+  font-size: 1.125rem;
+}
+
+.theme-colors .hint {
+  margin: 0;
+}
+
+.preview {
+  display: grid;
+  gap: 0 var(--s4);
+  width: 100%;
+  max-width: 340px;
+  grid-template: "fill list" "fill done" / 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+.preview .fill {
+  grid-area: fill;
+}
+
+.preview .fill-in {
+  display: grid;
+  align-content: end;
+  min-height: 170px;
+  padding: var(--s4);
+}
+
+.preview p {
+  margin: 0;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.035em;
+}
+
+.preview p small {
+  font-size: 2rem;
+}
+
+.preview ul {
+  padding: var(--s2) var(--s4) 0 0;
+}
+
+.preview li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.preview .is-done > span:first-child {
+  color: var(--muted);
+}
+
+.preview .btn {
+  margin: var(--s3) var(--s4) var(--s4) 0;
+}
+
+/* The circle opens the colour picker of the device. */
+.swatch.is-own {
+  position: relative;
+  cursor: pointer;
+}
+
+.swatch.is-own > * {
+  grid-area: 1 / 1;
+}
+
+.swatch.is-own::before {
+  grid-area: 1 / 1;
+}
+
+.swatch.is-own > svg {
+  padding: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.swatch.is-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch.is-own:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

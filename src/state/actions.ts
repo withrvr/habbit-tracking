@@ -41,7 +41,7 @@ import type {
   Template,
   Todo,
 } from "../domain/types";
-import type { DropTarget, SortItem } from "../ui/sortable";
+import type { DropTarget, SortItem } from "../ui/drag/sortable";
 import { showToast } from "../ui/toast";
 import {
   activePages,

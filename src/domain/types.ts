@@ -1,3 +1,4 @@
+import { THEME_COLORS } from "./colors";
 import type { Scope } from "./dates";
 
 /** Data model (docs/ARCHITECTURE.md §3, ADR-005): page → section → habit. */
@@ -130,9 +131,13 @@ export interface DayPart {
 /** Every setting. `domain/settings.ts` describes them for the Settings screen and for import. */
 export interface Settings {
   theme: Theme;
-  /** "simple" is the quieter one: flat, white, less around the list. */
-  look: "soft" | "simple";
-  accent: HabitColor;
+  /** "#rrggbb", for each theme its own. `domain/colors.ts` makes the rest from them. */
+  lightAccent: string;
+  lightBackground: string;
+  darkAccent: string;
+  darkBackground: string;
+  /** Ticks in the colour of their habit, instead of one colour for all. */
+  habitColors: boolean;
   density: "roomy" | "compact";
   cells: "square" | "round";
   showEmoji: boolean;
@@ -231,10 +236,13 @@ export interface Template {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: "light",
-  look: "soft",
-  accent: "indigo",
+  lightAccent: THEME_COLORS.light.accent,
+  lightBackground: THEME_COLORS.light.background,
+  darkAccent: THEME_COLORS.dark.accent,
+  darkBackground: THEME_COLORS.dark.background,
+  habitColors: false,
   density: "roomy",
-  cells: "square",
+  cells: "round",
   showEmoji: true,
   weekendTint: false,
   weekStart: "mon",

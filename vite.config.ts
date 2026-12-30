@@ -20,7 +20,7 @@ function publicFiles(dir = "public"): string[] {
   };
   walk(dir);
   // Shown by the browser and the system, never by the app.
-  return out.filter((f) => !/^(screenshots\/|icons\/shortcut-)/.test(f));
+  return out.filter((f) => !/^(screenshots\/|icons\/(shortcut|apple)-)/.test(f));
 }
 
 /**

@@ -5,7 +5,6 @@
   gap: var(--s3);
 }
 .print-options .range-bar {
-  box-shadow: none;
   padding: 0;
 }
 .print-options .day-title {
@@ -34,13 +33,15 @@
   }
 }
 .paper {
+  --hc: #111;
   padding: 5mm;
   background: #fff;
   color: #111;
+  /* Condensed enough for 31 days on one sheet. */
   font-size: 9pt;
   line-height: 1.2;
   print-color-adjust: exact;
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 0 1px var(--edge);
 }
 .paper table {
   width: 100%;
@@ -156,7 +157,7 @@
   font-weight: 700;
 }
 .paper .is-met {
-  color: #047857;
+  color: #0a6b46;
   font-weight: 700;
 }
 .paper .paper-line > * {
@@ -185,7 +186,7 @@
 }
 .paper svg * {
   fill: none;
-  stroke: #4f46e5;
+  stroke: #111;
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
 }
@@ -220,10 +221,11 @@
   body,
   .main {
     max-width: none;
+    margin: 0;
     padding: 0;
     background: #fff;
   }
-  body:has(.papers) :is(.tabbar, .sub-head, .print-options, .toasts) {
+  body:has(.papers) :is(.tabbar, .panel, .sub-head, .print-options, .toasts) {
     display: none;
   }
   .paper-preview {

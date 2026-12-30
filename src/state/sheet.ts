@@ -2,7 +2,7 @@ import { effect, type Signal, signal } from "@preact/signals";
 import { route } from "../app/router";
 import type { Scope } from "../domain/dates";
 import type { ISODate } from "../domain/types";
-import type { SortItem } from "../ui/sortable";
+import type { SortItem } from "../ui/drag/sortable";
 import { habits, pages, sections, todos } from "./app";
 
 /** The bottom sheet that is open, if any. Any screen can open one. */

@@ -1,11 +1,18 @@
 [
   { "name": "Initial JS", "path": "dist/assets/index-*.js", "limit": "40 KB", "gzip": true },
-  { "name": "CSS at start", "path": "dist/assets/index-*.css", "limit": "10 KB", "gzip": true },
+  { "name": "CSS at start", "path": "dist/assets/index-*.css", "limit": "8 KB", "gzip": true },
   {
     "name": "CSS of screens opened later",
     "path": ["dist/assets/*.css", "!dist/assets/index-*.css"],
-    "limit": "5 KB",
+    "limit": "6 KB",
     "gzip": true
+  },
+  {
+    "name": "Font",
+    "path": "dist/assets/*.woff2",
+    "limit": "90 KB",
+    "gzip": false,
+    "brotli": false
   },
   { "name": "Service worker", "path": "dist/sw.js", "limit": "15 KB", "gzip": true }
 ]

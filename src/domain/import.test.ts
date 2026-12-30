@@ -108,6 +108,25 @@ describe("reading a file", () => {
     });
   });
 
+  it("reads the accent of a file from before 0.11.0 as the colour of both themes", () => {
+    const old = (settings: object) => {
+      const read = readFile(
+        JSON.stringify({ ...JSON.parse(file(full())), schemaVersion: 2, settings }),
+      );
+      if (!read.ok || read.content.kind !== "full") throw new Error("not read");
+      return { settings: read.content.settings, problems: read.problems };
+    };
+    expect(old({ accent: "teal", look: "simple" })).toEqual({
+      settings: { lightAccent: "#0f766e", darkAccent: "#4fd6c4" },
+      problems: [],
+    });
+    expect(old({ accent: "indigo" }).settings).toEqual({});
+    // A colour is six digits, and nothing that could carry a style along.
+    const odd = old({ lightAccent: "#ABCDEF", darkAccent: "red;x:url(a)" });
+    expect(odd.settings).toEqual({ lightAccent: "#abcdef" });
+    expect(odd.problems).toHaveLength(1);
+  });
+
   it("says plainly why a file cannot be used", () => {
     const error = (json: string) => {
       const read = readFile(json);

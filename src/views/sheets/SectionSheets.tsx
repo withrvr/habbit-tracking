@@ -15,8 +15,8 @@ import { habits, sections, sectionsByPage, settings, today } from "../../state/a
 import { closeSheet, openSheet } from "../../state/sheet";
 import { Action, ActionList } from "../../ui/ActionList";
 import { Confirm } from "../../ui/Confirm";
-import { EmojiField, NameField, WeekdayField } from "../../ui/fields";
-import { TimeField } from "../../ui/planFields";
+import { EmojiField, NameField, WeekdayField } from "../../ui/forms/fields";
+import { TimeField } from "../../ui/forms/planFields";
 import { Sheet } from "../../ui/Sheet";
 
 const SUGGESTIONS = [

@@ -1,6 +1,6 @@
 /**
  * A realistic, repeatable data set: three pages and `days` days of ticks up to `today`.
- * Used by scripts/drive.mjs, the lookbook and the end-to-end tests. Never shipped.
+ * Used by scripts/drive.mjs, the pictures in design/ and the end-to-end tests. Never shipped.
  */
 import { periodOf } from "../src/domain/dates.ts";
 import type {
@@ -23,6 +23,8 @@ export interface DemoData {
   notes: Note[];
   todos: Todo[];
   settings: object;
+  /** What the app remembers about itself. */
+  meta?: object;
 }
 
 interface DemoHabit {
@@ -330,8 +332,9 @@ export async function writeToIndexedDB(data: DemoData): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const tx = db.transaction([...stores, "kv"], "readwrite");
     for (const name of stores) for (const row of data[name] ?? []) tx.objectStore(name).put(row);
-    for (const [k, v] of Object.entries(data.settings ?? {}))
-      tx.objectStore("kv").put(v, `settings.${k}`);
+    for (const group of ["settings", "meta"] as const)
+      for (const [k, v] of Object.entries(data[group] ?? {}))
+        tx.objectStore("kv").put(v, `${group}.${k}`);
     tx.oncomplete = () => resolve();
     tx.onerror = () => reject(tx.error);
   });

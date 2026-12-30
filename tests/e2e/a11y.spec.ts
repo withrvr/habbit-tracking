@@ -71,7 +71,7 @@ const tooSmall = (page: Page, scope: string) =>
           const hits = (dx: number, dy: number) =>
             target.contains(document.elementFromPoint(x + dx, y + dy));
           // Days that stand side by side share the width of the screen.
-          const across = !!el.closest(".grid, .cal, .weekdays");
+          const across = !!el.closest(".grid, .cal, .weekdays, .week-days, .month-days");
           const tall = box.height >= 44 || (hits(0, -21) && hits(0, 21));
           const wide = box.width >= 44 || (hits(-21, 0) && hits(21, 0)) || across;
           return !tall || !wide;
@@ -122,7 +122,7 @@ test("Windows high contrast shows ticks, switches and what is chosen", async ({ 
       });
   await row(page, "Wake").click();
   const tick = (state: string) => look(`.habit-row${state} .tick`);
-  expect((await tick(":not(.is-done)")).borderTopWidth).toBe("1px");
+  expect((await tick(":not(.is-done)")).borderTopWidth).toBe("2px");
   expect((await tick(".is-done")).fill).not.toBe((await tick(":not(.is-done)")).fill);
   for (const chosen of [".chip.is-on", ".tabbar a.is-on"])
     expect(await look(chosen), chosen).not.toEqual(
@@ -149,7 +149,9 @@ test("Windows high contrast shows ticks, switches and what is chosen", async ({ 
   expect(await look(on ?? "")).not.toEqual(await look(off ?? ""));
   const colours = await page
     .locator(".swatch")
-    .evaluateAll((list) => new Set(list.map((el) => getComputedStyle(el).backgroundColor)).size);
+    .evaluateAll(
+      (list) => new Set(list.map((el) => getComputedStyle(el, "::before").backgroundColor)).size,
+    );
   expect(colours).toBeGreaterThan(5);
   await page.goto("./#/stats");
   const keys = page.locator(".legend").first().locator(".key");
@@ -162,7 +164,12 @@ test("Windows high contrast shows ticks, switches and what is chosen", async ({ 
 for (const [name, settings] of Object.entries({
   light: { theme: "light" },
   dark: { theme: "dark" },
-  simple: { theme: "light", look: "simple" },
+  "own colours": {
+    theme: "light",
+    lightAccent: "#1e3a8a",
+    lightBackground: "#fdf6e3",
+    habitColors: true,
+  },
 } as const))
   test(`every screen passes the accessibility checks, ${name}`, async ({ page }) => {
     test.setTimeout(90_000);

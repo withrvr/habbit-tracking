@@ -5,42 +5,47 @@ Run once when the icon changes: python3 scripts/make-icons.py (needs Pillow).
 """
 from PIL import Image, ImageDraw
 
-ACCENT = (99, 102, 241, 255)
-WHITE = (255, 255, 255, 255)
+SOFT = (238, 238, 235, 255)
+ACCENT = (255, 210, 63, 255)
+INK = (21, 21, 21, 255)
+# How far down the day that fills up begins, as in icon.svg.
+EDGE = 196 / 512
 
 
-def draw(size: int, maskable: bool) -> Image.Image:
+def draw(size: int, shape: str) -> Image.Image:
+    """The icon as `rounded`, or full bleed: `square`, or `maskable` with room around the tick."""
     scale = 4  # draw large, then downsample for smooth edges
     s = size * scale
-    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    img = Image.new("RGBA", (s, s), SOFT)
     d = ImageDraw.Draw(img)
-    if maskable:
-        d.rectangle([0, 0, s, s], fill=ACCENT)  # full bleed; the OS applies the mask
-        inset = 0.2  # keep the tick inside the 80% safe zone
-    else:
-        d.rounded_rectangle([0, 0, s - 1, s - 1], radius=int(s * 112 / 512), fill=ACCENT)
-        inset = 0.0
+    d.rectangle([0, int(s * EDGE), s, s], fill=ACCENT)
+    inset = 0.08 if shape == "maskable" else 0.0  # the tick stays in the 80% that is never cut
     k = s * (1 - 2 * inset) / 512
     o = s * inset
     pts = [(o + 146 * k, o + 268 * k), (o + 224 * k, o + 346 * k), (o + 372 * k, o + 176 * k)]
-    w = int(56 * k)
-    d.line(pts, fill=WHITE, width=w, joint="curve")
+    w = int(60 * k)
+    d.line(pts, fill=INK, width=w, joint="curve")
     for x, y in (pts[0], pts[-1]):
-        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=WHITE)
+        d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=INK)
+    if shape == "rounded":
+        mask = Image.new("L", (s, s), 0)
+        ImageDraw.Draw(mask).rounded_rectangle([0, 0, s - 1, s - 1], int(s * 112 / 512), fill=255)
+        img.putalpha(mask)
     return img.resize((size, size), Image.LANCZOS)
 
 
-for size, maskable, name in [
-    (192, False, "icon-192.png"),
-    (512, False, "icon-512.png"),
-    (512, True, "icon-maskable-512.png"),
+for size, shape, name in [
+    (192, "rounded", "icon-192.png"),
+    (512, "rounded", "icon-512.png"),
+    (512, "maskable", "icon-maskable-512.png"),
+    (180, "square", "apple-touch-icon.png"),
 ]:
-    draw(size, maskable).save(f"public/icons/{name}", optimize=True)
+    draw(size, shape).save(f"public/icons/{name}", optimize=True)
     print("wrote", name)
 
 
 def glyph(name: str) -> Image.Image:
-    """White strokes on the accent colour, on a grid of 24 like src/ui/Icon.tsx."""
+    """Dark strokes on the accent colour, on a grid of 24 like src/ui/Icon.tsx."""
     lines = {
         "new": [[(12, 6), (12, 18)], [(6, 12), (18, 12)]],
         "note": [[(7, 8), (17, 8)], [(7, 12), (17, 12)], [(7, 16), (13, 16)]],
@@ -56,9 +61,9 @@ def glyph(name: str) -> Image.Image:
     w = s * 2 // 24
     for line in lines:
         pts = [(x * s / 24, y * s / 24) for x, y in line]
-        d.line(pts, fill=WHITE, width=w, joint="curve")
+        d.line(pts, fill=INK, width=w, joint="curve")
         for x, y in pts:
-            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=WHITE)
+            d.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=INK)
     return img.resize((size, size), Image.LANCZOS)
 
 

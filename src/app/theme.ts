@@ -1,35 +1,59 @@
-import { computed, effect, signal } from "@preact/signals";
-import { settings } from "../state/app";
+import { computed, effect } from "@preact/signals";
+import { type Palette, palette, type ThemeName } from "../domain/colors";
+import type { Settings } from "../domain/types";
+import { settings, today } from "../state/app";
+import { dayPercent } from "../state/scores";
+import { route } from "./router";
+import { media, wide } from "./screen";
 
-const media = typeof matchMedia !== "undefined" ? matchMedia("(prefers-color-scheme: dark)") : null;
-const systemDark = signal(media?.matches ?? false);
-media?.addEventListener("change", (e) => {
-  systemDark.value = e.matches;
-});
+const systemDark = media("(prefers-color-scheme: dark)");
 
 /** The theme actually shown: the setting, or the system's when set to "system". */
-export const effectiveTheme = computed<"light" | "dark">(() => {
+export const effectiveTheme = computed<ThemeName>(() => {
   const t = settings.value.theme;
   if (t === "system") return systemDark.value ? "dark" : "light";
   return t;
 });
 
-/** What Appearance says, as attributes on <html> for the styles, and the browser's top bar colour. */
+export const paletteOf = (theme: ThemeName, s: Settings = settings.value): Palette =>
+  theme === "dark"
+    ? palette(theme, s.darkAccent, s.darkBackground)
+    : palette(theme, s.lightAccent, s.lightBackground);
+
+/** The palette as custom properties: `onAccent` is `--on-accent`. */
+export function cssColors({ levels, ...plain }: Palette): Record<string, string> {
+  const vars = Object.entries(plain).map(([k, v]) => [
+    `--${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
+    v,
+  ]);
+  return Object.fromEntries([...vars, ...levels.map((v, i) => [`--level-${i}`, v])]);
+}
+
+/** What Appearance says, on <html> for the styles, and the colour of the browser's top bar. */
 export function applyTheme(): void {
   effect(() => {
-    const { look, accent, density, cells, showEmoji, weekendTint } = settings.value;
+    const { density, cells, showEmoji, weekendTint, habitColors } = settings.value;
+    const theme = effectiveTheme.value;
+    const colors = paletteOf(theme);
     const root = document.documentElement;
     Object.assign(root.dataset, {
-      theme: effectiveTheme.value,
-      look,
-      accent,
+      theme,
       density,
       cells,
       emoji: showEmoji ? "on" : "off",
       weekend: weekendTint ? "on" : "off",
+      colors: habitColors ? "on" : "off",
     });
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim());
+    for (const [name, value] of Object.entries(cssColors(colors)))
+      root.style.setProperty(name, value);
+  });
+  effect(() => {
+    // The bar goes on into what is at the top: the day that fills up, or the page.
+    const { bg, soft, accent } = paletteOf(effectiveTheme.value);
+    const r = route.value;
+    const date = (r.name === "day" && r.date) || today.value;
+    const onDay = wide.value || r.name === "day";
+    const top = onDay ? (dayPercent(date) === 100 ? accent : soft) : bg;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", top);
   });
 }

@@ -1,3 +1,5 @@
+import type { Hex, ThemeName } from "./colors";
+import { ACCENTS, BACKGROUNDS } from "./palettes";
 import type { Settings } from "./types";
 
 /**
@@ -10,6 +12,7 @@ type Plain = Exclude<keyof Settings, "dayParts" | "newHabit" | "templates" | "co
 type KeyOf<T> = { [K in Plain]: Settings[K] extends T ? K : never }[Plain];
 
 type TimeKey = "morningAt" | "eveningAt" | "quietFrom" | "quietTo";
+type ColorKey = "lightAccent" | "lightBackground" | "darkAccent" | "darkBackground";
 
 interface Text {
   label: string;
@@ -18,12 +21,12 @@ interface Text {
   needs?: KeyOf<boolean>;
 }
 type ChoiceField = {
-  [K in Exclude<KeyOf<string>, TimeKey>]: Text & {
+  [K in Exclude<KeyOf<string>, TimeKey | ColorKey>]: Text & {
     kind: "choice";
     key: K;
     options: readonly (readonly [Settings[K], string])[];
   };
-}[Exclude<KeyOf<string>, TimeKey>];
+}[Exclude<KeyOf<string>, TimeKey | ColorKey>];
 type ToggleField = Text & { kind: "toggle"; key: KeyOf<boolean> };
 type NumberField = Text & {
   kind: "number";
@@ -31,9 +34,14 @@ type NumberField = Text & {
   options: readonly (readonly [number, string])[];
 };
 type TimeField = Text & { kind: "time"; key: TimeKey };
-type ColorField = Text & { kind: "color"; key: "accent" };
-export type SettingField =
-  Exclude<ChoiceField, { key: "accent" }> | ToggleField | NumberField | TimeField | ColorField;
+export type ColorField = Text & {
+  kind: "color";
+  key: ColorKey;
+  /** The theme it is for: each has its own colours. */
+  theme: ThemeName;
+  presets: readonly (readonly [Hex, string])[];
+};
+export type SettingField = ChoiceField | ToggleField | NumberField | TimeField | ColorField;
 
 export interface SettingGroup {
   id: string;
@@ -59,17 +67,6 @@ export const SETTING_GROUPS: SettingGroup[] = [
       },
       {
         kind: "choice",
-        key: "look",
-        label: "Look",
-        hint: "Simple is flat and quiet: white areas, thin lines, less around the list.",
-        options: [
-          ["soft", "Soft"],
-          ["simple", "Simple"],
-        ],
-      },
-      { kind: "color", key: "accent", label: "Accent colour" },
-      {
-        kind: "choice",
         key: "density",
         label: "Rows",
         options: [
@@ -82,12 +79,46 @@ export const SETTING_GROUPS: SettingGroup[] = [
         key: "cells",
         label: "Tick boxes",
         options: [
-          ["square", "Square"],
           ["round", "Round"],
+          ["square", "Square"],
         ],
+      },
+      {
+        kind: "toggle",
+        key: "habitColors",
+        label: "A colour for each habit",
+        hint: "Its ticks take it. Off: one colour for everything.",
       },
       { kind: "toggle", key: "showEmoji", label: "Show the emoji of habits" },
       { kind: "toggle", key: "weekendTint", label: "Shade weekends in the grid" },
+    ],
+  },
+  {
+    id: "colors",
+    title: "Colours",
+    fields: [
+      {
+        kind: "color",
+        key: "lightAccent",
+        theme: "light",
+        label: "Colour",
+        presets: ACCENTS,
+      },
+      {
+        kind: "color",
+        key: "lightBackground",
+        theme: "light",
+        label: "Background",
+        presets: BACKGROUNDS.light,
+      },
+      { kind: "color", key: "darkAccent", theme: "dark", label: "Colour", presets: ACCENTS },
+      {
+        kind: "color",
+        key: "darkBackground",
+        theme: "dark",
+        label: "Background",
+        presets: BACKGROUNDS.dark,
+      },
     ],
   },
   {

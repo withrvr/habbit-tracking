@@ -1,0 +1,539 @@
+/* A day: the block that fills up, what is next, its habits, to-dos and notes. */
+
+/* A swipe to the side changes the day. */
+.today {
+  touch-action: pan-y pinch-zoom;
+}
+
+.hero {
+  margin: calc(-1 * (var(--s5) + env(safe-area-inset-top)))
+    calc(-1 * max(var(--gutter), env(safe-area-inset-right))) var(--s5)
+    calc(-1 * max(var(--gutter), env(safe-area-inset-left)));
+}
+
+.hero .fill-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 352px;
+  padding: calc(10px + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) 14px
+    max(var(--gutter), env(safe-area-inset-left));
+}
+
+@media (min-width: 700px) {
+  .hero .fill-in {
+    min-height: 420px;
+  }
+}
+
+.hero-bar {
+  display: flex;
+  align-items: center;
+}
+
+.hero .period-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.125rem;
+}
+
+.period-title button > span:last-child {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.hero .add-btn {
+  margin-left: var(--s2);
+}
+
+/* The words stay clear of the two buttons at the right. */
+.hero .score-words {
+  padding-right: 88px;
+}
+
+.hero-foot {
+  position: absolute;
+  right: calc(var(--gutter) - 11px);
+  bottom: 14px;
+  display: flex;
+}
+
+/* ---- next ------------------------------------------------------------------------------ */
+
+.next {
+  margin-bottom: var(--s6);
+}
+
+.next .is-overdue {
+  color: var(--danger);
+}
+
+.next-box {
+  display: grid;
+  gap: var(--s4);
+}
+
+.next-habit,
+.next-box:not(:has(.next-habit)) {
+  align-items: center;
+}
+
+.next-habit {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  min-height: 56px;
+  text-align: left;
+}
+
+.next-emoji {
+  flex: none;
+  font-size: 2.5rem;
+  line-height: 1.1;
+}
+
+.next-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+}
+
+.next-text strong {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.next-text small {
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 699.98px) {
+  .next-box:not(:has(.next-habit)) {
+    grid-template-columns: auto 1fr;
+  }
+
+  .next-box > .btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 700px) {
+  .next-box {
+    display: flex;
+    align-items: center;
+    gap: var(--s5);
+    padding: 28px;
+    border: 2px solid var(--text);
+    border-radius: var(--r-l);
+  }
+
+  .next-habit,
+  .next-box > .next-text {
+    flex: 1;
+    gap: var(--s5);
+  }
+
+  .next-box > .next-text {
+    gap: 2px;
+  }
+
+  .next-emoji {
+    font-size: 3.25rem;
+  }
+
+  .next-text strong {
+    font-size: 2.125rem;
+  }
+
+  .next-box > .btn {
+    width: auto;
+    min-width: 128px;
+  }
+}
+
+/* ---- pages, sections, habits ------------------------------------------------------------- */
+
+.page-title {
+  margin-top: var(--s5);
+  font-size: 1.625rem;
+}
+
+.page-title button,
+.section-toggle,
+.habit-row {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: pan-y;
+}
+
+.page-title button,
+.section-toggle {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  text-align: left;
+}
+
+.page-title span,
+.section-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.count,
+.section-time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+[aria-expanded] > svg {
+  color: var(--muted);
+  transition: transform 0.15s var(--ease);
+}
+
+[aria-expanded="false"] > svg {
+  transform: rotate(-90deg);
+}
+
+.section-block {
+  margin-bottom: var(--s5);
+}
+
+.section-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.empty-section {
+  width: 100%;
+  min-height: 56px;
+  border-bottom: 1px solid var(--line);
+}
+
+.add-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.add-row:hover {
+  color: var(--text);
+}
+
+.habit-item,
+.todo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.habit-row {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+  min-height: 56px;
+  padding: var(--s2) 0;
+  text-align: left;
+}
+
+.habit-row[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.habit-emoji {
+  flex: none;
+  width: 30px;
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+
+.habit-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.habit-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.is-done .habit-name {
+  color: var(--muted);
+}
+
+.habit-facts {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.habit-time {
+  flex: none;
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The words say it too: "now", "late". */
+.is-due .habit-time {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.is-overdue .habit-time {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.streak {
+  white-space: nowrap;
+}
+
+.streak.is-at-risk {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.habit-facts .streak + :not(:empty)::before {
+  content: " · ";
+}
+
+.tick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 30px;
+  height: 30px;
+  border: 2px solid var(--text);
+  border-radius: 15px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.15s var(--ease),
+    border-color 0.15s var(--ease);
+}
+
+.tick.is-part {
+  height: 34px;
+  padding: 0 var(--s3);
+  border-radius: 17px;
+}
+
+.is-done .tick {
+  border-color: var(--hc);
+  background: var(--hc);
+  color: var(--on-hc);
+}
+
+/* ---- to-dos and notes ----------------------------------------------------------------------- */
+
+.todo-tick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  min-height: 56px;
+  font-size: 1.125rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.todo-box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--text);
+  border-radius: 50%;
+}
+
+.todo.is-done .todo-tick {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.todo.is-done .todo-box {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.todo-add {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  color: var(--muted);
+}
+
+.todo-add > svg {
+  margin: 0 6px;
+}
+
+.todo-add input {
+  flex: 1;
+  min-height: 56px;
+  padding: 0 var(--s1);
+  background: none;
+  color: var(--text);
+}
+
+.todo-add input:focus-visible {
+  outline-offset: -3px;
+}
+
+.old-todos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.old-todos .actions {
+  margin: 0;
+}
+
+.old-todos span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.add-note {
+  margin-left: auto;
+}
+
+.note {
+  display: grid;
+  gap: var(--s1);
+  width: 100%;
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.note-filter {
+  margin-top: var(--s3);
+}
+
+/* ---- notices --------------------------------------------------------------------------- */
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s4);
+}
+
+.banner span {
+  flex: 1 1 180px;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+:is(.missed-list, .report-list) li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 56px;
+  padding-block: var(--s1);
+  border-bottom: 1px solid var(--line);
+}
+
+:is(.missed-list, .report-list) li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.missed-list, .report-list) .btn,
+.report-list small {
+  flex: none;
+}
+
+/* ---- the first start ----------------------------------------------------------------------- */
+
+.welcome {
+  height: 240px;
+  margin-bottom: var(--s6);
+  border-radius: var(--r-l);
+}
+
+.onboarding h1 {
+  max-width: 12ch;
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  max-width: 44ch;
+  margin: var(--s4) 0 var(--s5);
+  font-size: 1.125rem;
+}
+
+.onboarding .btn-block + .btn-block {
+  margin-top: var(--s2);
+}
+
+@media (min-width: 700px) {
+  .onboarding h1 {
+    font-size: 4.5rem;
+  }
+
+  .onboarding .btn-block.btn-block {
+    width: auto;
+    margin: 0 var(--s2) 0 0;
+  }
+
+  .onboarding .template-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 56px;
+  }
+}

@@ -1,0 +1,293 @@
+/* The page, its columns, its header, and the navigation at each width. */
+
+.main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: calc(var(--s5) + env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right))
+    calc(var(--navbar-h) + var(--navbar-gap) + var(--s6) + env(safe-area-inset-bottom))
+    max(var(--gutter), env(safe-area-inset-left));
+}
+
+.main > * {
+  min-width: 0;
+}
+
+/* What gets the focus must not scroll to below the bar. */
+@media (max-width: 959.98px) {
+  html {
+    scroll-padding-bottom: calc(
+      var(--navbar-h) +
+      var(--navbar-gap) +
+      var(--s3) +
+      env(safe-area-inset-bottom)
+    );
+  }
+}
+
+.block,
+.extras {
+  margin-top: var(--s6);
+}
+
+.block > h2,
+.extras > .section-head {
+  margin-bottom: var(--s3);
+}
+
+.block p {
+  margin: var(--s2) 0;
+  overflow-wrap: anywhere;
+}
+
+.block p + :is(.btn, .actions) {
+  margin-top: var(--s2);
+}
+
+/* A heading that opens something is as large as a finger. */
+:is(h2, h3) > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.block .actions.start {
+  margin-top: var(--s3);
+}
+
+/* Two columns where there is room for two. */
+.columns > * {
+  min-width: 0;
+}
+
+@media (min-width: 700px) {
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 56px;
+    align-items: start;
+  }
+
+  /* An only one takes a comfortable width and no more. */
+  .columns > :only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- the top of a screen ------------------------------------------------------------- */
+
+.page-head,
+.sub-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  min-height: 56px;
+  margin-bottom: var(--s5);
+}
+
+.sub-head {
+  align-items: center;
+}
+
+/* The arrow stands in line with the text below it. */
+.sub-head > .icon-btn:first-child {
+  margin-left: -11px;
+}
+
+.page-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.page-heading,
+.page-head .period-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.period-title button {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.page-sub {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.page-tools {
+  display: flex;
+  flex: none;
+  gap: var(--s1);
+}
+
+.page-tools > .icon-btn:last-child:not(.add-btn) {
+  margin-right: -11px;
+}
+
+/* Always takes its place in the header, so changing day never moves the page (#14). */
+.back-today.is-hidden {
+  visibility: hidden;
+}
+
+@media (min-width: 700px) {
+  .page-head .period-title,
+  .page-heading {
+    font-size: 3rem;
+  }
+}
+
+/* ---- the bar of a phone and a tablet ---------------------------------------------------- */
+
+.tabbar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--navbar-gap) + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  gap: var(--s1);
+  height: var(--navbar-h);
+  padding: 6px;
+  transform: translateX(-50%);
+  border-radius: var(--pill);
+  background: var(--nav);
+  color: var(--on-nav);
+}
+
+.tabbar a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  border-radius: 26px;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.tabbar a:focus-visible {
+  outline-color: var(--accent);
+  outline-offset: -4px;
+}
+
+.tabbar a.is-on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* The icons say it; a screen reader reads the words. */
+.main ~ .tabbar span,
+.tabbar:not(.panel *) span {
+  position: absolute;
+  overflow: hidden;
+  opacity: 0;
+}
+
+@media (max-width: 340px) {
+  .tabbar a {
+    width: 50px;
+  }
+}
+
+/* ---- the panel of a wide screen ------------------------------------------------------------ */
+
+@media (min-width: 960px) {
+  body {
+    padding-left: var(--panel-w);
+  }
+
+  .main {
+    padding-block: 48px 64px;
+  }
+
+  .main.is-month,
+  .main.is-charts {
+    max-width: 1240px;
+  }
+}
+
+.panel {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  width: var(--panel-w);
+  overflow-y: auto;
+  background: var(--soft);
+}
+
+.panel > .fill {
+  display: grid;
+  min-height: 100%;
+}
+
+.panel .fill-in {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s5);
+  padding: 40px 32px 32px 40px;
+}
+
+.panel .tabbar {
+  position: static;
+  flex-direction: column;
+  gap: 2px;
+  height: auto;
+  padding: 0;
+  transform: none;
+  background: none;
+  color: inherit;
+}
+
+.panel .tabbar a {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  width: fit-content;
+  min-height: 46px;
+  border-radius: var(--r-s);
+  font-size: 1.625rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.panel .tabbar svg {
+  display: none;
+}
+
+.panel .fill-in:not(.fill-over) .tabbar a:not(.is-on) {
+  color: var(--muted);
+}
+
+.panel .fill-in:not(.fill-over) .tabbar a:hover {
+  color: var(--text);
+}
+
+.panel .tabbar a.is-on {
+  background: none;
+  color: inherit;
+}
+
+.panel .tabbar a.is-on::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.panel .score {
+  margin-top: auto;
+}
+
+.panel .theme-btn {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+}

@@ -1,0 +1,233 @@
+/* What comes over a screen: sheets, the question before something is deleted, toasts. */
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 92dvh;
+  margin: auto auto 0;
+  padding: 0;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+/* On a dark page a dark sheet needs an edge. */
+[data-theme="dark"] .sheet {
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.sheet[open] {
+  animation: sheet-in 0.22s var(--ease);
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 700px) {
+  .sheet {
+    margin: auto;
+    border-radius: var(--r-l);
+  }
+}
+
+.sheet-body {
+  --pad: 20px;
+  padding: var(--s4) var(--pad) calc(var(--s5) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 700px) {
+  .sheet-body {
+    --pad: 28px;
+    padding-top: var(--s5);
+  }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.sheet-head h2 {
+  min-width: 0;
+  padding-top: 5px;
+  font-size: 1.625rem;
+}
+
+.sheet-head .icon-btn {
+  margin-right: -10px;
+}
+
+.sheet-sub {
+  margin: 0 0 var(--s3);
+  overflow-wrap: anywhere;
+}
+
+/* Save stays in reach while a long form scrolls. */
+.sheet-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--pad));
+  padding: var(--s3) var(--pad);
+  background: var(--bg);
+}
+
+.sheet-actions .btn-primary {
+  flex: 1;
+  max-width: 260px;
+}
+
+.danger-box {
+  padding: var(--s4);
+  border: 2px solid var(--danger);
+  border-radius: var(--r);
+}
+
+.danger-box p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.template-preview section {
+  margin-top: var(--s5);
+}
+
+.section-title {
+  margin-bottom: var(--s1);
+  font-size: 1.125rem;
+}
+
+.import-facts {
+  font-weight: 600;
+}
+
+.import-problems ul {
+  margin-top: var(--s1);
+  padding-left: var(--s5);
+  list-style: disc;
+}
+
+.import-choice {
+  display: grid;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+
+.runs li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s3);
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcuts {
+  margin: 0;
+}
+
+.shortcuts > div {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.shortcuts dt {
+  display: flex;
+  flex: 0 0 116px;
+  gap: var(--s1);
+}
+
+.shortcuts dd {
+  margin: 0;
+}
+
+/* ---- toasts ---------------------------------------------------------------------- */
+
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--navbar-h) + var(--navbar-gap) + var(--s3) + env(safe-area-inset-bottom));
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  width: min(480px, calc(100vw - 2 * var(--s4)));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .toasts {
+    left: calc(50% + var(--panel-w) / 2);
+    bottom: var(--s5);
+  }
+}
+
+/* In a sheet the buttons are at the bottom. */
+.sheet .toasts {
+  top: calc(var(--s3) + env(safe-area-inset-top));
+  bottom: auto;
+  left: 50%;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 56px;
+  padding: var(--s2) var(--s5);
+  border-radius: var(--r-l);
+  background: var(--strong);
+  color: var(--on-strong);
+  box-shadow: 0 0 0 2px var(--bg);
+  pointer-events: auto;
+  animation: sheet-in 0.2s var(--ease);
+}
+
+.toast span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.toast-error {
+  background: var(--danger);
+}
+
+.toast-action {
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.party {
+  font-size: 1.6rem;
+  font-style: normal;
+  animation: party 0.9s var(--ease) 2;
+}
+
+@keyframes party {
+  30% {
+    transform: scale(1.4) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.2) rotate(12deg);
+  }
+}

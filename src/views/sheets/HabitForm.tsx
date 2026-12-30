@@ -20,9 +20,9 @@ import {
   today,
 } from "../../state/app";
 import { closeSheet } from "../../state/sheet";
-import { ColorField, EmojiField, NameField, WeekdayField } from "../../ui/fields";
-import { DosesField, GoalField, Stepper, TimeField } from "../../ui/planFields";
-import { ReminderField } from "../../ui/ReminderField";
+import { ColorField, EmojiField, NameField, WeekdayField } from "../../ui/forms/fields";
+import { DosesField, GoalField, Stepper, TimeField } from "../../ui/forms/planFields";
+import { ReminderField } from "../../ui/forms/ReminderField";
 import { Sheet } from "../../ui/Sheet";
 import { showToast } from "../../ui/toast";
 

@@ -32,7 +32,7 @@ test("add a habit, tick it, and it stays ticked after reload", async ({ page }) 
   await expect(habit).toHaveAttribute("aria-pressed", "false");
   await habit.click();
   await expect(habit).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("1/1 done")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Progress" })).toContainText("1 of 1 done");
 
   await page.reload();
   await expect(row(page, "Drink water")).toHaveAttribute("aria-pressed", "true");
@@ -254,18 +254,22 @@ test("going to another day and back never moves the page (#14)", async ({ page }
   await page.getByRole("button", { name: /Add my first habit/ }).click();
   await page.getByLabel("Name").fill("Walk");
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  const summary = page.getByRole("region", { name: "Progress" });
-  const top = async () => (await summary.boundingBox())?.y;
-  const before = await top();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // The arrows stay under the finger, and what is above the list keeps its height.
+  const place = async () => ({
+    arrow: await page.getByRole("button", { name: "Previous day" }).boundingBox(),
+    head: await page.locator(".hero, .page-head").boundingBox(),
+  });
+  const before = await place();
   const back = page.getByRole("button", { name: "Back to today" });
   await expect(back).toBeHidden();
 
   await page.getByRole("button", { name: "Previous day" }).click();
   await expect(page.getByRole("button", { name: /^Choose a date.*yesterday$/ })).toBeVisible();
-  expect(await top()).toBe(before);
+  expect(await place()).toEqual(before);
   await back.click();
   await expect(back).toBeHidden();
-  expect(await top()).toBe(before);
+  expect(await place()).toEqual(before);
 });
 
 test("a mistyped year is refused", async ({ page }) => {

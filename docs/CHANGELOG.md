@@ -5,6 +5,38 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.11.0 - 2026-12-30
+
+A new look, called Focus: the day fills up with one colour as you do it.
+
+### Added
+
+- **Next**: the top of Today shows the one habit that is due now, late or next, from any page, with
+  one **Done** button. It says so when the day is done.
+- **Your own colours** in Settings: any colour instead of yellow, and any background, **for light and
+  for dark apart**, each with a preview. Text stays readable whatever is chosen.
+- **Firefox, Safari, iPhone and iPad** are supported besides Chrome and Edge. The Menu says how to
+  put the app on the Home Screen of an iPhone.
+- A layout for tablets and wide screens: two columns, and a panel that fills up with the day.
+- The week and the month begin with a bar or square for each day, filled as far as it was done.
+- `design/`: a picture of every screen on phone, tablet and desktop, in light and in dark. It
+  replaces the PDFs in `lookbook/`.
+
+### Changed
+
+- Every screen, the pictures to share and the icon have the new look.
+- An accent that was chosen before becomes the colour of both themes. The setting "Look" is gone.
+- Ticks have one colour. **A colour for each habit** in Settings brings back the habits' own.
+- "Overdue" reads "late". The **Now** chip became **Next**.
+
+### Fixed
+
+- A tick is stored the moment it is made, also when the app is closed the same instant. While the
+  app was still starting it could get lost.
+- Pushing a row of chips or a table past its start on a busy device no longer leaves the app.
+- The menu of a to-do can be reached with a finger.
+- Rows of the bar charts can be pressed anywhere, not only on the name.
+
 ## 0.10.0 - 2026-12-30
 
 What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 brought up, and a light start.

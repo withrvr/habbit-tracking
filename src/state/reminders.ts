@@ -1,5 +1,6 @@
 import { effect, untracked } from "@preact/signals";
 import { dayHash, go, route } from "../app/router";
+import { groupBy } from "../domain/group";
 import {
   isWanted,
   leftOn,
@@ -131,7 +132,7 @@ async function deliverAll(due: Notice[]) {
   const own = due.filter((n) => !n.habitId);
   const byHabit = due.filter((n) => n.habitId);
   for (const n of own) await deliver(n);
-  for (const list of Map.groupBy(byHabit, (n) => moment(n.date, n.at)).values())
+  for (const list of groupBy(byHabit, (n) => moment(n.date, n.at)).values())
     if (list.length <= MANY) for (const n of list) await deliver(n);
     else await deliverMany(list, `${list.length} habits now`);
 }

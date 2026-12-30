@@ -86,6 +86,12 @@ export const monthName = formatter({ month: "short" });
 /** "7 Dec". */
 export const formatDay = formatter({ day: "numeric", month: "short" });
 
+const wholeDay = formatter({ weekday: "long", day: "numeric", month: "long" });
+const shortDay = formatter({ weekday: "short", day: "numeric", month: "long" });
+/** "Wednesday 9 December" or "Wed 9 December", and the year when it is not this one. */
+export const formatWhole = (date: ISODate, today: ISODate, short = false): string =>
+  `${(short ? shortDay : wholeDay)(date).replace(",", "")}${date.slice(0, 4) === today.slice(0, 4) ? "" : ` ${date.slice(0, 4)}`}`;
+
 /** The earlier or the later of two dates. */
 export const earlier = (a: ISODate, b: ISODate): ISODate => [a, b].sort()[0] ?? a;
 export const later = (a: ISODate, b: ISODate): ISODate => [a, b].sort()[1] ?? a;

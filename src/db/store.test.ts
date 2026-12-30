@@ -183,4 +183,23 @@ describe("IndexedDB store", () => {
     expect(await store.installId()).toBe("0123abcd");
     store.close();
   });
+
+  it("turns the accent of 0.10.0 into the colour of both themes", async () => {
+    const name = "test-colours";
+    const old = await openDB(name, 2, { upgrade: (db) => void db.createObjectStore("kv") });
+    await old.put("kv", "teal", "settings.accent");
+    await old.put("kv", "simple", "settings.look");
+    await old.put("kv", "dark", "settings.theme");
+    old.close();
+    const store = await openStore(name);
+    store.close();
+    const now = await openDB(name);
+    expect(await now.getAllKeys("kv")).toEqual([
+      "settings.darkAccent",
+      "settings.lightAccent",
+      "settings.theme",
+    ]);
+    expect(await now.get("kv", "settings.lightAccent")).toBe("#0f766e");
+    now.close();
+  });
 });

@@ -9,11 +9,15 @@
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
-    <meta name="theme-color" content="#f2f2f7" />
+    <meta name="theme-color" content="#eeeeeb" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="A personal habit tracker. Everything stays on your device." />
     <title>Habit Tracker</title>
     <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- iPhone and iPad: "Add to Home Screen" opens it as an app, below the clock. -->
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Habits" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
     <link rel="icon" href="./icons/icon-192.png" type="image/png" sizes="192x192" />
   </head>

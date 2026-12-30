@@ -115,7 +115,7 @@ export function Tree<T>(props: {
 
   if (tree.length === 0) return null;
   return (
-    <section class="card chart-card" aria-label={props.title}>
+    <section class="chart-card" aria-label={props.title}>
       <header class="chart-head">
         <h2>{props.title}</h2>
       </header>

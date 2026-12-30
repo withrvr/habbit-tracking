@@ -3,23 +3,31 @@ import { chip, hold, NOW, openDemo, row, section } from "./helpers.ts";
 
 const facts = (page: Page, name: string) => row(page, name).locator(".habit-facts");
 const tick = async (page: Page, name: string) => row(page, name).locator(".tick");
-const now = (page: Page) => page.getByRole("button", { name: /^(Now|Overdue) \d/ });
+/** Its time, at the right of the row. */
+const when = (page: Page, name: string) => row(page, name).locator(".habit-time");
+const next = (page: Page) => page.getByRole("region", { name: "Next" });
+/** "Now", "Late" or "Next", over the habit that comes first. */
+const word = (page: Page) => next(page).getByRole("heading");
+const show = (page: Page, name: string) =>
+  next(page).getByRole("button", { name: new RegExp(`^Show ${name}`) });
 
 test("Metformin twice a day is half done after one tick", async ({ page }) => {
   await openDemo(page);
   await chip(page, "Medicine").click();
   const summary = page.getByRole("region", { name: "Progress" });
   const metformin = row(page, "Metformin");
-  await expect(facts(page, "Metformin")).toHaveText("08:00, 20:00 · overdue · 0 of 2 today");
+  await expect(when(page, "Metformin")).toHaveText("08:00, 20:00, late");
+  await expect(facts(page, "Metformin")).toHaveText("0 of 2 today");
   await metformin.click();
   await expect(await tick(page, "Metformin")).toHaveText("1/2");
-  await expect(facts(page, "Metformin")).toHaveText("08:00, 20:00 · 1 of 2 today");
-  await expect(summary).toContainText("0/9 done");
+  await expect(when(page, "Metformin")).toHaveText("08:00, 20:00");
+  await expect(facts(page, "Metformin")).toHaveText("1 of 2 today");
+  await expect(summary).toContainText("0 of 9 done");
   await expect(summary).toContainText("6%"); // half of one habit in nine
   await expect(metformin).toHaveAttribute("aria-pressed", "false");
   await metformin.click();
   await expect(metformin).toHaveAttribute("aria-pressed", "true");
-  await expect(summary).toContainText("1/9 done");
+  await expect(summary).toContainText("1 of 9 done");
   // One tap more clears both doses, and Undo brings them back.
   await metformin.click();
   await expect(metformin).toHaveAttribute("aria-pressed", "false");
@@ -50,20 +58,22 @@ test("Gym 18:00–20:00 is due at 18:30 and overdue at 20:01, wherever you are",
     if (wake) wake.plan = wake.plan.map((v) => ({ ...v, time: { kind: "anytime" } }));
     data.habits = data.habits.filter((h) => h.id !== "metformin");
   });
-  await expect(now(page)).toHaveText("Now 1");
-  await now(page).click();
+  await expect(word(page)).toHaveText("Now");
+  await show(page, "Strength").click();
   await expect(row(page, "Strength")).toBeFocused();
   await expect(row(page, "Strength")).toHaveAccessibleName(/18:00–20:00, now/);
   // The clock moves on while the app stays open.
   await page.clock.runFor("01:31:30");
-  await expect(facts(page, "Strength")).toContainText("overdue");
-  await expect(now(page)).toHaveText("Overdue 1");
+  await expect(when(page, "Strength")).toHaveText("18:00–20:00, late");
+  await expect(word(page)).toHaveText("Late");
   await row(page, "Strength").click();
-  await expect(now(page)).toHaveCount(0);
-  await expect(facts(page, "Strength")).toHaveText("18:00–20:00");
+  // Nothing waits: the next one is still to come.
+  await expect(word(page)).toHaveText("Next");
+  await expect(show(page, "Strength")).toHaveCount(0);
+  await expect(when(page, "Strength")).toHaveText("18:00–20:00");
 });
 
-test("the Now chip opens a folded section on another page", async ({ page }) => {
+test("what is next opens a folded section on another page", async ({ page }) => {
   await openDemo(page, (data) => {
     const s = data.sections.find((x) => x.id === "office");
     if (s) s.collapsed = true;
@@ -72,7 +82,7 @@ test("the Now chip opens a folded section on another page", async ({ page }) => 
     data.habits = data.habits.filter((h) => h.id !== "strength");
   });
   await chip(page, "Medicine").click();
-  await now(page).click();
+  await show(page, "Vitamins").click();
   await expect(row(page, "Vitamins")).toBeFocused();
 });
 
@@ -92,7 +102,8 @@ test("a new habit with a time range, doses, a weekly goal and points", async ({ 
   await expect(sheet.getByText("days a week")).toBeVisible();
   await sheet.getByRole("button", { name: "More: Points" }).click();
   await sheet.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(facts(page, "Eye drops")).toHaveText("22:30–00:30 · 0 of 3 this week");
+  await expect(when(page, "Eye drops")).toHaveText("22:30–00:30");
+  await expect(facts(page, "Eye drops")).toHaveText("0 of 3 this week");
 
   // Edited: three doses, each at its own time.
   await hold(page, row(page, "Eye drops"));
@@ -103,7 +114,8 @@ test("a new habit with a time range, doses, a weekly goal and points", async ({ 
   await sheet.getByLabel("2.").fill("15:15");
   await sheet.getByRole("button", { name: "Daily" }).click();
   await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(facts(page, "Eye drops")).toHaveText("08:00, 15:15, 20:00 · overdue · 0 of 3 today");
+  await expect(when(page, "Eye drops")).toHaveText("08:00, 15:15, 20:00, late");
+  await expect(facts(page, "Eye drops")).toHaveText("0 of 3 today");
 });
 
 test("a section's time shows in its header and goes to new habits", async ({ page }) => {
@@ -119,15 +131,15 @@ test("a section's time shows in its header and goes to new habits", async ({ pag
   await page.getByRole("button", { name: "Add a habit here" }).click();
   await sheet.getByLabel("Name").fill("Floss");
   await sheet.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(facts(page, "Floss")).toHaveText("🌙 Night");
+  await expect(when(page, "Floss")).toHaveText("🌙 Night");
 
   // Deleting the part keeps its hours, and Undo brings it back.
   await page.goto("./#/parts");
   await page.getByRole("button", { name: "Delete Night" }).click();
   await page.goto("./#/today");
-  await expect(facts(page, "Floss")).toHaveText("21:00–00:00");
+  await expect(when(page, "Floss")).toHaveText("21:00–00:00");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(facts(page, "Floss")).toHaveText("🌙 Night");
+  await expect(when(page, "Floss")).toHaveText("🌙 Night");
 });
 
 test("streaks grow, celebrate and show in the grid", async ({ page }) => {
@@ -201,7 +213,7 @@ test("'Also the past' changes only what was edited, and can be undone", async ({
   await sheet.getByRole("button", { name: "At", exact: true }).click();
   await sheet.getByRole("button", { name: "Also the past" }).click();
   await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(facts(page, "Walk 30 minutes")).toContainText("08:00");
+  await expect(when(page, "Walk 30 minutes")).toContainText("08:00");
   await page.goto("./#/month/2026-11");
   await expect(sunday).toHaveAccessibleName(before ?? "");
   await page.getByRole("button", { name: "Undo" }).click();
@@ -228,11 +240,13 @@ test("a weekly goal that is met waits for nothing more", async ({ page }) => {
       updatedAt: "",
     }));
   });
-  await expect(facts(page, "Walk 30 minutes")).toHaveText("07:00 · 2 of 2 this week");
-  await expect(now(page)).toHaveCount(0);
+  await expect(when(page, "Walk 30 minutes")).toHaveText("07:00");
+  await expect(facts(page, "Walk 30 minutes")).toContainText("2 of 2 this week");
+  await expect(show(page, "Black coffee")).toBeVisible();
+  await expect(word(page)).toHaveText("Next");
   // Last week says "that week".
   await page.goto("./#/day/2026-12-02");
-  await expect(facts(page, "Walk 30 minutes")).toHaveText("07:00 · 0 of 2 that week");
+  await expect(facts(page, "Walk 30 minutes")).toHaveText("0 of 2 that week");
 });
 
 test("a skipped habit does not warn about its streak", async ({ page }) => {
@@ -256,7 +270,7 @@ test("a new dose gets a time of its own, and times are kept in order", async ({ 
   expect(new Set(values).size).toBe(4);
   await sheet.getByLabel("1.").fill("21:30");
   await sheet.getByRole("button", { name: "Save" }).click();
-  await expect(facts(page, "Metformin")).toHaveText(/^12:00, 14:00, 20:00, 21:30 · overdue/);
+  await expect(when(page, "Metformin")).toHaveText("12:00, 14:00, 20:00, 21:30, late");
 });
 
 test("a range past midnight still waits after midnight, and counts as on time", async ({
@@ -274,11 +288,11 @@ test("a range past midnight still waits after midnight, and counts as on time", 
   });
   await page.clock.setSystemTime(new Date("2026-12-10T00:10:00"));
   await page.clock.runFor(61_000);
-  await expect(now(page)).toHaveText("Now 1");
-  // Folded away in All: the chip still finds it, on the evening before.
+  await expect(word(page)).toHaveText("Now");
+  // Folded away in All: it is still found, on the evening before.
   await chip(page, "All").click();
   await page.getByRole("button", { name: /^📄 Daily/, expanded: true }).click();
-  await now(page).click();
+  await show(page, "Wake").click();
   await expect(row(page, "Wake")).toBeFocused();
   await expect(row(page, "Wake")).toHaveAccessibleName(/Wed, 9 Dec 2026.*now/);
   await row(page, "Wake").click();
@@ -329,7 +343,7 @@ test("mending a missed day joins two runs and celebrates", async ({ page }) => {
   await expect(walk).toHaveAccessibleName(/streak 3 days/);
 });
 
-test("the Now chip starts with what comes first on the screen", async ({ page }) => {
+test("what is next is what comes first on the screen, and Done moves on", async ({ page }) => {
   await openDemo(page, (data) => {
     const time = { kind: "at", time: "18:30" } as const;
     // "a" is the first by id and the last on the page.
@@ -341,9 +355,25 @@ test("the Now chip starts with what comes first on the screen", async ({ page })
     ];
     data.entries = [];
   });
-  await expect(now(page)).toHaveText("Now 2");
-  await now(page).click();
+  const topBar = page.locator('meta[name="theme-color"]');
+  await expect(topBar).toHaveAttribute("content", "#eeeeeb");
+  await expect(word(page)).toHaveText("Now · 2 waiting");
+  await show(page, "First").click();
   await expect(row(page, "First")).toBeFocused();
+  // A double tap is one tick: the one that takes its place is left alone.
+  await next(page).getByRole("button", { name: "Done: First" }).dblclick();
+  await expect(row(page, "First")).toHaveAttribute("aria-pressed", "true");
+  await expect(show(page, "Second")).toBeVisible();
+  await expect(row(page, "Second")).toHaveAttribute("aria-pressed", "false");
+  await page.waitForTimeout(450);
+  await next(page).getByRole("button", { name: "Done: Second" }).click();
+  await expect(next(page)).toContainText("All habits done");
+  // It does not say that nothing is left while something is.
+  await expect(next(page)).toContainText("1 to-do left");
+  await page.getByRole("button", { name: "Call the dentist" }).first().click();
+  await expect(next(page)).toContainText("Nothing left today");
+  // The day is full to its top, and the bar of the phone above it goes along.
+  await expect(topBar).toHaveAttribute("content", "#ffd23f");
 });
 
 test("clearing the ticks of a past day goes by that day's doses", async ({ page }) => {

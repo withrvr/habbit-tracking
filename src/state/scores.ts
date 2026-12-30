@@ -58,3 +58,6 @@ export function goodDays(upTo: ISODate, list = habits.value): number {
   const first = [upTo, ...list.map((h) => h.startDate)].sort()[0] ?? upTo;
   return overallStreak(list.map(sharesOf), first, upTo, today.value, settings.value.streakPercent);
 }
+
+/** The score of one day, over every page. */
+export const dayPercent = (date: ISODate) => score(habits.value, [date]).percent;

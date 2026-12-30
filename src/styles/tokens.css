@@ -1,71 +1,100 @@
-/* Design tokens (docs/ARCHITECTURE.md §10). Light first; dark overrides below. */
-:root {
+/*
+ * Design tokens (docs/ARCHITECTURE.md §10). The colours that follow from the two the user picks
+ * (--bg, --text, --muted, --line, --edge, --soft, --off, --accent, --on-accent, --good, --danger,
+ * --focus, --level-0 to 4) are worked out in domain/colors.ts and set by app/theme.ts.
+ */
+:root,
+[data-theme] {
   --font:
-    system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
+    "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
+    "Noto Sans Devanagari", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
 
-  --bg: #f2f2f7;
-  --card: #ffffff;
-  --text: #111114;
-  --muted: #6b6b76;
-  --line: #e4e4ea;
-  --box: #ececf1;
-  --danger: #dc2626;
-  --danger-soft: #fdecec;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.04);
+  /* A strong button, and what is chosen: the text and the background change places. */
+  --strong: var(--text);
+  --on-strong: var(--bg);
 
-  /* Habit colours: each passes 3:1 contrast with a white tick in both themes. */
-  --c-green: #059669;
-  --c-blue: #2563eb;
-  --c-purple: #7c3aed;
-  --c-pink: #db2777;
-  --c-teal: #0d9488;
-  --c-orange: #ea580c;
-  --c-red: #dc2626;
-  --c-indigo: #4f46e5;
-  --c-amber: #b45309;
-  --c-cyan: #0e7490;
+  /* The bar at the bottom of a phone. */
+  --nav: var(--text);
+  --on-nav: var(--bg);
 
-  /* Charts: the same whatever the accent, checked for colour blindness and contrast. */
-  --chart-done: #4f46e5;
-  --chart-plan: #047857;
-  --chart-was: #d97706;
-  --good: #047857;
+  /* Lines need more contrast than areas: in light a yellow line would be too weak. */
+  --chart-line: var(--text);
 
-  --r-sm: 10px;
-  --r: 14px;
-  --r-lg: 22px;
+  /* A tick: the accent, or the colour of its habit when Settings says so. */
+  --hc: var(--accent);
+  --on-hc: var(--on-accent);
+
+  --r-s: 10px;
+  --r: 16px;
+  --r-l: 28px;
+  --pill: 999px;
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
   --s4: 16px;
   --s5: 24px;
   --s6: 32px;
-  --tabbar-h: 64px;
-  /* The least height of anything to press: what a finger needs, on a touch screen. */
-  --tap: 0px;
+  /* From the edge of the screen to what is on it. */
+  --gutter: 20px;
+  --navbar-h: 64px;
+  --navbar-gap: 14px;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 [data-theme="dark"] {
-  --bg: #0b0b0f;
-  --card: #17171c;
-  --text: #f4f4f5;
-  --muted: #a1a1aa;
-  --line: #2a2a31;
-  --box: #26262d;
-  --danger: #f87171;
-  --danger-soft: #3a1d1d;
-  --shadow: none;
-  --chart-done: #818cf8;
-  --chart-plan: #10b981;
-  --chart-was: #d97706;
-  --good: #34d399;
   color-scheme: dark;
+  --nav: var(--soft);
+  --on-nav: var(--text);
+  --chart-line: var(--accent);
 }
 
-@media (pointer: coarse) {
+@media (min-width: 700px) {
   :root {
-    --tap: 44px;
+    --gutter: 40px;
   }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --gutter: 56px;
+    --panel-w: 360px;
+  }
+}
+
+/* One colour for each habit, when Settings says so. Each passes 3:1 with a white tick. */
+[data-colors="on"] {
+  --on-hc: #fff;
+}
+.c-green {
+  --c: #059669;
+}
+.c-blue {
+  --c: #2563eb;
+}
+.c-purple {
+  --c: #7c3aed;
+}
+.c-pink {
+  --c: #db2777;
+}
+.c-teal {
+  --c: #0d9488;
+}
+.c-orange {
+  --c: #ea580c;
+}
+.c-red {
+  --c: #dc2626;
+}
+.c-indigo {
+  --c: #4f46e5;
+}
+.c-amber {
+  --c: #b45309;
+}
+.c-cyan {
+  --c: #0e7490;
+}
+[data-colors="on"] :is([class^="c-"], [class*=" c-"]) {
+  --hc: var(--c, var(--accent));
 }

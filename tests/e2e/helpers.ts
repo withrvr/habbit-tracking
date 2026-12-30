@@ -31,12 +31,15 @@ export const chip = (page: Page, name: string) =>
 
 const isTouch = (page: Page) => page.evaluate(() => matchMedia("(pointer: coarse)").matches);
 
+/** The score of the day, or the sum of a week or month. */
+export const summary = (page: Page) => page.getByRole("region", { name: "Progress" });
+
 /** The header of a section, by its name. */
 export const section = (page: Page, name: string) =>
   page.locator(".section-toggle").filter({ hasText: name });
 
 /** To the middle of the screen: clear of the tab bar and of the edges that scroll while dragging. */
-const toMiddle = (target: Locator) =>
+export const toMiddle = (target: Locator) =>
   target.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
 
 async function centre(target: Locator) {
@@ -79,18 +82,22 @@ export async function hold(page: Page, target: Locator) {
   await p.up();
 }
 
-/** Hold `from`, then drag it to just above (or below) `to`. */
+/** Hold `from`, then drag it to just above (or below) `to`, which can be in the other column. */
 export async function drag(page: Page, from: Locator, to: Locator, side: "above" | "below") {
   await toMiddle(to);
   const start = await centre(from);
   const box = await to.boundingBox();
   if (!box) throw new Error("target not visible");
+  const x = box.x + box.width / 3;
   const y = side === "above" ? box.y + 3 : box.y + box.height - 3;
   const p = await pointer(page);
   await p.down(start);
   await page.waitForTimeout(600);
   for (let i = 1; i <= 10; i++) {
-    await p.move({ x: start.x, y: start.y + ((y - start.y) * i) / 10 });
+    await p.move({
+      x: start.x + ((x - start.x) * i) / 10,
+      y: start.y + ((y - start.y) * i) / 10,
+    });
     await page.waitForTimeout(16);
   }
   await page.waitForTimeout(60);

@@ -1,3 +1,4 @@
+import "../../styles/calendar.css";
 import { useState } from "preact/hooks";
 import { go, periodHash } from "../../app/router";
 import {
@@ -156,6 +157,7 @@ export function CalendarSheet({ scope, periodKey }: { scope: Scope; periodKey: s
                         onClick={() => open("day", d)}
                       >
                         <span>{Number(d.slice(8))}</span>
+                        {percent !== null && <i />}
                       </button>
                     </td>
                   );

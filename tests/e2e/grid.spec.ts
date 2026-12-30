@@ -1,13 +1,20 @@
-import { expect, type Page, test } from "@playwright/test";
-import { drag, hold, openAt, openDemo, row, TODAY } from "./helpers.ts";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { drag, hold, openAt, openDemo, row, summary, TODAY } from "./helpers.ts";
 
 const cell = (page: Page, habit: string, day: string) =>
   page.getByRole("button", { name: new RegExp(`^${habit}, ${day}`) });
-const summary = (page: Page) => page.getByRole("region", { name: "Progress" });
+/** Up or down to it only: the days of a month must be in view by themselves. */
+const level = (target: Locator) =>
+  target.evaluate((el) =>
+    window.scrollBy({
+      top: el.getBoundingClientRect().top - window.innerHeight / 2,
+      behavior: "instant",
+    }),
+  );
 
 test("ticks a past day in the week grid, and Today agrees", async ({ page }) => {
   await openDemo(page);
-  await page.getByRole("link", { name: "Grid" }).click();
+  await page.getByRole("link", { name: "Week" }).click();
   await expect(
     page.getByRole("button", { name: /This week|Showing 7 – 13 Dec 2026/ }),
   ).toBeVisible();
@@ -24,7 +31,8 @@ test("ticks a past day in the week grid, and Today agrees", async ({ page }) => 
 test("a month opens at today, and its first days can be fixed from there", async ({ page }) => {
   await openDemo(page);
   await page.goto("./#/month/2026-12");
-  await expect(cell(page, "Wake", "Wed, 9 Dec")).toBeInViewport();
+  await level(cell(page, "Wake", "Wed, 9 Dec"));
+  await expect(cell(page, "Wake", "Wed, 9 Dec")).toBeInViewport({ ratio: 1 });
   const first = cell(page, "Black coffee", "Tue, 1 Dec");
   const was = await first.getAttribute("aria-pressed");
   await first.click();
@@ -45,11 +53,11 @@ test("a skipped day leaves the score and can be taken back", async ({ page }) =>
   await openDemo(page);
   await page.goto("./#/week");
   const target = cell(page, "Wake", "Mon, 7 Dec");
-  await expect(summary(page)).toContainText("/27 done");
+  await expect(summary(page)).toContainText("of 27 done");
   await hold(page, target);
   await page.getByRole("button", { name: "Skip this day" }).click();
   await expect(target).toHaveAccessibleName(/skipped/);
-  await expect(summary(page)).toContainText("/26 done");
+  await expect(summary(page)).toContainText("of 26 done");
   await page.goto("./#/day/2026-12-07");
   await expect(row(page, "Wake")).toHaveAccessibleName(/skipped/);
   await hold(page, row(page, "Wake"));
@@ -168,6 +176,7 @@ for (const width of [320, 360]) {
     for (const tab of await page.getByRole("navigation", { name: "Main" }).getByRole("link").all())
       await expect(tab).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await level(cell(page, "Wake", "Wed, 9 Dec"));
     await expect(cell(page, "Wake", "Wed, 9 Dec")).toBeInViewport({ ratio: 1 });
   });
 }
@@ -177,15 +186,35 @@ test("the grid without any habits offers the start screen", async ({ page }) => 
   await expect(page.getByRole("button", { name: /Start empty|Add my first habit/ })).toBeVisible();
 });
 
-test("a wide screen lists the pages in the sidebar", async ({ page, isMobile }) => {
-  test.skip(isMobile, "phones have tabs only");
+test("a wide screen keeps the day beside every screen", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones have a bar only");
   await openDemo(page);
-  await page.goto("./#/notes");
-  await page
-    .getByRole("navigation", { name: "Main" })
-    .getByRole("button", { name: /Medicine/ })
-    .click();
-  await expect(row(page, "Metformin")).toBeVisible();
+  await row(page, "Wake").click();
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const name of ["Week", "Month", "Stats", "Notes", "Menu"]) {
+    await nav.getByRole("link", { name, exact: true }).click();
+    await expect(nav.locator("[aria-current=page]")).toHaveText(name);
+    await expect(page.getByRole("region", { name: "Today so far" })).toContainText("1 of 9 done");
+  }
+  // On another day it is that day.
+  await page.goto("./#/day/2026-12-08");
+  await expect(summary(page)).toContainText("8 Dec");
+});
+
+test("the days of a week and a month say how much was done, and open", async ({ page }) => {
+  await openDemo(page);
+  await page.goto("./#/week");
+  const week = page.getByRole("navigation", { name: "Days of the week" });
+  await expect(week.getByRole("link")).toHaveCount(7);
+  await expect(week.getByRole("link", { name: /^Thu, 10 Dec 2026$/ })).toBeVisible();
+  await week.getByRole("link", { name: /^Tue, 8 Dec 2026, \d+%/ }).click();
+  await expect(page).toHaveURL(/#\/day\/2026-12-08$/);
+  await page.goto("./#/month/2026-12");
+  const month = page.getByRole("navigation", { name: "Days of the month" });
+  // Whole weeks, from Monday 30 November to Sunday 3 January.
+  await expect(month.getByRole("link")).toHaveCount(35);
+  await month.getByRole("link", { name: /^Wed, 2 Dec 2026, \d+%/ }).click();
+  await expect(page).toHaveURL(/#\/day\/2026-12-02$/);
 });
 
 test("on a wide screen the week fits its card, whatever day it starts on", async ({

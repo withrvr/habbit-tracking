@@ -1,0 +1,422 @@
+/* A week and a month: the days that fill up, and every habit on every day. */
+
+.grid-tools {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--s5);
+}
+
+.scope-switch {
+  margin-right: auto;
+}
+
+/* ---- the days ----------------------------------------------------------------------------- */
+
+.day-name {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.week-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+}
+
+:is(.week-days, .month-days) a {
+  position: relative;
+  min-width: 0;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.week-days a {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+}
+
+.week-days .fill {
+  width: 100%;
+  height: 220px;
+  border-radius: 14px;
+}
+
+.week-days .fill-in {
+  display: grid;
+  align-content: end;
+  height: 100%;
+  padding-bottom: var(--s3);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.fill.is-ahead {
+  background: none;
+}
+
+.week-days .is-ahead {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+
+.is-today > .day-name {
+  padding: 1px 9px;
+  border-radius: 12px;
+  background: var(--strong);
+  color: var(--on-strong);
+  font-weight: 600;
+}
+
+.month-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s1);
+}
+
+.month-days a,
+.month-days .fill {
+  position: relative;
+  border-radius: 14px;
+}
+
+.month-days .fill-in {
+  display: grid;
+  place-content: center;
+  height: 62px;
+  font-size: 1.125rem;
+}
+
+.month-days .fill:not(.is-ahead) .fill-in {
+  font-weight: 700;
+}
+
+/* On a dark page the number stands on the filled part, at the foot. */
+[data-theme="dark"] .month-days .fill:not(.is-ahead) .fill-in {
+  align-content: end;
+  padding-bottom: var(--s2);
+}
+
+.month-days .is-other {
+  color: var(--muted);
+}
+
+.month-days .is-today::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 3px solid var(--text);
+  border-radius: inherit;
+}
+
+.month-days .has-note .fill-in::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+@media (min-width: 700px) {
+  .week-days,
+  .month-days {
+    gap: var(--s2);
+  }
+
+  .week-days .fill {
+    height: 280px;
+  }
+
+  .week-days .fill-in {
+    font-size: 1.75rem;
+  }
+
+  .month-days .fill-in {
+    height: 92px;
+    font-size: 1.375rem;
+  }
+}
+
+.grid-sum {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  margin: var(--s6) 0 var(--s2);
+}
+
+.grid-sum p {
+  margin: 0;
+}
+
+/* ---- the table ------------------------------------------------------------------------------ */
+
+.grid-scroll {
+  /* Holds the hidden labels inside, or they would widen the page. */
+  position: relative;
+  overflow-x: auto;
+}
+
+.grid {
+  --names: 128px;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.grid th,
+.grid td {
+  padding: 0;
+  font-weight: inherit;
+  text-align: center;
+}
+
+.grid tbody tr[data-sort-habit] > * {
+  border-bottom: 1px solid var(--line);
+}
+
+/* Names stay in view while the days scroll. */
+.grid tr > th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg);
+  text-align: left;
+}
+
+.is-month .grid tbody th[scope="row"] {
+  min-width: var(--names);
+  max-width: var(--names);
+}
+
+/* Its circle must not lie on the first day. */
+.grid .more-btn {
+  width: 32px;
+  margin-right: 0;
+}
+
+/* A square reached with the keyboard must not hide behind the names. */
+.cell > button {
+  scroll-margin-left: var(--names);
+}
+
+.is-week .grid tbody th[scope="row"] {
+  width: 99%;
+}
+
+.grid-day a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 32px;
+  height: 56px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.grid-date {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.is-today .grid-date {
+  background: var(--strong);
+  color: var(--on-strong);
+}
+
+.has-note > .grid-date::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.grid-name {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.grid-section .grid-name {
+  position: sticky;
+  left: 0;
+  width: min(100%, 320px);
+  min-height: 52px;
+  padding-top: var(--s2);
+  font-size: 1.125rem;
+  font-weight: 700;
+  /* A long name wraps; it must not widen the days out of view. */
+  contain: inline-size;
+}
+
+.grid-page span {
+  position: sticky;
+  left: 0;
+  display: inline-block;
+  padding-top: var(--s5);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.grid-habit {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 2px var(--s2) 2px 0;
+  text-align: left;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.grid-habit .habit-emoji {
+  width: auto;
+  font-size: 1.125rem;
+}
+
+.grid-habit .habit-name {
+  font-size: 0.9375rem;
+  line-height: 1.2;
+}
+
+.grid-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 700px) {
+  .grid {
+    --names: 210px;
+  }
+
+  .grid-sub {
+    display: none;
+  }
+
+  .grid-habit .habit-name {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 699.98px) {
+  .grid .grid-total {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  /* The seven days stay on screen, and the names get what is left. */
+  .is-week .grid-day a {
+    min-width: 29px;
+  }
+}
+
+.grid-empty {
+  padding: var(--s3) 0;
+}
+
+/* The whole square of the table is the target, not only the box drawn in it. */
+.cell {
+  position: relative;
+}
+
+button.cell-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.cell-box {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--on-hc);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.is-done > .cell-box {
+  background: var(--hc);
+}
+
+.is-extra > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--hc);
+  color: var(--text);
+}
+
+.is-part > .cell-box {
+  background: linear-gradient(90deg, var(--hc) 50%, var(--soft) 50%);
+}
+
+.is-skipped > .cell-box {
+  background: repeating-linear-gradient(-45deg, var(--off) 0 2px, var(--soft) 2px 6px);
+}
+
+.is-rest > .cell-box {
+  background: radial-gradient(var(--edge) 0 2px, transparent 3px);
+}
+
+/* Not done, but the week or month goal can still wait: lighter than a miss. */
+.is-free > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--soft);
+}
+
+.is-today.is-open > .cell-box,
+.is-future > .cell-box {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--edge);
+}
+
+.is-none > .cell-box {
+  visibility: hidden;
+}
+
+.grid .is-met {
+  color: var(--good);
+  font-weight: 700;
+}
+
+.grid .grid-total {
+  padding: 0 var(--s2);
+  color: var(--muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.grid tfoot :is(th, td) {
+  height: 40px;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}

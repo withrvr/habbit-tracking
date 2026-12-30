@@ -95,8 +95,9 @@ test("stats: tiles, filter and the plan line", async ({ page }) => {
   await openWeeks(page);
   await page.goto("./#/stats?range=week");
   const tile = (name: string) => page.locator(".tile").filter({ hasText: name });
-  await expect(tile("This week")).toContainText("69%");
-  await expect(tile("This week")).toContainText("11 pp vs last week");
+  const week = page.locator(".big-bar").filter({ hasText: "This week" });
+  await expect(week).toContainText("69%");
+  await expect(week).toContainText("11 pp vs last week");
   await expect(tile("Perfect days")).toContainText("1 of 3");
 
   const chart = card(page, "Plan and done");
@@ -124,7 +125,7 @@ test("stats: tiles, filter and the plan line", async ({ page }) => {
   await page.getByRole("button", { name: /^Filter/ }).click();
   await page.getByRole("dialog").getByLabel(/Gym/).first().check();
   await page.keyboard.press("Escape");
-  await expect(tile("This week")).toContainText("100%");
+  await expect(week).toContainText("100%");
 });
 
 test("charts work with the keyboard and say what they show", async ({ page }) => {

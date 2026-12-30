@@ -120,7 +120,7 @@ export function Heatmap(props: {
                   y={c.y}
                   width={CELL}
                   height={CELL}
-                  rx={3}
+                  rx={CELL / 2}
                   onPointerEnter={() => setActive(c.date)}
                   onClick={() => props.onPick(c.date)}
                 />

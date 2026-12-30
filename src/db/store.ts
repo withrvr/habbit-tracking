@@ -1,5 +1,6 @@
 import { type DBSchema, type IDBPDatabase, openDB } from "idb";
 import { SCHEMA_VERSION } from "../domain/backup";
+import { carryOldAccent } from "../domain/colors";
 import type { Notice } from "../domain/schedule";
 import type { Entry, Habit, Note, Page, Section, Settings, Todo } from "../domain/types";
 
@@ -68,6 +69,9 @@ export type Op =
   /** Empties every store and the settings. What the app remembers about itself (meta) stays. */
   | { type: "clear" };
 
+const same = (a: Entry, b: Entry | undefined) =>
+  a.updatedAt === b?.updatedAt && a.count === b.count;
+
 /** All writes of one user action go through `apply`, in one transaction. */
 export interface Store {
   load(): Promise<Snapshot>;
@@ -131,6 +135,14 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
           await kv.delete(name);
         }
       }
+      if (oldVersion < 3) {
+        // Each theme has a colour of its own, and there is one look (ADR-012).
+        const kv = tx.objectStore("kv");
+        const accent = await kv.get("settings.accent");
+        for (const [k, v] of Object.entries(carryOldAccent({ accent })))
+          await kv.put(v, `settings.${k}`);
+        for (const k of ["accent", "look"]) await kv.delete(`settings.${k}`);
+      }
     },
     blocking() {
       // A newer version of the app wants to upgrade the database: let it, then become it.
@@ -139,6 +151,17 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
       outdated();
     },
   });
+
+  /** `theirs` stood where `ours` is now: put both together. */
+  async function join(ours: Entry, over: Over, theirs: Entry): Promise<Entry> {
+    const tx = db.transaction("entries", "readwrite");
+    const now = await tx.store.get([ours.habitId, ours.date]);
+    // Someone else may have written over ours in the meantime, and counts on.
+    const value = over.join(now && !same(now, ours) ? now : theirs);
+    await tx.store.put(value);
+    await tx.done;
+    return value;
+  }
 
   return {
     async load() {
@@ -169,18 +192,8 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
     async apply(ops) {
       if (ops.length === 0) return [];
       const tx = db.transaction(STORES, "readwrite");
-      const joined: Entry[] = [];
-      for (const [i, op] of ops.entries()) {
-        if (op.type !== "put" || op.store !== "entries" || !op.over) continue;
-        const theirs = await tx.objectStore("entries").get([op.value.habitId, op.value.date]);
-        const { seen, join } = op.over;
-        if (!theirs || (theirs.updatedAt === seen?.updatedAt && theirs.count === seen.count))
-          continue;
-        const value = join(theirs);
-        ops = ops.with(i, { ...op, value });
-        joined.push(value);
-      }
       const writes: Promise<unknown>[] = [];
+      const counted: { value: Entry; over: Over; there: Promise<Entry | undefined> }[] = [];
       const write = (op: Op) => {
         if (op.type === "clear") {
           for (const name of STORES) if (name !== "kv") writes.push(tx.objectStore(name).clear());
@@ -193,6 +206,12 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
             writes.push(v === undefined ? kv.delete(key) : kv.put(v, key));
           }
         } else if (op.type === "put") {
+          if (op.store === "entries" && op.over) {
+            const { value, over } = op;
+            const there = tx.objectStore("entries").get([value.habitId, value.date]);
+            counted.push({ value, over, there });
+            writes.push(there);
+          }
           // The union keeps value and store in step; the cast only satisfies the generic.
           writes.push(tx.objectStore(op.store as "pages").put(op.value as Page));
         } else if (op.store === "entries") writes.push(tx.objectStore("entries").delete(op.key));
@@ -206,9 +225,15 @@ export async function openStore(name = DB_NAME, outdated = () => {}): Promise<St
         await Promise.allSettled([...writes, tx.done]);
         throw err;
       }
-      // Asking for the commit now saves the action even if the app is closed this instant.
+      // Asking for the commit now saves the action even if the app is closed this instant. So
+      // nothing is waited for before it, and what turns out to have been there is joined after.
       tx.commit();
       await Promise.all([...writes, tx.done]);
+      const joined: Entry[] = [];
+      for (const { value, over, there } of counted) {
+        const theirs = await there;
+        if (theirs && !same(theirs, over.seen)) joined.push(await join(value, over, theirs));
+      }
       return joined;
     },
 

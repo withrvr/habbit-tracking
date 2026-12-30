@@ -1,4 +1,5 @@
 import type { Change } from "../domain/analysis";
+import { type Palette, textOn } from "../domain/colors";
 import { weekday, weekOrder } from "../domain/dates";
 import { DAY_NAMES } from "../domain/plan";
 import type { Card } from "../state/cards";
@@ -7,44 +8,14 @@ import { levelOf } from "./charts/Heatmap";
 /** The size of a phone's screen: a WhatsApp status or a story. */
 export const CARD = { width: 1080, height: 1920 };
 
-const INKS = {
-  light: {
-    page: "#eef0fb",
-    card: "#ffffff",
-    text: "#111114",
-    muted: "#5d5d68",
-    box: "#e8e8ef",
-    done: "#4f46e5",
-    was: "#d97706",
-    up: "#047857",
-    down: "#dc2626",
-    levels: ["#e4e4ec", "#c7c9f7", "#9a9df0", "#6f6be8", "#4f46e5"],
-    onLevel: "#ffffff",
-  },
-  dark: {
-    page: "#0b0b0f",
-    card: "#17171c",
-    text: "#f4f4f5",
-    muted: "#a1a1aa",
-    box: "#2a2a31",
-    done: "#818cf8",
-    was: "#d97706",
-    up: "#34d399",
-    down: "#f87171",
-    levels: ["#26262d", "#343764", "#4c5196", "#666cc6", "#818cf8"],
-    onLevel: "#0b0b0f",
-  },
-};
-export type CardTheme = keyof typeof INKS;
-
-const PAD = 72;
-const LEFT = PAD + 48;
+const LEFT = 72;
 const RIGHT = CARD.width - LEFT;
-const FACES = `system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif, "Segoe UI Emoji", "Noto Color Emoji"`;
+export const CARD_FONT = `700 40px "Bricolage Grotesque"`;
+const FACES = `"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", sans-serif, "Segoe UI Emoji", "Noto Color Emoji"`;
 
 interface Pen {
   ctx: CanvasRenderingContext2D;
-  ink: (typeof INKS)[CardTheme];
+  ink: Palette;
 }
 
 interface TextStyle {
@@ -63,13 +34,18 @@ const letters = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 /** One line of text with its baseline at `y`. Gives back its width. */
 function write({ ctx, ink }: Pen, text: string, x: number, y: number, style: TextStyle): number {
   const { size, weight = 500, color = ink.text, align = "left", max, cut } = style;
-  ctx.font = `${weight} ${size}px ${FACES}`;
+  const wideAt = (px: number) => {
+    ctx.font = `${weight} ${px}px ${FACES}`;
+    return ctx.measureText(text).width;
+  };
   ctx.fillStyle = color;
   ctx.textAlign = align;
   let line = text;
-  const wide = ctx.measureText(text).width;
-  if (max !== undefined && wide > max)
-    ctx.font = `${weight} ${Math.max(cut ? size * 0.72 : 0, (size * max) / wide)}px ${FACES}`;
+  let wide = wideAt(size);
+  // The font draws small letters a little wider, so one step down may not be enough.
+  const least = cut ? size * 0.72 : 1;
+  for (let px = size; max !== undefined && wide > max && px > least; wide = wideAt(px))
+    px = Math.max(least, Math.floor((px * max) / wide));
   if (cut && max !== undefined && ctx.measureText(line).width > max) {
     // By whole letters, so that no emoji or Devanagari syllable is cut in two.
     const parts = [...letters.segment(text)].map((s) => s.segment);
@@ -94,73 +70,94 @@ function changeText({ ink }: Pen, c: Change): [string, string] | null {
   if (c.way === "none") return null;
   if (c.way === "same") return ["no change", ink.muted];
   return c.way === "up"
-    ? [`▲ ${Math.abs(c.by)} points`, ink.up]
-    : [`▼ ${Math.abs(c.by)} points`, ink.down];
+    ? [`▲ ${Math.abs(c.by)} points`, ink.good]
+    : [`▼ ${Math.abs(c.by)} points`, ink.danger];
 }
 
-function drawRing(pen: Pen, hero: Extract<Card["hero"], { kind: "ring" }>, y: number): number {
+/** The block of the app that fills up from below. `draw` puts the text on both of its parts. */
+function fillBlock(
+  pen: Pen,
+  [x, y, w, h, r]: [x: number, y: number, w: number, h: number, r: number],
+  percent: number | null,
+  draw: (pen: Pen) => void,
+) {
   const { ctx, ink } = pen;
-  const r = 150;
-  const [cx, cy] = [LEFT + r, y + r];
-  const arc = (color: string, share: number) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 34;
-    ctx.lineCap = "round";
+  const part = (from: number, to: number, fill: string, on: Pen) => {
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(cx, cy, r - 17, -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI);
-    ctx.stroke();
+    ctx.rect(x, from, w, to - from);
+    ctx.clip();
+    box(pen, x, y, w, h, r, fill);
+    draw(on);
+    ctx.restore();
   };
-  arc(ink.box, 1);
-  if (hero.percent) arc(ink.done, hero.percent / 100);
-  write(pen, say(hero.percent), cx, cy + 26, { size: 76, weight: 800, align: "center" });
-  const x = cx + r + 56;
-  write(pen, hero.text, x, cy - 6, { size: 72, weight: 800, max: RIGHT - x });
-  write(pen, "done", x, cy + 52, { size: 40, color: ink.muted });
-  const diff = changeText(pen, hero.change);
-  if (diff)
-    write(pen, `${diff[0]} vs before`, x, cy + 116, {
-      size: 38,
-      weight: 700,
-      color: diff[1],
-      max: RIGHT - x,
+  const edge = y + h * (1 - (percent ?? 0) / 100);
+  if (edge > y) part(y, edge, ink.soft, pen);
+  if (edge < y + h)
+    part(edge, y + h, ink.accent, {
+      ctx,
+      ink: { ...ink, text: ink.onAccent, muted: ink.onAccent },
     });
-  return y + 2 * r;
 }
 
-function drawVersus(pen: Pen, hero: Extract<Card["hero"], { kind: "versus" }>, y: number): number {
-  const { ink } = pen;
-  const half = (RIGHT - LEFT) / 2;
-  for (const [side, x, color] of [
-    [hero.now, LEFT, ink.done],
-    [hero.was, LEFT + half, ink.was],
+/** The name of the picture, and the dates and pages below it. */
+function drawTitle(pen: Pen, card: Card) {
+  const max = RIGHT - LEFT;
+  const cut = card.hero.kind === "streak"; // The name of a habit. The others have dates.
+  write(pen, card.title, LEFT, 140, { size: 64, weight: 700, max, cut });
+  if (card.sub) write(pen, card.sub, LEFT, 196, { size: 36, color: pen.ink.muted, max });
+}
+
+function drawDay(pen: Pen, card: Card, hero: Extract<Card["hero"], { kind: "ring" }>): number {
+  const high = 660;
+  fillBlock(pen, [0, 0, CARD.width, high, 0], hero.percent, (on) => {
+    drawTitle(on, card);
+    write(on, say(hero.percent), LEFT - 12, 520, { size: 330, weight: 700 });
+    const used = write(on, `${hero.text} done`, LEFT, 608, { size: 46, weight: 600 });
+    const diff = changeText(on, hero.change);
+    const max = RIGHT - LEFT - used - 40;
+    if (diff) write(on, `${diff[0]} vs before`, RIGHT, 608, { size: 38, align: "right", max });
+  });
+  return high;
+}
+
+function drawVersus(pen: Pen, card: Card, hero: Extract<Card["hero"], { kind: "versus" }>): number {
+  drawTitle(pen, card);
+  const gap = 24;
+  const wide = (RIGHT - LEFT - gap) / 2;
+  const [top, high] = [250, 520];
+  for (const [side, x, on] of [
+    [hero.now, LEFT, pen],
+    // The time before is grey, as everywhere.
+    [
+      hero.was,
+      LEFT + wide + gap,
+      { ...pen, ink: { ...pen.ink, accent: pen.ink.edge, onAccent: textOn(pen.ink.edge) } },
+    ],
   ] as const) {
-    const max = half - 40;
-    box(pen, x, y, 56, 12, 6, color);
-    write(pen, side.name, x, y + 66, { size: 40, weight: 700, max });
-    write(pen, side.dates, x, y + 112, { size: 30, color: ink.muted, max });
-    write(pen, say(side.percent), x, y + 238, { size: 124, weight: 800, max });
+    const max = wide - 64;
+    fillBlock(on, [x, top, wide, high, 40], side.percent, (part) => {
+      write(part, side.name, x + 32, top + 70, { size: 40, weight: 700, max });
+      write(part, side.dates, x + 32, top + 116, { size: 30, color: part.ink.muted, max });
+      write(part, say(side.percent), x + 28, top + high - 44, { size: 170, weight: 700, max });
+    });
   }
   const diff = changeText(pen, hero.change);
-  if (diff) write(pen, diff[0], LEFT, y + 312, { size: 46, weight: 700, color: diff[1] });
-  return y + (diff ? 312 : 238);
+  if (!diff) return top + high;
+  write(pen, diff[0], LEFT, top + high + 76, { size: 46, weight: 700, color: diff[1] });
+  return top + high + 76;
 }
 
-function drawStreak(pen: Pen, hero: Extract<Card["hero"], { kind: "streak" }>, y: number): number {
-  const { ink } = pen;
-  const cx = CARD.width / 2;
-  write(pen, hero.emoji || "🔥", cx, y + 150, { size: 160, align: "center" });
-  write(pen, String(hero.count), cx, y + 420, {
-    size: 260,
-    weight: 800,
-    align: "center",
-    color: ink.done,
+function drawStreak(pen: Pen, card: Card, hero: Extract<Card["hero"], { kind: "streak" }>): number {
+  const high = 1180;
+  const max = RIGHT - LEFT;
+  fillBlock(pen, [0, 0, CARD.width, high, 0], 100, (on) => {
+    drawTitle(on, card);
+    write(on, hero.emoji || "🔥", LEFT, 520, { size: 150 });
+    write(on, String(hero.count), LEFT - 20, 960, { size: 520, weight: 700, max });
+    write(on, `${hero.emoji ? "🔥 " : ""}${hero.text}`, LEFT, 1080, { size: 58, weight: 700, max });
   });
-  write(pen, `${hero.emoji ? "🔥 " : ""}${hero.text}`, cx, y + 510, {
-    size: 52,
-    weight: 700,
-    align: "center",
-  });
-  return y + 510;
+  return high;
 }
 
 /** Weeks below each other for up to six, or beside each other for more. */
@@ -173,7 +170,7 @@ function drawDays(pen: Pen, days: NonNullable<Card["days"]>, y: number): number 
   const wide = RIGHT - LEFT;
   const color = (percent: number | null | undefined) => {
     const level = levelOf(percent ?? null);
-    return level === null ? null : (ink.levels[level] ?? ink.done);
+    return level === null ? null : (ink.levels[level] ?? ink.accent);
   };
   if (weeks > 6) {
     const step = Math.min(wide / weeks, 60);
@@ -181,7 +178,7 @@ function drawDays(pen: Pen, days: NonNullable<Card["days"]>, y: number): number 
     if (step < 6) return y - 48;
     days.forEach((d, i) => {
       const x = LEFT + Math.floor((lead + i) / 7) * step;
-      const fill = color(d.percent) ?? ink.box;
+      const fill = color(d.percent) ?? ink.soft;
       pen.ctx.globalAlpha = d.percent === undefined || d.percent === null ? 0.45 : 1;
       box(pen, x, y + place(d.date) * step, step * 0.84, step * 0.84, step * 0.2, fill);
       pen.ctx.globalAlpha = 1;
@@ -189,7 +186,8 @@ function drawDays(pen: Pen, days: NonNullable<Card["days"]>, y: number): number 
     return y + 7 * step;
   }
   const step = wide / 7;
-  const high = 82;
+  // Six weeks below a tall streak have to share what is left.
+  const high = Math.min(82, (CARD.height - LEFT - y - 44) / weeks);
   order.forEach((day, i) => {
     write(pen, DAY_NAMES[day] ?? "", LEFT + (i + 0.5) * step, y + 24, {
       size: 26,
@@ -201,13 +199,12 @@ function drawDays(pen: Pen, days: NonNullable<Card["days"]>, y: number): number 
     const x = LEFT + ((lead + i) % 7) * step + 4;
     const top = y + 44 + Math.floor((lead + i) / 7) * high;
     const fill = color(d.percent);
-    const strong = (levelOf(d.percent ?? null) ?? 0) >= 3;
     if (fill) box(pen, x, top, step - 8, high - 8, 18, fill);
-    write(pen, String(Number(d.date.slice(8))), x + step / 2 - 4, top + 48, {
+    write(pen, String(Number(d.date.slice(8))), x + step / 2 - 4, top + high / 2 + 7, {
       size: 32,
       weight: fill ? 700 : 400,
       align: "center",
-      color: fill ? (strong ? ink.onLevel : ink.text) : ink.muted,
+      color: fill ? textOn(fill) : ink.muted,
     });
   });
   return y + 44 + weeks * high;
@@ -218,11 +215,11 @@ function drawFacts(pen: Pen, facts: Card["facts"], y: number): number {
   const w = (RIGHT - LEFT - gap * (facts.length - 1)) / facts.length;
   facts.forEach((f, i) => {
     const x = LEFT + i * (w + gap);
-    box(pen, x, y, w, 132, 26, pen.ink.box);
-    write(pen, f.name, x + 24, y + 48, { size: 28, color: pen.ink.muted, max: w - 48 });
-    write(pen, f.value, x + 24, y + 100, { size: 38, weight: 700, max: w - 48 });
+    box(pen, x, y, w, 5, 0, pen.ink.text);
+    write(pen, f.name, x, y + 50, { size: 30, color: pen.ink.muted, max: w });
+    write(pen, f.value, x, y + 104, { size: 48, weight: 700, max: w });
   });
-  return y + 132;
+  return y + 110;
 }
 
 /** As many rows as there is room for above `bottom`, and how many there are besides. */
@@ -243,11 +240,11 @@ function drawRows(pen: Pen, rows: NonNullable<Card["rows"]>, y: number, bottom: 
     const used = write(pen, value, RIGHT, top + 34, { size: 34, weight: 700, align: "right" });
     write(pen, r.name, LEFT, top + 34, { size: 34, max: wide - used - 32, cut: true });
     const bar = (at: number, percent: number, color: string) => {
-      box(pen, LEFT, at, wide, 14, 7, ink.box);
+      box(pen, LEFT, at, wide, 14, 7, ink.soft);
       if (percent > 0) box(pen, LEFT, at, Math.max(14, (wide * percent) / 100), 14, 7, color);
     };
-    bar(top + 50, r.now, ink.done);
-    if (pair) bar(top + 68, r.was ?? 0, ink.was);
+    bar(top + 50, r.now, ink.accent);
+    if (pair) bar(top + 68, r.was ?? 0, ink.edge);
   });
   if (!all)
     write(pen, `and ${rows.list.length - room} more`, LEFT, y + 60 + room * high + 30, {
@@ -256,26 +253,19 @@ function drawRows(pen: Pen, rows: NonNullable<Card["rows"]>, y: number, bottom: 
     });
 }
 
-/** Paints a card on a canvas of the size of `CARD`. */
-export function drawCard(ctx: CanvasRenderingContext2D, card: Card, theme: CardTheme): void {
-  const pen: Pen = { ctx, ink: INKS[theme] };
-  ctx.textBaseline = "alphabetic";
-  box(pen, 0, 0, CARD.width, CARD.height, 0, pen.ink.page);
-  box(pen, PAD, PAD, CARD.width - 2 * PAD, CARD.height - 2 * PAD, 56, pen.ink.card);
-  const max = RIGHT - LEFT;
-  let y = PAD + 118;
-  const cut = card.hero.kind === "streak"; // The name of a habit. The others have dates.
-  write(pen, card.title, LEFT, y, { size: 66, weight: 800, max, cut });
-  if (card.sub) {
-    y += 56;
-    write(pen, card.sub, LEFT, y, { size: 36, color: pen.ink.muted, max });
-  }
-  y += 56;
+/** Paints a card on a canvas of the size of `CARD`, in the colours of a theme. */
+export function drawCard(ctx: CanvasRenderingContext2D, card: Card, ink: Palette): void {
+  const pen: Pen = { ctx, ink };
   const { hero } = card;
-  if (hero.kind === "ring") y = drawRing(pen, hero, y);
-  else if (hero.kind === "versus") y = drawVersus(pen, hero, y);
-  else y = drawStreak(pen, hero, y);
-  y = drawFacts(pen, card.facts, y + 48);
-  if (card.days) y = drawDays(pen, card.days, y + 48);
-  if (card.rows) drawRows(pen, card.rows, y + 44, CARD.height - PAD - 40);
+  ctx.textBaseline = "alphabetic";
+  box(pen, 0, 0, CARD.width, CARD.height, 0, ink.bg);
+  let y =
+    hero.kind === "ring"
+      ? drawDay(pen, card, hero)
+      : hero.kind === "versus"
+        ? drawVersus(pen, card, hero)
+        : drawStreak(pen, card, hero);
+  y = drawFacts(pen, card.facts, y + 64);
+  if (card.days) y = drawDays(pen, card.days, y + 56);
+  if (card.rows) drawRows(pen, card.rows, y + 44, CARD.height - 56);
 }

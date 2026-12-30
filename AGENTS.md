@@ -20,8 +20,10 @@ changing anything.
   (a new plan version, ADR-005); past statistics never change because of an edit.
 - **Numbers come from `src/domain/` only.** Pure, unit-tested functions compute every
   score, streak, goal and comparison. Components and charts only display them.
-- **Generic web standards.** Targets are Android and Windows on Chromium browsers
-  (ADR-007). No browser-specific workarounds, and no iOS-only work.
+- **Works everywhere.** Phone, tablet and desktop; Chrome, Edge, Firefox and Safari (ADR-007).
+  Generic web standards: detect features, not browsers.
+- **One look, two colours.** The user picks a colour and a background for light and for dark;
+  `src/domain/colors.ts` works out the rest. No other file has a colour (ADR-012).
 - **Light and fast.** Stay within the bundle budget in `docs/ARCHITECTURE.md`; no UI,
   chart or drag-and-drop libraries (ADR-010).
 
@@ -43,7 +45,7 @@ changing anything.
 - Latest stable versions of every dependency, pinned exactly; `package-lock.json`
   is committed. Prefer the platform, then a tiny proven package, then custom code.
 - Prove UI changes on the built app with `.claude/skills/verify-habits`, and update its
-  feature map.
+  feature map. Take the pictures in `design/` again (`npm run design`).
 - Run `/ponytail-review` on the diff before opening a pull request.
 
 ## Shell output: RTK
@@ -64,8 +66,12 @@ Code) or `rtk init -g --codex` (Codex); check with `rtk init --show`.
   `package.json`, `vite.config.ts` (from 0.1.0).
 - `docs/`: roadmap, product spec, architecture, contributing, code of conduct,
   security, changelog, `adr/`. New project docs go here.
-- `src/`: `domain/` (pure logic + tests), `db/`, `state/`, `ui/`, `views/`,
-  `sw.ts`. `public/`: icons, manifest, template packs. `tests/e2e/`: Playwright.
+- `src/`: `app/` (shell), `domain/` (pure logic + tests), `db/`, `state/`, `ui/`, `views/` (a
+  folder for each entry of the navigation), `styles/`, `sw.ts`. Which may import which is in
+  `docs/ARCHITECTURE.md` section 9.
+- `design/`: a picture of every screen. `public/`: icons, manifest, screenshots.
+  `scripts/`: tools. `tests/e2e/`: Playwright.
+- `README.md` is for people who want to use the app: no technical detail there.
 
 ## Stack
 
