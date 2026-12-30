@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { openDemo } from "./helpers.ts";
+import { openDemo, row } from "./helpers.ts";
 
 /** Small things that get in the way when the app is used every day. */
 
@@ -23,6 +23,29 @@ test("another day keeps the place on the screen", async ({ page }) => {
   await page.evaluate(() => (location.hash = "#/day/2026-12-08"));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("8 Dec");
   expect(await scrollTop(page)).toBe(40);
+});
+
+test("many celebrations at once leave the list free", async ({ page }) => {
+  const ids = ["wake", "coffee", "walk"];
+  await openDemo(page, (data) => {
+    for (const h of data.habits) if (ids.includes(h.id)) h.startDate = "2026-12-07";
+    data.entries = data.entries.filter((e) => !ids.includes(e.habitId));
+    for (const habitId of ids)
+      for (const date of ["2026-12-07", "2026-12-08"])
+        data.entries.push({
+          habitId,
+          date,
+          count: 1,
+          skipped: false,
+          doneAt: [null],
+          updatedAt: `${date}T08:00:00.000Z`,
+        });
+  });
+  for (const name of ["Wake", "Black coffee", "Walk 30 minutes"]) {
+    await row(page, name).click();
+    await expect(page.locator(".toast-party")).toContainText(name);
+  }
+  await expect(page.locator(".toast-party")).toHaveCount(1);
 });
 
 test("letting go of selected text outside a sheet keeps it open", async ({ page, isMobile }) => {

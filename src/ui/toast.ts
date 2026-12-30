@@ -17,7 +17,10 @@ let next = 1;
 export function showToast(t: Omit<Toast, "id">, ms = t.kind === "error" ? 8000 : 5000): () => void {
   const id = next++;
   // A repeated message replaces itself, but never one whose Undo could still be wanted.
-  const others = toasts.value.filter((x) => x.action || x.text !== t.text);
+  // Of the celebrations only the newest stays: ticking ten habits must not cover the list.
+  const others = toasts.value.filter((x) =>
+    t.kind === "party" ? x.kind !== "party" : x.action || x.text !== t.text,
+  );
   toasts.value = [...others, { ...t, id }];
   const hide = () => {
     toasts.value = toasts.value.filter((x) => x.id !== id);
