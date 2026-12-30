@@ -47,7 +47,7 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
         </header>
         {props.children}
       </div>
-      <Toasts />
+      <Toasts inSheet />
     </dialog>
   );
 }

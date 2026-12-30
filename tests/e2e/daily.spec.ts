@@ -79,7 +79,9 @@ test("Add another starts at the top, with the name to type", async ({ page }) =>
   await expect(name).toHaveValue("");
   await expect(name).toBeFocused();
   await expect(page.getByRole("heading", { name: "New habit" })).toBeInViewport({ ratio: 1 });
-  // What was added is said where it can be seen.
+  // What was added is said where it can be seen. The place for messages below stays, empty: a
+  // screen reader hears only what is added to one that is there already.
+  await expect(page.locator(".toasts:empty")).toHaveCount(1);
   await expect(page.getByRole("dialog").getByText("Added “Yoga”.")).toBeInViewport();
 });
 
