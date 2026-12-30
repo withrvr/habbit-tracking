@@ -53,6 +53,22 @@ export function doseSpan(plan: PlanVersion, index: number, rules: TimeRules): Sp
   return spanOf(own ? { kind: "at", time: own } : plan.time, rules);
 }
 
+/** When dose `index` starts: the exact time of an "at", or the first minute of a range. */
+export function startOf(
+  plan: Pick<PlanVersion, "time" | "doseTimes">,
+  index: number,
+  rules: TimeRules,
+): number | null {
+  const own = plan.doseTimes?.[index] ?? (plan.time.kind === "at" ? plan.time.time : null);
+  return own ? onDay(own, rules) : (spanOf(plan.time, rules)?.start ?? null);
+}
+
+/** Minutes after midnight as a time of the clock. */
+export const toTime = (minutes: number): HHMM => {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+};
+
 export type Timing = "none" | "later" | "due" | "overdue";
 
 /**

@@ -1,0 +1,44 @@
+import type { Op, Snapshot } from "../db/store";
+import { addDays, minutesNow, todayISO } from "../domain/dates";
+import type { GetEntry } from "../domain/goals";
+import { planOn } from "../domain/plan";
+import { isWanted, moment, type Notice, withDose } from "../domain/schedule";
+import { timing } from "../domain/times";
+import { DEFAULT_SETTINGS, type Habit } from "../domain/types";
+
+/**
+ * What a button of a reminder does to the data. Used by the service worker, where there are no
+ * signals, and by the app when it shows the reminder itself.
+ */
+export function answer(
+  action: "done" | "snooze",
+  notice: Notice,
+  data: { habits: Habit[]; getEntry: GetEntry } & Pick<Snapshot, "settings" | "meta">,
+  now = new Date(),
+): Op[] {
+  const settings = { ...DEFAULT_SETTINGS, ...data.settings };
+  const habit = data.habits.find((h) => h.id === notice.habitId);
+  // Done or skipped in the meantime, or deleted.
+  if (!habit || !isWanted(notice, habit, data.getEntry)) return [];
+  const today = todayISO(now, settings.dayStartHour);
+  const minutes = minutesNow(now, settings.dayStartHour);
+  if (action === "snooze") {
+    const at = moment(today, minutes) - moment(notice.date, 0) + settings.snoozeMinutes;
+    const others = (data.meta.snoozed ?? []).filter(
+      (n) => n.habitId !== notice.habitId && n.date >= addDays(today, -1),
+    );
+    return [{ type: "meta", patch: { snoozed: [...others, { ...notice, at }] } }];
+  }
+  const entry = data.getEntry(habit.id, notice.date);
+  // A tick for a day that is over says nothing about when it was done.
+  const live =
+    notice.date === today ||
+    (notice.date === addDays(today, -1) &&
+      timing(planOn(habit, notice.date), entry, 1, minutes, settings) === "due");
+  const updatedAt = now.toISOString();
+  const value = withDose(habit, notice.date, entry, {
+    doneAt: live ? updatedAt : null,
+    updatedAt,
+  });
+  return value ? [{ type: "put", store: "entries", value }] : [];
+}

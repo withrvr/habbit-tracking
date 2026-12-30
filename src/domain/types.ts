@@ -18,6 +18,8 @@ export interface Page {
   color: string;
   order: number;
   archivedAt: ISODate | null;
+  /** Its habits never remind. */
+  muted?: true;
   createdAt: string;
   updatedAt: string;
 }
@@ -56,7 +58,9 @@ export interface PlanVersion {
   points: number;
 }
 
+/** When a habit reminds, while the app is open (ADR-006). */
 export interface Reminder {
+  // "start" is its own time; a habit without one needs a custom time.
   enabled: boolean;
   at: "start" | "custom";
   customTime?: HHMM;
@@ -153,6 +157,22 @@ export interface Settings {
   /** A day at or above this percentage counts for the overall streak. */
   streakPercent: number;
 
+  habitReminders: boolean;
+  snoozeMinutes: number;
+  /** The reminder before a range ends comes this many minutes early. */
+  nagMinutes: number;
+  morningBrief: boolean;
+  morningAt: HHMM;
+  eveningReport: boolean;
+  eveningAt: HHMM;
+  quietHours: boolean;
+  quietFrom: HHMM;
+  quietTo: HHMM;
+  /** How many habits are left, on the icon of the installed app. */
+  badge: boolean;
+  /** A small celebration at 7 days, 30 days and so on. */
+  celebrate: boolean;
+
   /** Days without a backup before Today says so; 0 is never. */
   backupReminderDays: number;
   /** The green line of what was planned, in every chart. */
@@ -168,6 +188,8 @@ export interface HabitDefaults {
   emoji: string;
   color: HabitColor;
   plan: Omit<PlanVersion, "from">;
+  /** From 0.7.0. */
+  reminder?: Reminder;
 }
 
 /** Two ranges (domain/ranges.ts) and the filter they are compared with. */
@@ -240,6 +262,18 @@ export const DEFAULT_SETTINGS: Settings = {
   holdMs: 450,
   graceMinutes: 30,
   streakPercent: 80,
+  habitReminders: true,
+  snoozeMinutes: 15,
+  nagMinutes: 15,
+  morningBrief: false,
+  morningAt: "06:00",
+  eveningReport: false,
+  eveningAt: "22:00",
+  quietHours: false,
+  quietFrom: "23:00",
+  quietTo: "05:30",
+  badge: true,
+  celebrate: true,
   backupReminderDays: 14,
   planLine: true,
   compares: [],
