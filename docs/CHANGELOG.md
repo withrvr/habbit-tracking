@@ -43,6 +43,7 @@ What a last look at every pull request, issue and review of 0.1.0 to 0.9.0 broug
   the app was closed".
 - On a narrow phone the week shows all seven days and whole names, sections show their totals,
   and a long link in an old to-do does not widen the screen.
+- Templates no longer show "Every day ·" with nothing behind it.
 
 ## 0.9.0 - 2026-12-30
 

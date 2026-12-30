@@ -144,8 +144,12 @@ export function TemplateSheet(props: {
                   <span>
                     {h.emoji} {h.name}
                     <small class="muted">
-                      {h.plan?.days && ` · ${daysLabel(h.plan.days)}`}
-                      {h.plan?.time && ` · ${timeLabel({ time: h.plan.time }, settings.value)}`}
+                      {[
+                        h.plan?.days && daysLabel(h.plan.days),
+                        h.plan?.time && timeLabel({ time: h.plan.time }, settings.value),
+                      ]
+                        .filter(Boolean)
+                        .map((fact) => ` · ${fact}`)}
                     </small>
                   </span>
                 </label>
