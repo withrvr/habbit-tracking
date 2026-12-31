@@ -12,8 +12,7 @@
 Install it, and it opens like any other app: full screen, from your home screen, without internet.
 
 1. Open **[withrvr.github.io/habbit-tracking](https://withrvr.github.io/habbit-tracking/)**
-2. **Android:** browser menu → *Install app*. **iPhone:** Share → *Add to Home Screen*.
-   **Computer:** the install button in the address bar.
+2. Press **Install the app**. Where a browser does not allow that, the button shows the steps.
 3. Add your first habit.
 
 ## Everything stays with you

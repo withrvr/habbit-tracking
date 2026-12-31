@@ -46,11 +46,60 @@ test("the example day stands still for who asked for less motion", async ({ page
   await expect(day(page)).toContainText("2 of 4 done");
 });
 
+const installButton = (page: Page) => page.getByRole("button", { name: "Install the app" });
+
+test("one press opens the install window of the browser", async ({ page }) => {
+  await openAt(page);
+  await page.evaluate(() => {
+    const offer = Object.assign(new Event("beforeinstallprompt"), {
+      prompt: async () => {
+        document.title = "asked";
+        window.dispatchEvent(new Event("appinstalled"));
+      },
+    });
+    window.dispatchEvent(offer);
+  });
+  await installButton(page).click();
+  await expect(page).toHaveTitle("asked");
+  await expect(page.getByText("Installed. Open it from your home screen")).toBeVisible();
+  await expect(installButton(page)).toHaveCount(0);
+});
+
+for (const [browser, userAgent, step] of [
+  ["Android", "Mozilla/5.0 (Linux; Android 16) Chrome/158.0 Mobile Safari/537.36", "Add to Home"],
+  [
+    "Edge",
+    "Mozilla/5.0 (Windows NT 10.0) Chrome/157.0 Safari/537.36 Edg/157.0",
+    "this site as an app",
+  ],
+  ["Chrome", "Mozilla/5.0 (Windows NT 10.0) Chrome/157.0 Safari/537.36", "Install page as app"],
+  [
+    "Firefox",
+    "Mozilla/5.0 (Windows NT 10.0; rv:162.0) Gecko/20100101 Firefox/162.0",
+    "Open this page in",
+  ],
+  ["Safari on a Mac", "Mozilla/5.0 (Macintosh) Version/26.0 Safari/605.1.15", "Add to Dock"],
+  ["iPhone", "Mozilla/5.0 (iPhone) Version/26.0 Mobile Safari/604.1", "Add to Home Screen"],
+] as const)
+  test.describe(`where a page cannot install itself, ${browser}`, () => {
+    test.use({ userAgent });
+    test("the button shows the steps", async ({ page }) => {
+      await page.addInitScript((ios) => {
+        Object.defineProperty(navigator, "install", { value: undefined });
+        if (ios) Object.defineProperty(navigator, "standalone", { value: false });
+      }, browser === "iPhone");
+      await openAt(page);
+      await expect(page.getByRole("listitem").filter({ hasText: step })).toHaveCount(0);
+      await installButton(page).click();
+      await expect(page.getByRole("listitem").filter({ hasText: step })).toBeVisible();
+    });
+  });
+
 test("the first page says how to install, and that nothing leaves the device", async ({ page }) => {
   await openAt(page);
   await expect(page.getByRole("heading", { name: "Keep it one tap away" })).toBeVisible();
   await expect(page.getByText("Everything stays on this device")).toBeVisible();
-  await expect(page.getByText(/Use the browser menu|Install the app/)).toBeVisible();
+  await expect(installButton(page)).toBeVisible();
   // One film, and no pictures.
   await expect(page.locator("main img")).toHaveCount(0);
 });

@@ -1,0 +1,33 @@
+/* The way to install the app, where the browser does not let the page do it. */
+
+.install {
+  max-width: 440px;
+}
+
+.steps {
+  max-width: 440px;
+  margin-top: var(--s3);
+  padding: var(--s4) var(--s5);
+  border-radius: var(--r-l);
+  background: var(--soft);
+}
+
+.steps p {
+  margin: 0;
+}
+
+.steps ol {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s3) 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.steps li::marker {
+  font-weight: 600;
+}
+
+.steps svg {
+  vertical-align: -3px;
+}

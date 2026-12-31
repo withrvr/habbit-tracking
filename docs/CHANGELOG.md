@@ -15,7 +15,9 @@ What fills up is water now, and a film shows the whole app in one minute.
   week and the month, the bars and columns in Stats, the reports. Pictures to share have them too,
   standing still.
 - **A first page that comes alive** (#32): a small example day ticks itself and fills up. Touch it and
-  it is yours to try. It says how to install the app, and that everything stays on the device.
+  it is yours to try. It says that everything stays on the device.
+- **Install the app** is always a button, on the first page and in the Menu. Chrome and Edge open
+  their install window at once; other browsers get the few steps to take, in their own words.
 - **A film of one minute** through every screen, on the first page and in the README, in place of all
   pictures. It is made from the app itself: `npm run film`.
 - **Two years of example data** to look around with: `examples/two-years.json`, opened under
@@ -31,6 +33,7 @@ What fills up is water now, and a film shows the whole app in one minute.
 
 ### Fixed
 
+- After closing the install window once, the install button did nothing.
 - Grey words showed on top of the filled part of the panel, hard to read on a day that was mostly
   done.
 

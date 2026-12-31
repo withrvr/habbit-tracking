@@ -84,8 +84,9 @@ and at the top of a sheet while one is open.
 │        Let's build your day      │
 │   [ + Add my first habit ]       │
 │   [ I have a backup file ]       │
+│   Keep it one tap away           │
+│   [ ↓ Install the app ]          │
 │   ▶ See it in one minute         │
-│   Keep it one tap away (install) │
 │   or start from a template:      │
 │   📄 Daily essentials (6)     ›   │
 │   🏋 Gym (5)                  ›   │
@@ -100,7 +101,7 @@ and at the top of a sheet while one is open.
   nothing of it is kept or counted. With "reduce motion" on the device it stands still until touched.
 - **The film** shows every screen in one minute, with captions and controls, and starts only when
   asked. It is not kept for offline use: without internet it is left out.
-- **Keep it one tap away** says what installing brings, with a button where the browser has one, and
+- **Keep it one tap away** has the **Install the app** button (§19), says what installing brings, and
   that everything stays on the device.
 - Whoever has archived every page sees neither the film nor the part about installing again.
 - Choosing a template shows its sections and habits with their times and weekdays,
@@ -536,9 +537,14 @@ A picture of 1080×1920 (a phone's screen, a WhatsApp status), drawn on the devi
 
 ## 19. Install, shortcuts and accessibility
 
-- **Install** button in the Menu (`beforeinstallprompt`). On an iPhone or iPad it says how: Share, then
-  Add to Home Screen, best before the first habit, because Safari may clear a page that was not
-  opened for 7 days, and the app on the Home Screen starts with data of its own. App-icon shortcuts: New habit,
+- **Install the app** is a button on the first page and in the Menu, there until the app is
+  installed. One press opens the install window of the browser: the one it offered
+  (`beforeinstallprompt`), or the one a page may open itself (`navigator.install()`, Chrome and Edge
+  on a computer). Where neither exists, the same button shows two or three steps in the words of that
+  browser. On an iPhone or iPad that is Share, then Add to Home Screen, best before the first habit,
+  because Safari may clear a page that was not opened for 7 days, and the app on the Home Screen
+  starts with data of its own.
+- App-icon shortcuts: New habit,
   New note, Stats, Compare, Today, in this order because Android shows only the first
   few and the app opens on Today anyway. The app badge shows habits left today.
 - Opening the app again brings its window back as it was, with whatever is being typed; a

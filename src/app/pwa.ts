@@ -12,8 +12,7 @@ declare global {
 const START = "#/today";
 
 interface BeforeInstallPromptEvent extends Event {
-  prompt(): Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+  prompt(): Promise<unknown>;
 }
 
 /** Set when the browser offers to install the app (Chrome, Edge on Android and Windows). */
@@ -21,14 +20,6 @@ export const installPrompt = signal<BeforeInstallPromptEvent | null>(null);
 export const installed = signal(
   typeof matchMedia !== "undefined" && matchMedia("(display-mode: standalone)").matches,
 );
-
-export async function install(): Promise<void> {
-  const e = installPrompt.value;
-  if (!e) return;
-  await e.prompt();
-  const { outcome } = await e.userChoice;
-  if (outcome === "accepted") installPrompt.value = null;
-}
 
 /**
  * The first `controllerchange` on a page that started uncontrolled is `clients.claim()`.

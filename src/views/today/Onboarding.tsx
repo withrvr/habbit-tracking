@@ -42,9 +42,9 @@ export default function Onboarding(props: { period?: { scope: Scope; periodKey: 
       </button>
       {pages.value.length === 0 && (
         <div class="film-and-install">
-          <Film />
           <section>
             <h2 class="list-title">Keep it one tap away</h2>
+            <Install />
             <ul class="promises">
               <li>
                 <strong>Opens like any other app</strong>
@@ -55,8 +55,8 @@ export default function Onboarding(props: { period?: { scope: Scope; periodKey: 
                 No account, no ads, nobody watching. A backup is one file.
               </li>
             </ul>
-            <Install />
           </section>
+          <Film />
         </div>
       )}
       <h2 class="list-title">Or start from a template</h2>
