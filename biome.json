@@ -9,6 +9,7 @@
       "!playwright-report",
       "!test-results",
       "!coverage",
+      "!examples",
       "!**/*.md"
     ]
   },
