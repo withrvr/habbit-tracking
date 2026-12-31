@@ -98,6 +98,6 @@ test("light and dark keep a colour of their own", async ({ page }) => {
   await page.goto("./#/today");
   await row(page, "Vitamins").click();
   const fill = page.locator(".fill").first();
-  await expect(fill).toHaveCSS("--fill", "11%");
+  await expect(fill).toHaveCSS("--level", /^0\.11/);
   await expect(fill.locator(".fill-over")).toHaveCSS("background-color", "rgb(255, 158, 203)");
 });

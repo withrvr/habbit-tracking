@@ -5,6 +5,29 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.12.0 - 2026-12-31
+
+What fills up is water now.
+
+### Added
+
+- **Water**: everything that fills up has waves on top that move: the day, the panel, each day of the
+  week and the month, the bars and columns in Stats, the reports. Pictures to share have them too,
+  standing still.
+- **Moving water** in Settings → Appearance, on at first. Off gives the straight line back. A
+  device that asks for less motion shows waves that stand still.
+
+### Changed
+
+- Tick boxes are square at first. Whoever has chosen round or square keeps it.
+- The panel on wide screens: its words are black or white only, and change along the edge of the
+  water. One dot, left of the words, marks where you are; it slides to the word you point at and back.
+
+### Fixed
+
+- Grey words showed on top of the filled part of the panel, hard to read on a day that was mostly
+  done.
+
 ## 0.11.0 - 2026-12-30
 
 A new look, called Focus: the day fills up with one colour as you do it.

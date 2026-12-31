@@ -1,3 +1,4 @@
+import "../../styles/colors.css";
 import { useState } from "preact/hooks";
 import { cssColors } from "../../app/theme";
 import { palette, readableBackground, THEME_COLORS, type ThemeName } from "../../domain/colors";

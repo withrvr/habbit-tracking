@@ -142,6 +142,8 @@ export interface Settings {
   cells: "square" | "round";
   showEmoji: boolean;
   weekendTint: boolean;
+  /** What fills up has waves that move. Off: a straight line. */
+  water: boolean;
 
   weekStart: "mon" | "sat" | "sun";
   /** The day lasts until this hour of the night: 3 means 01:30 still belongs to the day before. */
@@ -245,6 +247,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cells: "square",
   showEmoji: true,
   weekendTint: false,
+  water: true,
   weekStart: "mon",
   dayStartHour: 0,
   clock: "24",

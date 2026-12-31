@@ -1,24 +1,41 @@
-/* A block that fills with the accent colour (ui/Fill.tsx), and the number of the day on it. */
+/*
+ * A block that fills with the accent colour (ui/Fill.tsx), and the number of the day on it. From the
+ * back: two quiet waves, what is on the block, and the full part (styles/water.css) with the same
+ * things on it once more. Nothing on the first may be lifted above the full part by a z-index.
+ */
 
 .fill {
+  --long: 320px;
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: var(--soft);
+  transition: --level 0.9s var(--ease);
+}
+
+/* Behind the words. The one in front moves on, these two come back. */
+.fill::before,
+.fill::after {
+  content: "";
+  z-index: -1;
+  background: color-mix(in srgb, var(--accent) 18%, var(--soft));
+  animation-direction: reverse;
+}
+
+.fill::before {
+  --more: 2.2;
+}
+
+.fill::after {
+  --more: 1.5;
+  background: var(--level-1);
 }
 
 .fill-over {
-  position: absolute;
-  inset: 0;
   z-index: 1;
   background: var(--accent);
   color: var(--on-accent);
-  clip-path: inset(calc(100% - var(--fill)) 0 0 0);
-  transition: clip-path 0.5s var(--ease);
   pointer-events: none;
-}
-
-.is-across > .fill-over {
-  clip-path: inset(0 calc(100% - var(--fill)) 0 0);
 }
 
 .fill-over .icon-btn {

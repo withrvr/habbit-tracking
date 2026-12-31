@@ -55,7 +55,8 @@ stays on the device, and one file backs it all up.
 | 0.9.0 | Polish and hardening | done |
 | 0.10.0 | Review follow-ups, and a light start | done |
 | 0.11.0 | The Focus look, your own colours, every browser | done |
-| 0.12.0 | What daily use brings up | next |
+| 0.12.0 | Water, a clear panel, square tick boxes | done |
+| 0.13.0 | What daily use brings up | next |
 | 1.0.0 | Stable for daily use | on hold |
 
 ---
@@ -220,11 +221,22 @@ the light theme.
 **Done when:** every screen has the new look in all six variants and passes the accessibility
 checks with any colours; the core of the app passes in Firefox and WebKit. **Done** in 0.11.0.
 
-## 0.12.0: What daily use brings up
+## 0.12.0: Water, a clear panel, square tick boxes
+
+The first wishes from daily use: what fills up looks and moves like water, with a setting for a
+straight line; the words of the panel are black or white with one dot that moves; tick boxes are
+square at first.
+
+**Done when:** every surface that fills has the water, a day that is mostly done has no word that is
+hard to read, and the moving costs no work of the processor. **Done** in 0.12.0.
+
+## 0.13.0: What daily use brings up
 
 The owner uses the app every day on Android and Windows. Every problem, change or wish found
 there becomes an issue, and those issues are the scope of this version. More versions follow
-in the same way (0.13.0, 0.14.0, …) for as long as they are needed.
+in the same way (0.14.0, 0.15.0, …) for as long as they are needed.
+
+Waiting: a welcome screen with more life (#32).
 
 **Done when:** every issue chosen for it is closed.
 

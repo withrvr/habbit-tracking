@@ -91,6 +91,12 @@ export const SETTING_GROUPS: SettingGroup[] = [
       },
       { kind: "toggle", key: "showEmoji", label: "Show the emoji of habits" },
       { kind: "toggle", key: "weekendTint", label: "Shade weekends in the grid" },
+      {
+        kind: "toggle",
+        key: "water",
+        label: "Moving water",
+        hint: "What fills up has waves on top. Off: a straight line.",
+      },
     ],
   },
   {

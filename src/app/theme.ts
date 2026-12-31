@@ -32,7 +32,7 @@ export function cssColors({ levels, ...plain }: Palette): Record<string, string>
 /** What Appearance says, on <html> for the styles, and the colour of the browser's top bar. */
 export function applyTheme(): void {
   effect(() => {
-    const { density, cells, showEmoji, weekendTint, habitColors } = settings.value;
+    const { density, cells, showEmoji, weekendTint, habitColors, water } = settings.value;
     const theme = effectiveTheme.value;
     const colors = paletteOf(theme);
     const root = document.documentElement;
@@ -43,6 +43,7 @@ export function applyTheme(): void {
       emoji: showEmoji ? "on" : "off",
       weekend: weekendTint ? "on" : "off",
       colors: habitColors ? "on" : "off",
+      water: water ? "on" : "off",
     });
     for (const [name, value] of Object.entries(cssColors(colors)))
       root.style.setProperty(name, value);

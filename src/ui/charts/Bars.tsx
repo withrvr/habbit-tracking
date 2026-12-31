@@ -5,8 +5,11 @@ export function Bars(props: {
 }) {
   const bar = (value: number | null, tone = "") => (
     <span class="bar">
-      <span class="bar-room">
-        <span class={`bar-fill ${tone}`} style={{ width: `${value ?? 0}%` }} />
+      <span
+        class={`bar-room is-across ${(value ?? 0) % 100 ? "" : "is-still"}`}
+        style={{ "--level": (value ?? 0) / 100 }}
+      >
+        <span class={`water ${tone}`} />
       </span>
       <span class="bar-value">{value === null ? "–" : `${value}%`}</span>
     </span>

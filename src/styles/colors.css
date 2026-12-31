@@ -1,0 +1,112 @@
+/* The colours of each theme in Settings, with their preview. Loaded with that screen. */
+
+.theme-colors {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  justify-items: start;
+  margin-bottom: var(--s5);
+}
+
+.theme-colors h3 {
+  font-size: 1.125rem;
+}
+
+.theme-colors .hint {
+  margin: 0;
+}
+
+.preview {
+  display: grid;
+  gap: 0 var(--s4);
+  width: 100%;
+  max-width: 340px;
+  grid-template: "fill list" "fill done" / 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+
+/* As tall as the list beside it, and so what is on it: both copies end at the same place. */
+.preview .fill {
+  display: grid;
+  grid-area: fill;
+}
+
+.preview .fill-in {
+  display: grid;
+  align-content: end;
+  min-height: 170px;
+  padding: var(--s4);
+}
+
+.preview p {
+  margin: 0;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.035em;
+}
+
+.preview p small {
+  font-size: 2rem;
+}
+
+.preview ul {
+  padding: var(--s2) var(--s4) 0 0;
+}
+
+.preview li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.preview .is-done > span:first-child {
+  color: var(--muted);
+}
+
+.preview .btn {
+  margin: var(--s3) var(--s4) var(--s4) 0;
+}
+
+/* The circle opens the colour picker of the device. */
+.swatch.is-own {
+  position: relative;
+  cursor: pointer;
+}
+
+.swatch.is-own > * {
+  grid-area: 1 / 1;
+}
+
+.swatch.is-own::before {
+  grid-area: 1 / 1;
+}
+
+.swatch.is-own > svg {
+  padding: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.swatch.is-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.swatch.is-own:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}

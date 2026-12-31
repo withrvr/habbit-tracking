@@ -1,5 +1,5 @@
 import type { Change } from "../domain/analysis";
-import { type Palette, textOn } from "../domain/colors";
+import { mix, type Palette, textOn } from "../domain/colors";
 import { weekday, weekOrder } from "../domain/dates";
 import { DAY_NAMES } from "../domain/plan";
 import type { Card } from "../state/cards";
@@ -16,6 +16,8 @@ const FACES = `"Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Robo
 interface Pen {
   ctx: CanvasRenderingContext2D;
   ink: Palette;
+  /** Waves where the full part ends, or a straight line. */
+  water: boolean;
 }
 
 interface TextStyle {
@@ -74,7 +76,10 @@ function changeText({ ink }: Pen, c: Change): [string, string] | null {
     : [`▼ ${Math.abs(c.by)} points`, ink.danger];
 }
 
-/** The block of the app that fills up from below. `draw` puts the text on both of its parts. */
+/**
+ * The block of the app that fills up from below, its water held still: two quiet waves, and the full
+ * part in front of them. `draw` puts the text on what is empty and, cut along the wave, on what is full.
+ */
 function fillBlock(
   pen: Pen,
   [x, y, w, h, r]: [x: number, y: number, w: number, h: number, r: number],
@@ -82,22 +87,33 @@ function fillBlock(
   draw: (pen: Pen) => void,
 ) {
   const { ctx, ink } = pen;
-  const part = (from: number, to: number, fill: string, on: Pen) => {
+  const level = (percent ?? 0) / 100;
+  /** Up to the wave: none of it shows at 0, and nothing is missing at 100. */
+  const water = (high: number, from: number, fill: string, on?: Pen) => {
+    const top = y + (h + high) * (1 - level) - high / 2;
     ctx.save();
     ctx.beginPath();
-    ctx.rect(x, from, w, to - from);
+    ctx.moveTo(x, y + h);
+    for (let at = 0; at <= w; at += 4) {
+      const t = (at / 900) * 2 * Math.PI + from;
+      ctx.lineTo(x + at, top - (high / 2) * (0.6 * Math.sin(t) + 0.4 * Math.sin(2 * t + 1.9)));
+    }
+    ctx.lineTo(x + w, y + h);
     ctx.clip();
     box(pen, x, y, w, h, r, fill);
-    draw(on);
+    if (on) draw(on);
     ctx.restore();
   };
-  const edge = y + h * (1 - (percent ?? 0) / 100);
-  if (edge > y) part(y, edge, ink.soft, pen);
-  if (edge < y + h)
-    part(edge, y + h, ink.accent, {
-      ctx,
-      ink: { ...ink, text: ink.onAccent, muted: ink.onAccent },
-    });
+  box(pen, x, y, w, h, r, ink.soft);
+  if (pen.water) {
+    water(74, 1, mix(ink.accent, ink.soft, 0.18));
+    water(50, 3, mix(ink.accent, ink.soft, 0.35));
+  }
+  draw(pen);
+  water(pen.water ? 34 : 0, 5, ink.accent, {
+    ...pen,
+    ink: { ...ink, text: ink.onAccent, muted: ink.onAccent },
+  });
 }
 
 /** The name of the picture, and the dates and pages below it. */
@@ -254,8 +270,13 @@ function drawRows(pen: Pen, rows: NonNullable<Card["rows"]>, y: number, bottom: 
 }
 
 /** Paints a card on a canvas of the size of `CARD`, in the colours of a theme. */
-export function drawCard(ctx: CanvasRenderingContext2D, card: Card, ink: Palette): void {
-  const pen: Pen = { ctx, ink };
+export function drawCard(
+  ctx: CanvasRenderingContext2D,
+  card: Card,
+  ink: Palette,
+  water: boolean,
+): void {
+  const pen: Pen = { ctx, ink, water };
   const { hero } = card;
   ctx.textBaseline = "alphabetic";
   box(pen, 0, 0, CARD.width, CARD.height, 0, ink.bg);

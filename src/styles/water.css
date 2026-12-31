@@ -1,0 +1,83 @@
+/*
+ * What is full has the surface of water: the day, the week, the month, every bar. `.water` shows its
+ * block as far as --level (0 to 1) says, cut along a wave. It is a mask: whatever is on the water,
+ * words too, is cut along the very same line. Nothing shows at 0, and nothing is missing at 1.
+ *
+ * It costs next to nothing: the wave is drawn once, one wave longer than its block, and slides. What
+ * stands on it slides back as far, so it stays where it is. The graphics chip does both alone.
+ */
+
+/* Known as a number, so that it can rise and fall slowly. */
+@property --level {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+.water,
+.fill::before,
+.fill::after {
+  /*
+   * From its lowest to its highest point. A block sets --long (until the wave repeats), and may set
+   * --high, --time (that one --long takes) and --from; a wave wants --more of it all.
+   */
+  --wave: calc(var(--high, 12px) * var(--more, 1));
+  --edge: calc((1 - var(--level)) * 100% + var(--wave) * (1 - 2 * var(--level)));
+  /* The rest, up to the wave, and a pixel more: no line shows between them. */
+  --rest: calc(var(--level) * 100% - var(--wave) * (1 - var(--level)) + 1px);
+  position: absolute;
+  inset: 0 0 0 calc(-1 * var(--long));
+  mask:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'><path d='M0 8C4 9.5 8 8.7 12 6.8 17 4.8 21 3 25 4 29 4.9 33 8.2 38 9.5 42 10.7 46 9.3 50 6.8 54 4.4 58 1.8 62 0.8 67 -0.1 71 -0 75 0 79 0 83 0.2 88 1.8 92 3.4 96 6.5 100 8V10H0z'/></svg>")
+    0 var(--edge) / var(--long) var(--wave) repeat-x,
+    linear-gradient(#000 0 0) 0 100% / 100% var(--rest) no-repeat;
+}
+
+/* What stands on the water, in its place. */
+.water > * {
+  position: absolute;
+  inset: 0 0 0 var(--long);
+}
+
+.water,
+.water > *,
+.fill::before,
+.fill::after {
+  animation: water calc(var(--time, 14s) * var(--more, 1)) var(--from, 0s) linear infinite;
+}
+
+@keyframes water {
+  to {
+    transform: translateX(var(--long));
+  }
+}
+
+@keyframes water-back {
+  to {
+    transform: translateX(calc(-1 * var(--long)));
+  }
+}
+
+.water > * {
+  animation-name: water-back;
+}
+
+/* Empty or full: there is no surface to move. */
+.is-still > .water,
+.is-still > .water > *,
+.is-still::before,
+.is-still::after {
+  animation: none;
+}
+
+/* Settings → Appearance → Moving water, switched off: a straight line. */
+[data-water="off"] :is(.water, .water > *) {
+  --high: 0px;
+  --rest: calc(var(--level) * 100%);
+  animation: none;
+}
+
+[data-water="off"] .fill::before,
+[data-water="off"] .fill::after {
+  display: none;
+}

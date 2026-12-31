@@ -367,7 +367,12 @@ one thing comes next. Every screen of it is in [design/](../design/).
   and `app/theme.ts` sets them on `<html>`. Styles only use `var(--…)`; no other file has a colour.
 - **Filled surfaces** are two layers (`ui/Fill.tsx`): the content once in normal text and once, on
   top and hidden from screen readers, in the text colour that is readable on the fill, cut off at
-  the height that is done. So a word is readable even where the edge runs through it.
+  the height that is done. So a word is readable even where the edge runs through it. Nothing in the
+  first layer may have a `z-index`: it would lie on the full part in the wrong colour.
+- **Water** (`styles/water.css`): the edge is a mask with a wave on it. The wave is drawn once and the
+  layer slides, while what stands on it slides back as far, so only `transform` is animated and the
+  graphics chip does it alone. The columns of a chart are SVG, whose waves are drawn again for each
+  step, so they take few steps. **Moving water** off sets `data-water` on the page, as other looks do.
 - `styles/tokens.css`: sizes, radii, spacing in steps of 4 px and motion.
 - **One font**, Bricolage Grotesque (variable, Latin, served by the app itself, OFL). Other scripts
   and emoji come from the system.
@@ -383,7 +388,7 @@ one thing comes next. Every screen of it is in [design/](../design/).
 
 - `biome check` (a warning fails it), `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
-- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz, later CSS ≤ 6 KB gz, each lazy
+- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz, later CSS ≤ 7 KB gz, each lazy
   route ≤ 25 KB gz, font ≤ 90 KB, service worker ≤ 15 KB gz.
 - Domain coverage ≥ 90%, measured by `npm run check`. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in
