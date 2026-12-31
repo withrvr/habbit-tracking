@@ -37,7 +37,7 @@ export function App() {
   useEffect(() => {
     const id = setTimeout(() => {
       Sheets.preload();
-      void import("./shortcuts").then((s) => s.listen());
+      import("./shortcuts").then((s) => s.listen(), console.warn);
     }, 600);
     return () => clearTimeout(id);
   }, []);

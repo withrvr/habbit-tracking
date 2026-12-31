@@ -24,7 +24,8 @@ setupPwa();
 watchToday();
 setupAutoBackup();
 void init().then(() => {
-  if (ready.value) void import("./state/reminders").then((r) => r.startReminders());
+  // Leaving the page at this moment breaks the fetch off: nothing to report, the next start has it.
+  if (ready.value) import("./state/reminders").then((r) => r.startReminders(), console.warn);
 });
 
 const root = document.getElementById("app");
