@@ -24,3 +24,4 @@ Thumbs.db
 
 # Personal backups exported from the app: never commit your data
 habits-backup-*.json
+film/work/

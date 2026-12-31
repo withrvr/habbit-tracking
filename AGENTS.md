@@ -69,7 +69,8 @@ Code) or `rtk init -g --codex` (Codex); check with `rtk init --show`.
 - `src/`: `app/` (shell), `domain/` (pure logic + tests), `db/`, `state/`, `ui/`, `views/` (a
   folder for each entry of the navigation), `styles/`, `sw.ts`. Which may import which is in
   `docs/ARCHITECTURE.md` section 9.
-- `design/`: a picture of every screen. `public/`: icons, manifest, screenshots.
+- `design/`: a picture of every screen. `film/`: the film and how it is made. `examples/`: data to
+  import. `public/`: icons, manifest, screenshots for installing, the film.
   `scripts/`: tools. `tests/e2e/`: Playwright.
 - `README.md` is for people who want to use the app: no technical detail there.
 

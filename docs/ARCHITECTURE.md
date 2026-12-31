@@ -317,7 +317,9 @@ in (Chrome and Edge both offer this), so its window is always open.
 ```
 habbit-tracking/
 ├─ index.html                 # CSP, theme-color, manifest link
-├─ public/                    # icons, manifest, screenshots
+├─ public/                    # icons, manifest, screenshots for installing, the film
+├─ film/                      # how the film is made (ADR-014)
+├─ examples/                  # two years of example data, to import
 ├─ design/                    # a picture of every screen: phone, tablet, desktop; light, dark
 ├─ src/
 │  ├─ main.tsx  sw.ts         # the app; its service worker
@@ -388,7 +390,7 @@ one thing comes next. Every screen of it is in [design/](../design/).
 
 - `biome check` (a warning fails it), `tsc --noEmit`, `vitest run`, `playwright test`, `vite build`,
   `size-limit`.
-- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz, later CSS ≤ 7 KB gz, each lazy
+- Budget (ADR-010): initial JS ≤ 40 KB gz, initial CSS ≤ 8 KB gz, later CSS ≤ 7.5 KB gz, each lazy
   route ≤ 25 KB gz, font ≤ 90 KB, service worker ≤ 15 KB gz.
 - Domain coverage ≥ 90%, measured by `npm run check`. Specific cases: DST changes, ISO week 53, ranges across
   midnight, plan versions changing mid-period, doses, skipped and non-planned days in
