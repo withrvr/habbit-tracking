@@ -79,8 +79,13 @@ and at the top of a sheet while one is open.
 
 ```
 ┌──────────────────────────────────┐
+│   25%      1 of 4 done           │
+│   [☕] [🚶] [📖] [😴]   try it     │
 │        Let's build your day      │
 │   [ + Add my first habit ]       │
+│   [ I have a backup file ]       │
+│   ▶ See it in one minute         │
+│   Keep it one tap away (install) │
 │   or start from a template:      │
 │   📄 Daily essentials (6)     ›   │
 │   🏋 Gym (5)                  ›   │
@@ -90,6 +95,14 @@ and at the top of a sheet while one is open.
 └──────────────────────────────────┘
 ```
 
+- **An example day** on top ticks itself, one habit every second and a half, and fills up; then it
+  begins again. The first touch stops it, and from then on it is there to try. It is nobody's data:
+  nothing of it is kept or counted. With "reduce motion" on the device it stands still until touched.
+- **The film** shows every screen in one minute, with captions and controls, and starts only when
+  asked. It is not kept for offline use: without internet it is left out.
+- **Keep it one tap away** says what installing brings, with a button where the browser has one, and
+  that everything stays on the device.
+- Whoever has archived every page sees neither the film nor the part about installing again.
 - Choosing a template shows its sections and habits with their times and weekdays,
   each with a checkbox. Keep only what you want, then tap **Add**. It becomes a new
   page.

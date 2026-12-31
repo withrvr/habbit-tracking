@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { openDemo, row } from "./helpers.ts";
+import { openAt, openDemo, row } from "./helpers.ts";
 
 /** What axe finds, short enough to read in a failed test. */
 async function problems(page: Page) {
@@ -98,6 +98,22 @@ for (const width of [320, 412])
       await openSheet(page, sheet);
       expect.soft(await tooSmall(page, "dialog"), `sheet ${i}`).toEqual([]);
     }
+  });
+
+for (const theme of ["light", "dark"] as const)
+  test(`the first page passes the accessibility checks, ${theme}`, async ({ page }, {
+    project,
+  }) => {
+    await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
+    await openAt(page);
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    // Empty, half full and full: the words stand on another colour each time.
+    const day = page.getByRole("group", { name: "An example day to try" });
+    expect(await problems(page)).toEqual([]);
+    for (const name of ["Walk", "Read", "Sleep"]) await day.getByRole("button", { name }).click();
+    await expect(day).toContainText("4 of 4 done");
+    expect(await problems(page)).toEqual([]);
+    if (project.name === "android") expect(await tooSmall(page, "main")).toEqual([]);
   });
 
 async function openSheet(page: Page, [hash, open]: (typeof SHEETS)[number]) {

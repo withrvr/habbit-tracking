@@ -19,8 +19,8 @@ function publicFiles(dir = "public"): string[] {
     }
   };
   walk(dir);
-  // Shown by the browser and the system, never by the app.
-  return out.filter((f) => !/^(screenshots\/|icons\/(shortcut|apple)-)/.test(f));
+  // Shown by the browser and the system, never by the app; and the film, which is large.
+  return out.filter((f) => !/^(screenshots\/|film\/|icons\/(shortcut|apple)-)/.test(f));
 }
 
 /**
@@ -83,9 +83,11 @@ export default defineConfig({
   plugins: [serviceWorker()],
   build: {
     target: "es2022",
+    // Only Safari 16 lacks it, and there a chunk is fetched when it is needed.
+    modulePreload: { polyfill: false },
   },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["{src,scripts}/**/*.test.ts"],
     environment: "node",
     coverage: {
       // Every number in the app comes from here (ARCHITECTURE section 11).
