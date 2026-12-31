@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { demoData, writeToIndexedDB } from "../../scripts/demo-data.ts";
-import { openAt, TODAY } from "./helpers.ts";
+import { openAt, openDemo, TODAY } from "./helpers.ts";
 
 const day = (page: Page) => page.getByRole("group", { name: "An example day to try" });
 /** By role: the day is drawn twice, once on each colour, and only one of the two is there to press. */
@@ -87,4 +87,23 @@ test("who has archived every page sees no film again, only the way on", async ({
   await page.reload();
   await expect(page.getByRole("heading", { name: "Let's build your day" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Keep it one tap away" })).toHaveCount(0);
+});
+
+test("whoever has habits does not fetch the first page", async ({ page }) => {
+  const files: string[] = [];
+  await openDemo(page);
+  page.on("request", (r) => files.push(r.url()));
+  for (const [hash, file] of [
+    ["month", "Grid"],
+    ["stats", "Stats"],
+    ["stats/habit/coffee", "HabitStats"],
+    ["compare/week/week-1", "Compare"],
+  ]) {
+    const fetched = page.waitForEvent("requestfinished", (r) => r.url().includes(`/${file}-`));
+    await page.goto(`./#/${hash}`);
+    await fetched;
+    await page.locator("main:not([aria-busy]) h1").waitFor();
+  }
+  expect(files.some((f) => f.includes("/Compare-"))).toBe(true);
+  expect(files.filter((f) => /Onboarding|film/.test(f))).toEqual([]);
 });

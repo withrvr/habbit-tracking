@@ -30,11 +30,11 @@ import { ThemeButton } from "../../ui/ThemeButton";
 import { NotesCard } from "../notes/NotesCard";
 import { BackupBanner } from "./BackupBanner";
 import { DayPage } from "./DayPage";
+import { FirstStart } from "./FirstStart";
 import { NextUp } from "./NextUp";
 import { PageChips } from "./PageChips";
 import { TodoCard } from "./TodoCard";
 
-const Onboarding = lazy(() => import("./Onboarding"));
 const MissedCard = lazy(() => import("./MissedCard"));
 
 export function Today(props: { date: ISODate | null; add: "habit" | "note" | null }) {
@@ -65,7 +65,7 @@ export function Today(props: { date: ISODate | null; add: "habit" | "note" | nul
   }, [adding, sheet.value]);
 
   if (activePages.value.length === 0 && pagesFrom(date).length === 0)
-    return <Onboarding period={{ scope: "day", periodKey: date }} />;
+    return <FirstStart period={{ scope: "day", periodKey: date }} />;
 
   const pageId = currentPageId.value;
   const locked = !canTick(date);

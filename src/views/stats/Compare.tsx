@@ -13,7 +13,7 @@ import { Bars } from "../../ui/charts/Bars";
 import { ChartCard, type LegendItem } from "../../ui/charts/ChartCard";
 import { LineChart } from "../../ui/charts/LineChart";
 import { Icon } from "../../ui/Icon";
-import Onboarding from "../today/Onboarding";
+import { FirstStart } from "../today/FirstStart";
 import { ChangeMark } from "./ChangeMark";
 import { picksLabel, RangeBar, rangeOr, ScopeButton } from "./Filters";
 import { type Column, STREAK_COLUMN, Tree } from "./Tree";
@@ -35,7 +35,7 @@ export default function Compare(props: { a: string; b: string; picks: Pick[]; sa
   const { picks, sameDays } = props;
   const a = rangeOr(props.a, "week");
   const b = rangeOr(props.b, "week-1");
-  if (habits.value.length === 0) return <Onboarding />;
+  if (habits.value.length === 0) return <FirstStart />;
   const show = (x: RangeKey, y: RangeKey, p = picks) => go(compareHash(x, y, p, sameDays), true);
   const list = inScope(habits.value, picks);
 
