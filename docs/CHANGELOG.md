@@ -7,13 +7,19 @@ builds.
 
 ## 0.12.0 - 2026-12-31
 
-What fills up is water now.
+What fills up is water now, and a film shows the whole app in one minute.
 
 ### Added
 
 - **Water**: everything that fills up has waves on top that move: the day, the panel, each day of the
   week and the month, the bars and columns in Stats, the reports. Pictures to share have them too,
   standing still.
+- **A first page that comes alive** (#32): a small example day ticks itself and fills up. Touch it and
+  it is yours to try. It says how to install the app, and that everything stays on the device.
+- **A film of one minute** through every screen, on the first page and in the README, in place of all
+  pictures. It is made from the app itself: `npm run film`.
+- **Two years of example data** to look around with: `examples/two-years.json`, opened under
+  Menu → Backup and data → Import.
 - **Moving water** in Settings → Appearance, on at first. Off gives the straight line back. A
   device that asks for less motion shows waves that stand still.
 

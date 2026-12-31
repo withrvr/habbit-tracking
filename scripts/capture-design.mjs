@@ -1,7 +1,6 @@
 /**
  * Takes a picture of every screen of the built app with demo data: `design/`, for each device in
- * light and in dark, and `public/screenshots`, a few of them for the README and for the install
- * dialog of the browser.
+ * light and in dark, and `public/screenshots`, a few of them for the install dialog of the browser.
  *
  *   npm run build && npm run design [-- name of a screen …]
  *
@@ -132,19 +131,6 @@ const SCREENSHOTS = [
   ["phone-today", "#/today", "phone"],
   ["phone-week", "#/week", "phone"],
   ["phone-stats", "#/stats", "phone"],
-  ["phone-dark", "#/today", "phone", { dark: true }],
-  ["phone-colour", "#/today", "phone", { settings: { lightAccent: "#7fb5ff" } }],
-  [
-    "phone-settings",
-    "#/settings",
-    "phone",
-    {},
-    (p) =>
-      p.getByRole("heading", { name: "Colours" }).evaluate((el) => {
-        el.scrollIntoView();
-        scrollBy(0, -12);
-      }),
-  ],
   ["desktop-today", "#/today", "desktop"],
   ["desktop-month", "#/month", "desktop"],
 ];
