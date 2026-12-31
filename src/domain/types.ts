@@ -242,7 +242,7 @@ export const DEFAULT_SETTINGS: Settings = {
   darkBackground: THEME_COLORS.dark.background,
   habitColors: false,
   density: "roomy",
-  cells: "round",
+  cells: "square",
   showEmoji: true,
   weekendTint: false,
   weekStart: "mon",

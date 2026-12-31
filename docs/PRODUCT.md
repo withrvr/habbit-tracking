@@ -429,7 +429,7 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (light at first; or dark, or the one of the device), roomy or compact rows, round or square tick boxes, a colour for each habit, show emoji, weekend tint |
+| Appearance | Theme (light at first; or dark, or the one of the device), roomy or compact rows, square (at first) or round tick boxes, a colour for each habit, show emoji, weekend tint |
 | Colours | **For light and for dark apart:** the colour that fills the day (8 ready ones, or any other) and the background (5 ready ones, or any other). See below |
 | Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |

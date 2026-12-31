@@ -79,8 +79,8 @@ export const SETTING_GROUPS: SettingGroup[] = [
         key: "cells",
         label: "Tick boxes",
         options: [
-          ["round", "Round"],
           ["square", "Square"],
+          ["round", "Round"],
         ],
       },
       {
