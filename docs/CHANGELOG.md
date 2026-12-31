@@ -5,6 +5,13 @@ version, newest first (ADR-008): `0.y.0` is a roadmap milestone, `0.y.z` its
 follow-ups; each is a git tag `v0.y.z`. Versions before 1.0.0 are development
 builds.
 
+## 0.12.1 - 2026-12-31
+
+### Added
+
+- **A preview for shared links**: WhatsApp, LinkedIn, X and others show a picture of the app, its
+  name and one line about it.
+
 ## 0.12.0 - 2026-12-31
 
 What fills up is water now, and a film shows the whole app in one minute.

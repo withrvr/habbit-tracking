@@ -1,10 +1,11 @@
 /**
  * Takes a picture of every screen of the built app with demo data: `design/`, for each device in
- * light and in dark, and `public/screenshots`, a few of them for the install dialog of the browser.
+ * light and in dark; `public/screenshots`, a few of them for the install dialog of the browser; and
+ * `public/link-preview.jpg`, from `design/link-preview.html`.
  *
  *   npm run build && npm run design [-- name of a screen …]
  *
- * With names (today, week, …) only those are taken again. Add a scene when a version adds a screen.
+ * With names (today, week, link-preview, …) only those are taken again. Add a scene when a version adds a screen.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
@@ -204,6 +205,15 @@ async function screenshots() {
   }
 }
 
+/** The picture of a shared link: 1200 × 630, and small enough for WhatsApp to show it. */
+async function linkPreview() {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.goto(new URL("../design/link-preview.html", import.meta.url).href);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: "public/link-preview.jpg", type: "jpeg", quality: 85 });
+  await page.close();
+}
+
 async function capture(device, theme) {
   const folder = `${OUT}/${device}/${theme}`;
   mkdirSync(folder, { recursive: true });
@@ -240,6 +250,8 @@ try {
     for (let job = jobs.shift(); job; job = jobs.shift()) await job();
   };
   await Promise.all([next(), next(), next(), next()]);
+  // Last: it shows the picture of Today.
+  if (only.length === 0 || only.includes("link-preview")) await linkPreview();
 } finally {
   await Promise.all([browser.close(), touchBrowser.close()]);
   await server.close();

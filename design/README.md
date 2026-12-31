@@ -106,6 +106,7 @@ After a change of the look:
 ```bash
 npm run build && npm run design            # everything, about a minute
 npm run design -- today week               # only these screens
+npm run design -- link-preview             # the picture of a shared link
 ```
 
 A version that adds a screen adds it to [`capture-design.mjs`](../scripts/capture-design.mjs).

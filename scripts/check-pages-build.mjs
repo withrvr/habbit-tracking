@@ -12,6 +12,7 @@ const required = [
   "dist/icons/icon.svg",
   "dist/icons/icon-192.png",
   "dist/icons/icon-512.png",
+  "dist/link-preview.jpg",
 ];
 
 if (!existsSync(htmlPath)) {
@@ -32,6 +33,9 @@ if (!/href="\/habbit-tracking\/assets\/[^"]+\.css"/.test(html)) {
   problems.push(
     "dist/index.html does not load a hashed stylesheet under /habbit-tracking/assets/.",
   );
+}
+if (!html.includes('content="https://withrvr.github.io/habbit-tracking/link-preview.jpg"')) {
+  problems.push("dist/index.html does not name the picture for shared links by its whole address.");
 }
 for (const file of required) {
   if (!existsSync(file)) problems.push(`${file} is missing from the Pages artifact.`);

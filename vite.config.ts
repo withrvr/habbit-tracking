@@ -19,8 +19,10 @@ function publicFiles(dir = "public"): string[] {
     }
   };
   walk(dir);
-  // Shown by the browser and the system, never by the app; and the film, which is large.
-  return out.filter((f) => !/^(screenshots\/|film\/|icons\/(shortcut|apple)-)/.test(f));
+  // Shown by the browser, the system and shared links, never by the app; and the film, which is large.
+  return out.filter(
+    (f) => !/^(screenshots\/|film\/|link-preview\.|icons\/(shortcut|apple)-)/.test(f),
+  );
 }
 
 /**
