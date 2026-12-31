@@ -317,7 +317,7 @@ in (Chrome and Edge both offer this), so its window is always open.
 ```
 habbit-tracking/
 ├─ index.html                 # CSP, theme-color, manifest link
-├─ public/                    # icons, manifest, screenshots for installing, the film
+├─ public/                    # icons, manifest, screenshots for installing, link preview, the film
 ├─ film/                      # how the film is made (ADR-014)
 ├─ examples/                  # two years of example data, to import
 ├─ design/                    # a picture of every screen: phone, tablet, desktop; light, dark
