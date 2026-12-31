@@ -51,6 +51,10 @@
   [role="switch"] {
     border: 1px solid CanvasText;
   }
+  .fill::before,
+  .fill::after {
+    display: none;
+  }
   .fill a,
   .fill button {
     color: inherit;

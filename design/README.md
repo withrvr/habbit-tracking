@@ -32,13 +32,13 @@ A screen has the same name in all six folders. Long ones are shown whole.
 | **Two colours** | One fills the day, one is the background. The user picks both, for light and for dark apart. All others are worked out from them in [`colors.ts`](../src/domain/colors.ts) |
 | **At first** | Yellow `#ffd23f` on white `#ffffff`, and on black grey `#141414` |
 | **Font** | Bricolage Grotesque: 700 for the large number and titles, 400 to 600 for the rest |
-| **Filled surface** | Rises from the bottom, or from the left. Words on it change colour at the edge |
+| **Filled surface** | Water that rises from the bottom, or from the left. Words on it change colour along the wave |
 | **Main button** | In the colour of text, a pill. One on a screen |
 | **Dividing** | Space and thin lines. No cards, no shadows |
 | **State** | Never colour alone: a tick has its mark, "now" and "late" are words |
-| **Navigation** | A floating bar on phone and tablet. From 960 px a panel at the left that fills up too |
+| **Navigation** | A floating bar on phone and tablet. From 960 px a panel at the left that fills up too: words in black or white, one dot left of them |
 
-Why it is this way: [ADR-012](../docs/adr/0012-focus-look.md).
+Why it is this way: [ADR-012](../docs/adr/0012-focus-look.md) and, for the water, [ADR-013](../docs/adr/0013-water.md).
 
 ## Every screen
 

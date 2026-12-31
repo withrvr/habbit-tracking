@@ -40,7 +40,7 @@ import { BackToNow, PeriodHeader } from "../../ui/PeriodHeader";
 import { StreakBadge } from "../../ui/StreakBadge";
 import { NotesCard } from "../notes/NotesCard";
 import { ScoreChart } from "../stats/charts";
-import Onboarding from "../today/Onboarding";
+import { FirstStart } from "../today/FirstStart";
 import { PageChips } from "../today/PageChips";
 import { MonthDays, WeekDays } from "./Days";
 
@@ -78,7 +78,7 @@ export default function Grid({ scope, periodKey }: { scope: GridScope; periodKey
   ).percent;
   const shown = pagesFrom(dates[0] ?? now);
   if (activePages.value.length === 0 && shown.length === 0)
-    return <Onboarding period={{ scope, periodKey: key }} />;
+    return <FirstStart period={{ scope, periodKey: key }} />;
   const noted = new Set(notes.value.filter((n) => n.scope === "day").map((n) => n.key));
   const inView = habits.value.filter((h) => pageId === "all" || h.pageId === pageId);
 

@@ -51,7 +51,7 @@ export const shift = (date: string, by: number) => {
   d.setDate(d.getDate() + by);
   return iso(d);
 };
-const weekday = (date: string) =>
+export const weekday = (date: string) =>
   ((new Date(`${date}T12:00:00`).getDay() + 6) % 7) as PlanVersion["days"][number];
 const ALL: PlanVersion["days"] = [0, 1, 2, 3, 4, 5, 6];
 
@@ -188,7 +188,7 @@ function range(start: string, end: string): HabitTime {
 }
 
 /** A small seeded generator, so the same call always gives the same ticks. */
-function random(seed: number) {
+export function random(seed: number) {
   let a = seed;
   return () => {
     a = (a + 0x6d2b79f5) | 0;

@@ -79,7 +79,9 @@ test("Stats follows a habit into the section it was dragged to", async ({ page }
   await openDemo(page);
   /** Done and planned, of a section or a habit in it. */
   const points = async (name: string, section?: string) => {
+    // Stats closes its rows when it is left, so Today has to be there first.
     await page.goto("./#/today");
+    await page.locator(".habit-row").first().waitFor();
     await page.goto("./#/stats");
     const table = page.getByRole("region", { name: "Page by page" });
     for (const closed of section ? ["Daily", section] : ["Daily"])

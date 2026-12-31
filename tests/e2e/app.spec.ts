@@ -320,3 +320,19 @@ test("a setting is kept even when the app closes the same instant", async ({ pag
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
   }
 });
+
+test("a page left before its background files arrived reports no error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  // What a reload in the first second does to a file on its way.
+  await page.route(/assets\/(shortcuts|reminders)-/, (route) => route.abort());
+  const stopped = Promise.all(
+    ["shortcuts", "reminders"].map((file) =>
+      page.waitForEvent("requestfailed", (r) => r.url().includes(`/${file}-`)),
+    ),
+  );
+  await page.goto("./");
+  await stopped;
+  await expect(page.getByRole("button", { name: "Add my first habit" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

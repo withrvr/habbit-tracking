@@ -426,16 +426,17 @@ test("looks: every appearance setting changes the screen and survives a reload",
       .first()
       .evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), property);
   const height = await look(".habit-row", "height");
-  expect(await look(".tick", "border-radius")).toBe("15px");
+  // Square until it is changed.
+  expect(await look(".tick", "border-radius")).toBe("8px");
   await page.goto("./#/settings");
   const card = page.getByRole("region", { name: "Appearance" });
-  for (const name of ["Compact", "Square"]) await card.getByRole("button", { name }).click();
+  for (const name of ["Compact", "Round"]) await card.getByRole("button", { name }).click();
   await card.getByText("Show the emoji of habits").click();
   await card.getByText("Shade weekends in the grid").click();
   await page.reload();
   await page.goto("./#/today");
   await row(page, "Wake").waitFor();
-  expect(Number.parseFloat(await look(".tick", "border-radius"))).toBeLessThan(10);
+  expect(Number.parseFloat(await look(".tick", "border-radius"))).toBeGreaterThan(10);
   expect(await look(".habit-emoji", "display")).toBe("none");
   expect(Number.parseFloat(await look(".habit-row", "height"))).toBeLessThan(
     Number.parseFloat(height),

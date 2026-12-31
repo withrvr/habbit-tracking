@@ -1,7 +1,7 @@
 {
   "name": "habit-tracker",
   "private": true,
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Personal, offline-first habit tracker PWA. All data stays in the browser.",
   "license": "MIT",
   "type": "module",
@@ -17,7 +17,9 @@
     "e2e": "playwright test",
     "size": "size-limit",
     "check:pages": "node scripts/check-pages-build.mjs",
-    "design": "node scripts/capture-design.mjs"
+    "design": "node scripts/capture-design.mjs",
+    "showcase": "node scripts/showcase-data.ts",
+    "film": "node film/render.mjs"
   },
   "dependencies": {
     "@preact/signals": "2.12.0",

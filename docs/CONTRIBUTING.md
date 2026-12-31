@@ -20,8 +20,12 @@ End-to-end tests need browsers: `npx playwright install chromium firefox webkit`
 Chromium that is already installed somewhere, `PW_CHROMIUM_PATH=/path/to/chrome npm run e2e` runs
 everything but the check of the other browsers, which CI does.
 
-`npm run design` takes the pictures in [design/](../design/) and of the README again, from the last
-build.
+`npm run design` takes the pictures in [design/](../design/) and of the install window again, from the
+last build. `npm run film` makes [the film](../film/README.md) again.
+
+**Data to look at:** `examples/two-years.json` is a backup file with two years of an invented life, to
+open under Menu → Backup and data → Import. `npm run showcase` writes it again so that it ends today,
+in your own time zone; `npm run showcase -- 2026-12-31` ends it on any other day.
 
 **A copy of your own:** fork the repository, and choose `Settings → Pages → Source: GitHub Actions`.
 Every push to `master` then publishes it.

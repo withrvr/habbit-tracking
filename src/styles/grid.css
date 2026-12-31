@@ -55,6 +55,24 @@
   text-align: center;
 }
 
+/* Smaller waves on smaller blocks, and no two beside each other alike. */
+:is(.week-days, .month-days) .fill {
+  --high: 7px;
+  --long: 150px;
+}
+
+:is(.week-days, .month-days) a:nth-child(3n) {
+  --from: -5s;
+}
+
+:is(.week-days, .month-days) a:nth-child(3n + 1) {
+  --from: -10s;
+}
+
+:is(.week-days, .month-days) a:nth-child(2n) {
+  --time: 17s;
+}
+
 .fill.is-ahead {
   background: none;
 }

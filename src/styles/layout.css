@@ -234,9 +234,12 @@
 }
 
 .panel .tabbar {
-  position: static;
+  position: relative;
+  inset: auto;
+  /* The bar of a phone lies above the page. Here this would lift its words above the full part. */
+  z-index: auto;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
   height: auto;
   padding: 0;
   transform: none;
@@ -249,7 +252,7 @@
   align-items: center;
   gap: var(--s3);
   width: fit-content;
-  min-height: 46px;
+  min-height: 48px;
   border-radius: var(--r-s);
   font-size: 1.625rem;
   font-weight: 700;
@@ -261,25 +264,59 @@
   display: none;
 }
 
-.panel .fill-in:not(.fill-over) .tabbar a:not(.is-on) {
-  color: var(--muted);
-}
-
-.panel .fill-in:not(.fill-over) .tabbar a:hover {
-  color: var(--text);
-}
-
 .panel .tabbar a.is-on {
   background: none;
   color: inherit;
 }
 
-.panel .tabbar a.is-on::after {
+/*
+ * One dot beside the words says where you are. It goes to the word under the mouse or with the
+ * focus, and back. The panel knows which one that is, for the words on both parts of the fill.
+ */
+.panel .tabbar::before {
   content: "";
+  position: absolute;
+  top: 0;
+  left: -24px;
   width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: currentColor;
+  height: calc(100% / 6);
+  background: radial-gradient(circle, currentColor 4.5px, transparent 5px);
+  transform: translateY(calc(var(--at, 0) * 100%));
+  transition: transform 0.35s var(--ease);
+}
+
+.panel:has(a:nth-child(2).is-on) {
+  --at: 1;
+}
+.panel:has(a:nth-child(3).is-on) {
+  --at: 2;
+}
+.panel:has(a:nth-child(4).is-on) {
+  --at: 3;
+}
+.panel:has(a:nth-child(5).is-on) {
+  --at: 4;
+}
+.panel:has(a:nth-child(6).is-on) {
+  --at: 5;
+}
+.panel:has(a:nth-child(1):is(:hover, :focus-visible)) {
+  --at: 0;
+}
+.panel:has(a:nth-child(2):is(:hover, :focus-visible)) {
+  --at: 1;
+}
+.panel:has(a:nth-child(3):is(:hover, :focus-visible)) {
+  --at: 2;
+}
+.panel:has(a:nth-child(4):is(:hover, :focus-visible)) {
+  --at: 3;
+}
+.panel:has(a:nth-child(5):is(:hover, :focus-visible)) {
+  --at: 4;
+}
+.panel:has(a:nth-child(6):is(:hover, :focus-visible)) {
+  --at: 5;
 }
 
 .panel .score {

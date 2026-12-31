@@ -5,7 +5,7 @@ import { back, go, type ShareCard, summaryHash } from "../../app/router";
 import { effectiveTheme, paletteOf } from "../../app/theme";
 import type { Pick } from "../../domain/analysis";
 import type { ThemeName } from "../../domain/colors";
-import { meta, updateMeta } from "../../state/app";
+import { meta, settings, updateMeta } from "../../state/app";
 import { type Card, cardText, compareCard, streakCard, summaryCard } from "../../state/cards";
 import { CARD, CARD_FONT, drawCard } from "../../ui/drawCard";
 import { Icon } from "../../ui/Icon";
@@ -27,20 +27,21 @@ export default function Share({ card: what, picks }: { card: ShareCard; picks: P
         ? compareCard(what.a, what.b, what.sameDays, options)
         : streakCard(what.id, habitNames);
   const colors = paletteOf(theme);
+  const { water } = settings.value;
   // Drawn again only when something on it changed.
   const content = JSON.stringify(card);
   useEffect(() => {
     let current = true;
     const draw = () => {
       const ctx = canvas.current?.getContext("2d");
-      if (current && ctx && card) drawCard(ctx, card, colors);
+      if (current && ctx && card) drawCard(ctx, card, colors, water);
     };
     // The font is there already, except for a sign that no screen has shown yet.
     void document.fonts.load(CARD_FONT, content).then(draw, draw);
     return () => {
       current = false;
     };
-  }, [content, JSON.stringify(colors)]);
+  }, [content, JSON.stringify(colors), water]);
 
   return (
     <div class="stats-view">

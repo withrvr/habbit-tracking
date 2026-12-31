@@ -1,0 +1,132 @@
+/* The first start. Loaded only when there is no habit yet. */
+
+.try-day {
+  margin-bottom: var(--s6);
+  border-radius: var(--r-l);
+}
+
+.try-day .fill-in {
+  display: grid;
+  align-content: end;
+  gap: var(--s4);
+  height: 320px;
+  padding: var(--s5);
+}
+
+.try-day p {
+  margin: 0;
+}
+
+.try-day .score-number {
+  font-size: 128px;
+  font-weight: 700;
+  line-height: 0.78;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.try-day .score-number small {
+  font-size: 56px;
+}
+
+.try-words {
+  display: grid;
+  line-height: 1.35;
+}
+
+.try-words strong {
+  font-weight: 600;
+}
+
+.try-words span {
+  font-size: 0.9375rem;
+}
+
+.try-habits {
+  display: flex;
+  gap: var(--s3);
+}
+
+.try-habits button {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid currentColor;
+  border-radius: 18px;
+  background: none;
+  color: inherit;
+  font-size: 1.625rem;
+  transition:
+    background-color 0.3s var(--ease),
+    transform 0.3s var(--ease);
+}
+
+.try-habits button[aria-pressed="true"] {
+  background: currentColor;
+  transform: scale(1.06);
+}
+
+.onboarding h1 {
+  max-width: 12ch;
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.lead {
+  max-width: 44ch;
+  margin: var(--s4) 0 var(--s5);
+  font-size: 1.125rem;
+}
+
+.onboarding .btn-block + .btn-block {
+  margin-top: var(--s2);
+}
+
+.film video {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--r-l);
+  background: var(--soft);
+}
+
+.promises {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promises strong {
+  display: block;
+  font-weight: 600;
+}
+
+@media (min-width: 700px) {
+  .onboarding h1 {
+    font-size: 4.5rem;
+  }
+
+  .onboarding .btn-block.btn-block {
+    width: auto;
+    margin: 0 var(--s2) 0 0;
+    vertical-align: top;
+  }
+
+  .film-and-install {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 56px;
+  }
+
+  .onboarding .template-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 56px;
+  }
+}

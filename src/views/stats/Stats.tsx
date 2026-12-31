@@ -14,7 +14,7 @@ import { Bars } from "../../ui/charts/Bars";
 import { ChartCard } from "../../ui/charts/ChartCard";
 import { Heatmap } from "../../ui/charts/Heatmap";
 import { Icon } from "../../ui/Icon";
-import Onboarding from "../today/Onboarding";
+import { FirstStart } from "../today/FirstStart";
 import { ChangeMark } from "./ChangeMark";
 import { PeriodBars, ScoreChart, Switcher, WeekdayBars } from "./charts";
 import { RangeBar, rangeOr, ScopeButton } from "./Filters";
@@ -26,7 +26,7 @@ import { pct } from "./words";
 export default function Stats(props: { range: string; picks: Pick[] }) {
   const { picks } = props;
   const { key, range } = rangeOr(props.range, "30d");
-  if (habits.value.length === 0) return <Onboarding />;
+  if (habits.value.length === 0) return <FirstStart />;
   const list = inScope(habits.value, picks);
   const now = today.value;
   const show = (nextRange: RangeKey, nextPicks: Pick[]) =>

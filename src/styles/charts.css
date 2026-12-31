@@ -83,6 +83,36 @@
   fill: currentColor;
 }
 
+/* ---- water from the left (styles/water.css): the wave runs along the right edge ---- */
+.fill.is-across {
+  --long: 130px;
+}
+.is-across > .water,
+.is-across::before,
+.is-across::after {
+  --edge: calc(var(--level) * 100% + var(--wave) * (2 * var(--level) - 1));
+  inset: calc(-1 * var(--long)) 0 0 0;
+  mask:
+    url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'><path d='M2 0C0.5 4 1.3 8 3.2 12 5.2 17 7 21 6 25 5.1 29 1.8 33 0.5 38 -0.7 42 0.7 46 3.2 50 5.6 54 8.2 58 9.2 62 10.1 67 10 71 10 75 10 79 9.8 83 8.2 88 6.6 92 3.5 96 2 100H0V0z'/></svg>")
+    var(--edge) 0 / var(--wave) var(--long) repeat-y,
+    linear-gradient(#000 0 0) 0 0 / var(--rest) 100% no-repeat;
+  animation-name: water-across;
+}
+.is-across > .water > * {
+  inset: var(--long) 0 0 0;
+  animation-name: water-across-back;
+}
+@keyframes water-across {
+  to {
+    transform: translateY(var(--long));
+  }
+}
+@keyframes water-across-back {
+  to {
+    transform: translateY(calc(-1 * var(--long)));
+  }
+}
+
 /* ---- the big bars and the numbers ---- */
 .big-bars {
   display: grid;
@@ -274,6 +304,15 @@
 .column {
   fill: var(--tone);
 }
+.column-water {
+  /* Drawn again for each step, unlike the rest of the water: so no more of them than needed. */
+  animation: column 5s var(--from) steps(40) infinite;
+}
+@keyframes column {
+  to {
+    transform: translateX(var(--long));
+  }
+}
 .column-room {
   fill: var(--soft);
 }
@@ -326,6 +365,9 @@
   display: grid;
   gap: 2px;
 }
+.bar .water {
+  background: var(--tone);
+}
 .bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 3em;
@@ -333,15 +375,13 @@
   gap: var(--s2);
 }
 .bar-room {
+  --high: 5px;
+  --long: 40px;
+  position: relative;
+  height: 14px;
   overflow: hidden;
   border-radius: 7px;
   background: var(--soft);
-}
-.bar-fill {
-  display: block;
-  height: 14px;
-  border-radius: 7px;
-  background: var(--tone);
 }
 .bar-value {
   font-weight: 600;

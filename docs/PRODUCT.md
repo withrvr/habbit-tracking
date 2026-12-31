@@ -79,8 +79,14 @@ and at the top of a sheet while one is open.
 
 ```
 ┌──────────────────────────────────┐
+│   25%      1 of 4 done           │
+│   [☕] [🚶] [📖] [😴]   try it     │
 │        Let's build your day      │
 │   [ + Add my first habit ]       │
+│   [ I have a backup file ]       │
+│   Keep it one tap away           │
+│   [ ↓ Install the app ]          │
+│   ▶ See it in one minute         │
 │   or start from a template:      │
 │   📄 Daily essentials (6)     ›   │
 │   🏋 Gym (5)                  ›   │
@@ -90,6 +96,14 @@ and at the top of a sheet while one is open.
 └──────────────────────────────────┘
 ```
 
+- **An example day** on top ticks itself, one habit every second and a half, and fills up; then it
+  begins again. The first touch stops it, and from then on it is there to try. It is nobody's data:
+  nothing of it is kept or counted. With "reduce motion" on the device it stands still until touched.
+- **The film** shows every screen in one minute, with captions and controls, and starts only when
+  asked. It is not kept for offline use: without internet it is left out.
+- **Keep it one tap away** has the **Install the app** button (§19), says what installing brings, and
+  that everything stays on the device.
+- Whoever has archived every page sees neither the film nor the part about installing again.
 - Choosing a template shows its sections and habits with their times and weekdays,
   each with a checkbox. Keep only what you want, then tap **Add**. It becomes a new
   page.
@@ -131,7 +145,9 @@ and at the top of a sheet while one is open.
 ```
 
 - **The top of the day fills up** with your colour, from the bottom, as far as the day is done.
-  Text keeps its contrast on both parts.
+  Text keeps its contrast on both parts. Its edge is water: waves that move slowly, there and
+  wherever something fills up (the week, the month, the bars and columns of Stats, the reports).
+  **Moving water** in Settings turns them into a straight line.
 - **Next** shows one habit at a time, from any page: what is due now, then what is late, then what
   comes next. **Done** ticks it and the next one takes its place; a double tap ticks only
   one. A tap on the habit goes to its row. When every habit is done it says so, and how many to-dos
@@ -429,7 +445,7 @@ Everything is set up in Menu → **Notifications**, which also shows what comes 
 
 | Group | Settings |
 |---|---|
-| Appearance | Theme (light at first; or dark, or the one of the device), roomy or compact rows, round or square tick boxes, a colour for each habit, show emoji, weekend tint |
+| Appearance | Theme (light at first; or dark, or the one of the device), roomy or compact rows, square (at first) or round tick boxes, a colour for each habit, show emoji, weekend tint, moving water (on at first) |
 | Colours | **For light and for dark apart:** the colour that fills the day (8 ready ones, or any other) and the background (5 ready ones, or any other). See below |
 | Calendar | Week starts on (Monday, Sunday, Saturday), the hour the day ends (midnight to 5:00, for late evenings), 12 h / 24 h, week numbers, allow ticking future days |
 | Pages | Add, rename, reorder (the first page is the one Today opens on), archive |
@@ -521,9 +537,14 @@ A picture of 1080×1920 (a phone's screen, a WhatsApp status), drawn on the devi
 
 ## 19. Install, shortcuts and accessibility
 
-- **Install** button in the Menu (`beforeinstallprompt`). On an iPhone or iPad it says how: Share, then
-  Add to Home Screen, best before the first habit, because Safari may clear a page that was not
-  opened for 7 days, and the app on the Home Screen starts with data of its own. App-icon shortcuts: New habit,
+- **Install the app** is a button on the first page and in the Menu, there until the app is
+  installed. One press opens the install window of the browser: the one it offered
+  (`beforeinstallprompt`), or the one a page may open itself (`navigator.install()`, Chrome and Edge
+  on a computer). Where neither exists, the same button shows two or three steps in the words of that
+  browser. On an iPhone or iPad that is Share, then Add to Home Screen, best before the first habit,
+  because Safari may clear a page that was not opened for 7 days, and the app on the Home Screen
+  starts with data of its own.
+- App-icon shortcuts: New habit,
   New note, Stats, Compare, Today, in this order because Android shows only the first
   few and the app opens on Today anyway. The app badge shows habits left today.
 - Opening the app again brings its window back as it was, with whatever is being typed; a

@@ -18,6 +18,8 @@ request as the code.
 | [010](0010-no-ui-libraries.md) | No UI, chart or drag-and-drop libraries; bundle budget | Accepted |
 | [011](0011-automatic-backup.md) | Automatic backup to a folder the user picks | Accepted |
 | [012](0012-focus-look.md) | The Focus look, a font of our own, and colours the user picks | Accepted |
+| [013](0013-water.md) | What fills up is water | Accepted |
+| [014](0014-film.md) | One film, made by code from the app itself | Accepted |
 
 Amended ADRs keep their original decision date and list every change in a
 "History" section at the end.
